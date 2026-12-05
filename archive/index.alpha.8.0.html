@@ -1,0 +1,4303 @@
+<!doctype html>
+<html lang="zh-CN" data-motion="auto" data-speed="mid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14120f">
+<title>戛云旧迹</title>
+<style>
+  :root{
+    --bg:#14120f;
+    --bg-2:#1a1714;
+    --bg-glow:#241f19;
+    --panel:#1e1a16;
+    --panel-2:#242019;
+    --raise:#2a2218;
+    --raise-2:#2b251d;
+    --line:#332c24;
+    --line-2:#443a2f;
+    --ink:#e7ddcc;
+    --ink-dim:#a2957f;
+    --ink-faint:#6e6354;
+    --on-accent:#f1e6cf;
+    --accent:#c2914f;
+    --accent-dim:#8a6636;
+    --ok:#7d8b6a;
+    --warn:#b4694f;
+    --warn-line:#4a332b;
+    --radius:10px;
+    --font-scale:1;
+    --gap:14px;
+    color-scheme:dark;
+  }
+  /* 浅色：同一套变量名换值，组件不感知主题 */
+  html[data-theme="light"]{
+    color-scheme:light;
+    --bg:#f3ece0;
+    --bg-2:#efe6d6;
+    --bg-glow:#e8dac2;
+    --panel:#fbf6ec;
+    --panel-2:#f6efe2;
+    --raise:#efe4cf;
+    --raise-2:#e9dcc4;
+    --line:#ddcfb8;
+    --line-2:#c6b393;
+    --ink:#2a231a;
+    --ink-dim:#5d5142;
+    --ink-faint:#8d7f6c;
+    --on-accent:#2a231a;
+    --ok:#5a6b4a;
+    --warn:#9c4f36;
+    --warn-line:#cbb29c;
+  }
+  /* 主题色：只覆盖强调色，深浅两套各自取可读值 */
+  html[data-accent="gold"]{--accent:#c2914f;--accent-dim:#8a6636}
+  html[data-accent="jade"]{--accent:#6f9a86;--accent-dim:#4b6b5c}
+  html[data-accent="clay"]{--accent:#c07a52;--accent-dim:#855a3d}
+  html[data-accent="indigo"]{--accent:#7f8fc4;--accent-dim:#55608c}
+  html[data-theme="light"][data-accent="gold"]{--accent:#96682b;--accent-dim:#b98a4a}
+  html[data-theme="light"][data-accent="jade"]{--accent:#4e7a66;--accent-dim:#6f9a86}
+  html[data-theme="light"][data-accent="clay"]{--accent:#a95f3d;--accent-dim:#c07a52}
+  html[data-theme="light"][data-accent="indigo"]{--accent:#55679c;--accent-dim:#7f8fc4}
+  *{box-sizing:border-box}
+  html{font-size:calc(16px * var(--font-scale));-webkit-text-size-adjust:100%}
+  html[data-motion="on"] *{transition:none!important;animation:none!important}
+  body{
+    margin:0;min-height:100dvh;background:
+      radial-gradient(1200px 600px at 50% -10%, var(--bg-glow) 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.sheet-open{overflow:hidden}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  input,select{font:inherit;color:inherit}
+  a{color:var(--accent)}
+  .app{max-width:880px;margin:0 auto;padding:clamp(18px,5vw,44px) clamp(16px,4vw,28px) 96px;min-height:100dvh;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:clamp(18px,4vw,36px)}
+  .topbar .crumb{font-size:.78rem;letter-spacing:.18em;color:var(--ink-faint);text-transform:uppercase}
+  .icon-btn{
+    width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);border-radius:999px;color:var(--ink-dim);
+    transition:border-color .2s,color .2s,background .2s;
+  }
+  .icon-btn:hover{border-color:var(--line-2);color:var(--ink);background:var(--panel)}
+  .icon-btn:active{transform:translateY(1px)}
+  .icon-btn[hidden]{display:none}
+
+  /* ---------- 主菜单 ---------- */
+  .menu{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(28px,7vh,64px);padding-bottom:6vh}
+  .brand{display:flex;flex-direction:column;gap:10px}
+  .brand .mark{
+    font-size:clamp(2.6rem,9vw,4.4rem);letter-spacing:.24em;line-height:1.1;
+    text-indent:.24em;color:var(--ink);
+  }
+  .brand .mark .dot{color:var(--accent)}
+  .brand .sub{font-size:.8rem;letter-spacing:.3em;color:var(--ink-faint)}
+  .brand .line{height:1px;background:linear-gradient(90deg,var(--accent-dim),transparent);margin-top:6px}
+  .menu-list{display:flex;flex-direction:column;gap:2px;max-width:320px;width:100%}
+  .menu-item{
+    display:flex;align-items:center;gap:14px;min-height:52px;padding:0 4px;
+    font-size:1.02rem;letter-spacing:.16em;color:var(--ink-dim);
+    border-bottom:1px solid transparent;
+    transition:color .2s,border-color .2s,padding .2s;
+    text-align:left;width:100%;
+  }
+  .menu-item .idx{font-size:.68rem;letter-spacing:.1em;color:var(--ink-faint);width:1.6em}
+  .menu-item:hover:not([disabled]){color:var(--ink);border-bottom-color:var(--line-2);padding-left:10px}
+  .menu-item:active:not([disabled]){transform:translateY(1px)}
+  .menu-item[disabled]{color:var(--ink-faint);cursor:not-allowed;opacity:.55}
+  .menu-foot{margin-top:auto;display:flex;justify-content:space-between;gap:12px;font-size:.72rem;letter-spacing:.14em;color:var(--ink-faint)}
+
+  /* ---------- 通用 ---------- */
+  h2.sec{font-size:.78rem;letter-spacing:.28em;color:var(--ink-faint);font-weight:400;margin:0 0 12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3.5vw,24px)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-bottom:1px solid var(--line);padding:6px 0}
+  .row:last-child{border-bottom:none}
+  .row .label{display:flex;flex-direction:column;gap:2px}
+  .row .label b{font-weight:400;font-size:.96rem}
+  .row .label small{color:var(--ink-faint);font-size:.74rem;line-height:1.5}
+  .field{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .field:last-child{border-bottom:none}
+  .field label{font-size:.88rem;color:var(--ink-dim)}
+  .field small{color:var(--ink-faint);font-size:.74rem}
+  input[type=text],input[type=date]{
+    background:var(--bg-2);border:1px solid var(--line);border-radius:8px;
+    min-height:44px;padding:0 12px;width:100%;max-width:320px;outline:none;
+    transition:border-color .2s;
+  }
+  input[type=text]:focus,input[type=date]:focus{border-color:var(--accent-dim)}
+  input::placeholder{color:var(--ink-faint)}
+  input[type=range]{width:100%;max-width:260px;accent-color:var(--accent);height:28px}
+  .switch{
+    position:relative;width:52px;height:30px;border-radius:999px;background:var(--bg-2);
+    border:1px solid var(--line-2);flex:none;transition:background .2s,border-color .2s;
+  }
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:var(--ink-faint);transition:transform .2s,background .2s;
+  }
+  .switch[aria-checked="true"]{background:var(--raise);border-color:var(--accent-dim)}
+  .switch[aria-checked="true"]::after{transform:translateX(22px);background:var(--accent)}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{
+    min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;
+    font-size:.82rem;color:var(--ink-dim);transition:all .18s;
+  }
+  .seg button[aria-pressed="true"]{border-color:var(--accent-dim);color:var(--ink);background:var(--raise)}
+  .seg button:active{transform:translateY(1px)}
+  .swatch{
+    display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.45em;
+    vertical-align:.02em;border:1px solid var(--line-2);
+  }
+  .swatch[data-accent="gold"]{background:#c2914f}
+  .swatch[data-accent="jade"]{background:#6f9a86}
+  .swatch[data-accent="clay"]{background:#c07a52}
+  .swatch[data-accent="indigo"]{background:#7f8fc4}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:46px;padding:0 22px;border:1px solid var(--line-2);border-radius:8px;
+    font-size:.9rem;letter-spacing:.12em;color:var(--ink);background:var(--panel-2);
+    transition:background .2s,border-color .2s,transform .1s;
+  }
+  .btn:hover{background:var(--raise-2);border-color:var(--accent-dim)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--raise);border-color:var(--accent-dim);color:var(--on-accent)}
+  .btn.ghost{background:none;border-color:var(--line);color:var(--ink-dim);min-height:40px;padding:0 16px}
+  .btn.danger{color:var(--warn);border-color:var(--warn-line)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .dock{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:20;
+    width:min(880px,100%);display:flex;gap:10px;align-items:center;
+    padding:12px clamp(16px,4vw,28px) calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,var(--bg) 72%,transparent);
+    border-top:1px solid var(--line);backdrop-filter:blur(8px)
+  }
+  .dock .btn{flex:1;justify-content:center}
+  .dock .btn.primary{flex:1.4}
+  .rw-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto}
+  .rw{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .rw:active{background:var(--raise)}
+  .rw-n{font-size:.72rem;color:var(--ink-faint);min-width:2.2em}
+  .rw-b{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+  .rw-b b{font-weight:400;font-size:.86rem}
+  .rw-b small{color:var(--ink-faint);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rw-go{font-size:.74rem;color:var(--accent)}
+  .pl{position:relative;display:block}
+  .pl.dlg>p{margin:0;padding-right:30px}
+  .pl.dlg>.sp{display:block;font-size:.76rem;letter-spacing:.06em;color:var(--accent-dim);margin-bottom:3px}
+  .pl.dlg>.sp.me{color:var(--ink-faint)}
+  .pl.dir>p{color:var(--ink-dim)}
+  .prose .pl>p{margin:0 0 1em;padding-right:30px}
+  .fav{position:absolute;right:0;top:0;padding:2px 4px;font-size:.9rem;line-height:1;color:var(--ink-faint);opacity:.55}
+  .fav:hover,.fav[aria-pressed="true"]{color:var(--accent);opacity:1}
+  .btn.tiny{padding:4px 8px;font-size:.74rem}
+  .fav-list,.his-list{display:flex;flex-direction:column;gap:10px}
+  .fav-item,.his-item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .fav-item header,.his-item header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .fav-item p,.his-item p{margin:0;color:var(--ink);line-height:1.75;font-size:.94rem;white-space:pre-wrap}
+  .fav-item small,.his-item small{display:block;margin-top:8px;color:var(--ink-faint);font-size:.74rem}
+  .fav-meta{font-size:.72rem;letter-spacing:.04em;color:var(--ink-faint)}
+  .hint{font-size:.76rem;color:var(--ink-faint);line-height:1.7;margin:10px 0 0}
+  .divider{height:1px;background:var(--line);margin:22px 0}
+
+  /* ---------- 页签 ---------- */
+  .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px;padding-bottom:0;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    min-height:44px;padding:0 16px;font-size:.86rem;letter-spacing:.14em;color:var(--ink-faint);
+    border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;
+  }
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+  .tab:hover{color:var(--ink-dim)}
+
+  /* ---------- 难度与存档 ---------- */
+  .tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .tile{
+    text-align:left;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);
+    transition:border-color .2s,background .2s;min-height:96px;display:flex;flex-direction:column;gap:6px;
+  }
+  .tile[aria-pressed="true"]{border-color:var(--accent-dim);background:var(--raise)}
+  .tile .k{font-size:1.05rem;letter-spacing:.2em}
+  .tile .d{font-size:.74rem;color:var(--ink-faint);line-height:1.6}
+  .slots{display:flex;flex-direction:column;gap:10px}
+  .slot{
+    display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);
+    border-radius:10px;background:var(--panel);min-height:72px;text-align:left;width:100%;
+    transition:border-color .2s,background .2s;
+  }
+  .slot:hover{border-color:var(--line-2)}
+  .slot[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+  .slot .n{font-size:.72rem;letter-spacing:.18em;color:var(--ink-faint);width:3.2em;flex:none}
+  .slot .b{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+  .slot .b b{font-weight:400;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot .b small{font-size:.72rem;color:var(--ink-faint)}
+  .slot .go{font-size:.76rem;color:var(--accent);letter-spacing:.1em;flex:none}
+  .slot .b em{font-style:normal;font-size:.72rem;color:var(--ink-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot-wrap{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .slot-wrap .slot{flex:1;width:auto}
+  .slot-opts{
+    grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);
+  }
+  .slot-opts .so-label{font-size:.74rem;letter-spacing:.08em;color:var(--ink-faint)}
+  .gear{
+    flex:none;width:46px;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+    color:var(--ink-faint);font-size:.68rem;letter-spacing:.12em;display:flex;align-items:center;justify-content:center;
+    transition:border-color .2s,color .2s,background .2s;
+  }
+  .gear:hover{border-color:var(--line-2);color:var(--ink)}
+  .gear[aria-expanded="true"]{border-color:var(--accent-dim);color:var(--accent);background:var(--raise)}
+  textarea{
+    width:100%;min-height:120px;background:var(--bg-2);border:1px solid var(--line);border-radius:8px;
+    padding:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.74rem;
+    color:var(--ink-dim);resize:vertical;outline:none;
+  }
+  textarea:focus{border-color:var(--accent-dim)}
+
+  /* ---------- 章节壳 ---------- */
+  .chapter-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .chapter-head .l h1{margin:0;font-size:1.02rem;font-weight:400;letter-spacing:.14em}
+  .chapter-head .l .no{font-size:.72rem;letter-spacing:.24em;color:var(--accent-dim);margin-bottom:6px}
+  .chapter-head .r{font-size:.76rem;color:var(--ink-faint);letter-spacing:.1em;text-align:right}
+  .stage{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:38vh;padding:clamp(24px,6vh,56px) 0}
+  .sysnote{
+    border-left:2px solid var(--line-2);padding:10px 0 10px 16px;color:var(--ink-faint);
+    font-size:.82rem;line-height:1.9;max-width:56ch;
+  }
+  .sysnote code{font-family:ui-monospace,Consolas,monospace;color:var(--ink-dim);font-size:.78rem}
+  .status-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+
+  /* ---------- 正文 ---------- */
+  .prose{max-width:58ch;font-size:1rem;line-height:2.05;color:var(--ink)}
+  .prose p{margin:0 0 1.05em}
+  .prose p:last-child{margin-bottom:0}
+  .stage{cursor:default}
+  .stage .menu-list{margin-top:clamp(22px,4vh,40px)}
+  .menu-item:disabled{opacity:.45;cursor:default}
+
+  /* ---------- galgame 舞台 ---------- */
+  .gwrap{
+    position:relative;isolation:isolate;display:flex;flex-direction:column;gap:12px;
+    padding-top:56px;padding-bottom:calc(96px + env(safe-area-inset-bottom));
+    min-height:100vh;min-height:100dvh;
+  }
+  /* 顶部：退回箭头 + 左上章名（固定，不随页面滚动） */
+  .ghead{
+    position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(880px,100%);z-index:9;
+    display:flex;align-items:center;gap:10px;padding:10px clamp(16px,4vw,28px);
+    background:linear-gradient(180deg,var(--bg) 74%,transparent);
+  }
+  .gback{
+    flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;
+    background:var(--panel);color:var(--ink-dim);font-size:1rem;line-height:1;cursor:pointer;
+  }
+  .gback:hover{border-color:var(--accent-dim);color:var(--ink)}
+  .gtitle{display:flex;align-items:baseline;gap:9px;min-width:0;text-align:left}
+  .gtitle .no{font-size:.7rem;letter-spacing:.22em;color:var(--accent-dim);white-space:nowrap}
+  .gtitle .nid{font-size:.68rem;letter-spacing:.06em;color:var(--ink-faint);white-space:nowrap}
+  .gtitle b{font-weight:400;font-size:.95rem;letter-spacing:.14em;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 场景名贴在对话框上方 */
+  .gsceneline{text-align:center;font-size:clamp(.86rem,2.4vw,1rem);letter-spacing:.2em;color:var(--ink-dim);margin-bottom:8px}
+  /* 底部任务栏：固定在视口底部，不随页面滚动 */
+  .gtools{
+    position:fixed;left:50%;transform:translateX(-50%);width:min(880px,100%);bottom:0;z-index:9;
+    display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
+    padding:8px clamp(16px,4vw,28px) calc(8px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--panel) 92%,transparent);
+    border-top:1px solid var(--line);backdrop-filter:blur(8px);
+  }
+  /* 舞台背景：窗光、纸纹、横格、暗角。朴素主题下全部关闭。 */
+  .gwrap::before{
+    content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(60% 46% at 84% 4%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 66%),
+      radial-gradient(52% 40% at 10% 0%,rgba(124,150,190,.10),transparent 70%),
+      radial-gradient(90% 70% at 50% 118%,rgba(0,0,0,.46),transparent 72%),
+      repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--line) 62%,transparent) 31px 32px),
+      repeating-linear-gradient(90deg,transparent 0 63px,color-mix(in srgb,var(--line) 26%,transparent) 63px 64px),
+      linear-gradient(180deg,var(--bg-glow),var(--bg) 62%);
+  }
+  html[data-theme="light"] .gwrap::before{
+    background:
+      radial-gradient(60% 46% at 84% 4%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 66%),
+      radial-gradient(90% 70% at 50% 118%,rgba(120,96,64,.14),transparent 72%),
+      repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--line) 78%,transparent) 31px 32px),
+      repeating-linear-gradient(90deg,transparent 0 63px,color-mix(in srgb,var(--line) 40%,transparent) 63px 64px),
+      linear-gradient(180deg,var(--bg-glow),var(--bg) 62%);
+  }
+  html[data-theme="plain"] .gwrap::before,
+  html[data-theme="plain"] .gwrap::after,
+  html[data-theme="plain"] .gwm{display:none}
+  /* 页边「凭证」索引已移除；背景字样改为章名，半透明 */
+  /* 座位表式的方格暗纹：叠在纸纹之上，很淡 */
+  .gwrap::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      linear-gradient(90deg,transparent 0 calc(100% - 116px),color-mix(in srgb,var(--line-2) 70%,transparent) calc(100% - 116px) calc(100% - 114px),transparent calc(100% - 114px)),
+      linear-gradient(180deg,transparent 0 calc(100% - 268px),color-mix(in srgb,var(--line) 52%,transparent) calc(100% - 268px) calc(100% - 267px),transparent calc(100% - 267px)),
+      repeating-linear-gradient(0deg,transparent 0 95px,color-mix(in srgb,var(--ink) 5%,transparent) 95px 96px),
+      repeating-linear-gradient(90deg,transparent 0 95px,color-mix(in srgb,var(--ink) 5%,transparent) 95px 96px);
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.9) 40%,rgba(0,0,0,.45));
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.9) 40%,rgba(0,0,0,.45));
+  }
+  html[data-theme="light"][data-accent="gold"] .gwrap::before{--accent:#b98a4a}
+  .gtools{display:flex;flex-wrap:wrap;gap:6px}
+  .btn.tiny{min-height:30px;padding:0 10px;font-size:.72rem;letter-spacing:.08em}
+  .gmain{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(12px,3vh,26px);padding:clamp(6px,2vh,24px) 0}
+  .gwm{
+    position:absolute;left:0;right:0;bottom:clamp(26px,9vh,96px);text-align:center;
+    font-size:clamp(2.4rem,7.4vw,5.4rem);line-height:1.1;font-weight:300;letter-spacing:.16em;
+    color:color-mix(in srgb,var(--accent) 50%,transparent);
+    pointer-events:none;user-select:none;z-index:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .gscene{text-align:center;color:var(--ink-faint);opacity:.9}
+  .gscene .no{font-size:.7rem;letter-spacing:.26em;color:var(--accent-dim)}
+  .gscene h1{margin:7px 0 5px;font-size:1rem;font-weight:400;letter-spacing:.18em;color:var(--ink-dim)}
+  .gscene .sc{font-size:.72rem;letter-spacing:.12em}
+
+  .dbox{
+    position:relative;display:flex;flex-direction:column;
+    border:1px solid var(--line-2);border-radius:16px;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    padding:20px 22px 18px;min-height:clamp(210px,25dvh,290px);
+    cursor:pointer;box-shadow:0 14px 34px -18px rgba(0,0,0,.55);
+    transition:border-color .18s ease,transform .18s ease;
+  }
+  .dbox:hover{border-color:var(--accent-dim)}
+  .dbox:active{transform:translateY(1px)}
+  .dbox:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .dname{font-size:.78rem;letter-spacing:.1em;color:var(--accent-dim);margin-bottom:10px;min-height:1.15em}
+  .dname.me{color:var(--ink-faint)}
+  .dbox.dir .dtext p{color:var(--ink-dim)}
+  .dtext{font-size:1rem;line-height:2;color:var(--ink);min-height:4em;max-height:36vh;overflow:auto}
+  .dtext p{margin:0;padding-right:64px}
+  .dmeta{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:6px}
+  .dmeta .fav{position:static;padding:4px;font-size:1rem}
+  .dcount{font-size:.68rem;letter-spacing:.08em;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  .dnext{position:absolute;right:16px;bottom:10px;font-size:.72rem;color:var(--accent-dim);animation:bob 1.5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(4px);opacity:1}}
+  [data-motion="off"] .dnext{animation:none;opacity:.7}
+
+  /* 选项与「继续」都长在对话框内 */
+  .dacts{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+  .dacts .menu-list{display:flex;flex-direction:column;gap:8px}
+  .dacts .menu-item{min-height:44px}
+  .dacts .act-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dacts .gwait{display:flex;align-items:center;color:var(--ink-faint);font-size:.74rem;letter-spacing:.16em}
+  .dacts .btn{min-height:36px}
+  .dbox:has(.dacts .menu-item){cursor:default}
+
+  /* ---------- 成就弹窗 ---------- */
+  .ach-pop{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);
+    display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;
+    min-width:min(320px,86vw);padding:16px 22px;border:1px solid var(--line-2);border-radius:12px;
+    background:var(--panel-2);box-shadow:0 18px 46px rgba(0,0,0,.42);
+    opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;z-index:60;
+  }
+  .ach-pop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+  .ach-pop .badge{font-size:.64rem;letter-spacing:.28em;color:var(--accent);text-transform:uppercase}
+  .ach-pop b{font-weight:400;font-size:1.05rem;letter-spacing:.06em}
+  .ach-pop small{font-size:.76rem;color:var(--ink-dim);line-height:1.7;max-width:34ch}
+  .ach-pop .tap{font-size:.66rem;color:var(--ink-faint);letter-spacing:.14em;margin-top:2px}
+  html[data-motion="off"] .ach-pop{transition:none}
+  .chip{
+    font-size:.7rem;letter-spacing:.1em;color:var(--ink-faint);
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+  }
+
+  /* ---------- 成就 ---------- */
+  .bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin:10px 0 20px}
+  .bar > i{display:block;height:100%;background:var(--accent);transition:width .3s}
+  .ach{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+  .ach:last-child{border-bottom:none}
+  .ach .k{flex:0 0 3.6em;font-size:.68rem;letter-spacing:.08em;color:var(--ink-faint);padding-top:.28em}
+  .ach .m{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .ach .m b{font-weight:400;font-size:.95rem}
+  .ach .m small{color:var(--ink-faint);font-size:.74rem;line-height:1.6}
+  .ach .lyric{color:var(--ink-dim);font-size:.78rem;line-height:1.7}
+  .ach[data-on="1"] .k{color:var(--accent)}
+  .ach[data-on="1"] .m b{color:var(--ink)}
+  .ach[data-on="0"] .m b{color:var(--ink-faint)}
+  .ach-sec{margin:22px 0 6px;font-size:.72rem;letter-spacing:.2em;color:var(--ink-faint)}
+
+  /* ---------- 作弊面板 / 改名 ---------- */
+  .npc-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .npc{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+  .npc label{display:flex;flex-direction:column;gap:2px;font-size:.86rem;min-width:9em}
+  .npc label small{font-size:.68rem;letter-spacing:.12em;color:var(--ink-faint)}
+  .npc input{flex:1 1 10em;min-width:8em;max-width:14em}
+  .chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:6px}
+  .chip-btn{
+    display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);
+    font:inherit;cursor:pointer;transition:border-color .2s,color .2s;
+  }
+  .chip-btn b{font-weight:400;font-size:.95rem;color:var(--ink)}
+  .chip-btn small{font-size:.64rem;letter-spacing:.04em;color:var(--ink-faint)}
+  .chip-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+  .chip-btn[aria-pressed="true"] small{color:var(--accent)}
+  .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin-top:4px;align-items:center}
+  .flags .switch{justify-self:start}
+  .flag-name{font-size:.72rem;letter-spacing:.04em;color:var(--ink-dim);margin-left:-4px}
+  .row output{font-size:.78rem;color:var(--ink-faint);min-width:3em;text-align:right}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+    background:var(--raise);border:1px solid var(--accent-dim);color:var(--on-accent);
+    padding:10px 18px;border-radius:999px;font-size:.8rem;letter-spacing:.06em;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:90vw;text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:520px){
+    .menu-item{font-size:.98rem;min-height:50px}
+    .row{flex-wrap:wrap;align-items:flex-start}
+    .field input[type=text],.field input[type=date]{max-width:100%}
+  }
+  @media (max-height:640px){
+    .menu{justify-content:flex-start;padding-top:8vh}
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app" role="main"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">需要启用 JavaScript。</p></noscript>
+<script>
+"use strict";
+
+/* =========================================================================
+   0. 数据层
+   -------------------------------------------------------------------------
+   本段内容全部取自 data/project.json（v4.1）。只放界面与配置需要的字段；
+   节点、台词、结局正文在后续步骤接入，不在此处写任何故事语言。
+   ========================================================================= */
+const DATA = {
+  meta: {
+    project: "戛云旧迹",
+    title: "戛云旧迹",
+    title_candidates: ["戛云旧迹", "二十二级楼梯", "翠屏山下的我们"],
+    version: "4.1",
+    timeline: "2026-2029",
+    main_campus: "翠屏校区",
+    mention_only_campus: "杨柳校区",
+    art_style: "anime_cel_shading",
+    uniform: "日式蓝白水手服",
+    author: "Gundam__",
+    credits: "DeepSeek Harness"
+  },
+  player: {
+    name: null,
+    name_source: "player_input",
+    birthday: null,
+    surname_rule: "取 player_name 首字作姓",
+    cheating: false,
+    confessed: false,
+    confess_count: 0,
+    parent_aware: false
+  },
+  settings: {
+    categories: ["角色", "声音", "文字", "画面", "关于"],
+    character: {
+      player_name: { editable: true },
+      player_birthday: { editable: true },
+      lover_rename: { editable: true },
+      hidden_character: {
+        key: "hidden_lover_enabled",
+        label: "隐藏对象",
+        type: "boolean",
+        default: false,
+        placement: "角色",
+        visibility: "always",
+        effect_when_off: "整个角色被隐藏：不出场、不可互动、不可见、affection_e 恒为 0、不参与任何判定",
+        achievement_impact: { achievement_7: "关闭时不可达成" }
+      }
+    }
+  },
+  lovers: [
+    { id: "char_lover_zhao_qinghe", slot: "A", default_name: "赵清和", gender: "female", is_hidden: false, birthday: "2010-12-04" },
+    { id: "char_lover_ayami_mio", slot: "B", default_name: "绫见澪", gender: "female", is_hidden: false, birthday: "2011-03-31" },
+    { id: "char_lover_zhou_yutong", slot: "C", default_name: "周雨桐", gender: "female", is_hidden: false, birthday: "2011-04-05" },
+    { id: "char_lover_chen_xiaoman", slot: "D", default_name: "陈小满", gender: "female", is_hidden: false, birthday: "2010-11-01" },
+    {
+      id: "char_lover_qi_ye", slot: "E", default_name: "祁野", gender: "male", is_hidden: true,
+      requires_toggle: "hidden_lover_enabled", birthday: "2011-06-18",
+      unlock_stages: ["擦肩", "一次搭话", "默认存在", "点破"]
+    }
+  ],
+  families: [
+    { id: "char_family_{surname}_jianguo", role: "父亲", name_pattern: "{player_surname}建国", birthday: "1981-06-05", occupation: "程序员" },
+    { id: "char_family_liu_min", role: "母亲", default_name: "刘敏", birthday: "1985-10-17", occupation: "中心医院外科主任医师" }
+  ],
+  others: [
+    { id: "char_other_he_jing", role: "班主任", default_name: "何静", subject: "英语" }
+  ],
+  world: {
+    school: { name: "四川省达州中学", common_name: "县中", location: "南外镇", campuses: { main: "翠屏校区" } },
+    class: { grade: "高一", number: 2, division: "创新部", building: "勤勉楼一楼" }
+  },
+  variables: {
+    affection_lover: { label: "对象好感度", type: "number", max: 100 },
+    affection_e: { label: "隐藏对象好感度", type: "number", max: 100, requires_toggle: "hidden_lover_enabled" },
+    affection_parent: { label: "父母好感度", type: "number", max: 100 },
+    score_academic: { label: "成绩", type: "number", max: 100 },
+    affection_teacher: { label: "老师好感度", type: "number", max: 100 },
+    suspicion_teacher: { label: "老师怀疑度", type: "number", max: 100 },
+    rebellion: { label: "叛逆值", type: "number", max: 100 },
+    fatigue: { label: "疲劳值", type: "number", max: 100 },
+    confessed: { label: "是否已表白", type: "boolean" },
+    confess_count: { label: "表白人数", type: "number" },
+    parent_aware: { label: "家长是否知情", type: "boolean" },
+    flag_qiye_seen: { label: "祁野擦肩计数", type: "number" },
+    e_route_chosen: { label: "隐藏线被主动选择", type: "boolean" }
+  },
+  difficulty: {
+    easy: { money: "多", time: "慢", affection: "快", trigger: "多", loyalty_gap_mod: -5 },
+    normal: { money: "标准", time: "标准", affection: "标准", trigger: "标准", loyalty_gap_mod: 0 },
+    hard: { money: "少", time: "快", affection: "慢", trigger: "少", loyalty_gap_mod: 5 }
+  },
+  ui: {
+    new_game: ["姓名（玩家输入）", "生日（玩家设置）", "难度 [E/N/H]", "作弊 开/关"],
+    main_menu: ["标题（待定）", "继续游戏", "新的游戏", "成就", "存档", "设置"],
+    settings: ["角色", "声音", "文字", "画面", "关于"],
+    chapter_display: { line1: "Chapter X-X", left: "章节名·小章", right: "场景" }
+  },
+  ending_logic: {
+    thresholds: {
+      LOVE_THRESHOLD: 60, LOVE_THRESHOLD_E: 70, E_ENTRY: 40,
+      EXPOSED_TEACHER_THRESHOLD: 70, EXPOSED_PARENT_THRESHOLD: 30, REBELLION_HIGH: 70
+    }
+  },
+  achievements: {
+    total: 31,
+    other: [
+      { id: "1", name: "梦开始的地方", cond: "开始一周目" },
+      { id: "3", name: "结束……", cond: "第一次通关" },
+      { id: "4", name: "反方向的钟", cond: "二周目" },
+      { id: "5", name: "你的名字", cond: "与可攻略对象之一同名", hidden: true },
+      { id: "6", name: "同步率400%", cond: "与同名对象打出好结局" }
+    ],
+    endings: [
+      ["01_A", "Angel", "Angel Angel／请你 不要放开我的手"],
+      ["01_B", "麦恩莉", "感谢你的出现／过去的往事就如烟"],
+      ["01_C", "特别的人", "我们是对方 特别的人／奋不顾身 难舍难分 不是一般人的认真"],
+      ["01_D", "交换余生", "如果我们几经转折 结局一样不动／也才算无愧这分合"],
+      ["01_E", "不必解释的人", null],
+      ["02_A", "黑色幽默", "不懂 你的黑色幽默／想通 却又再考倒我"],
+      ["02_B", "彩虹", "就算分开 但能不能别没收我的爱／当作我最后才明白"],
+      ["02_C", "流沙", "爱情 好像流沙／我不说话 等待黑暗 泪能落下"],
+      ["02_D", "Melody", "Melody 脑海中的旋律转个不停／爱过你 有太多话忘了要告诉你"],
+      ["02_E", "同一把伞", null],
+      ["03_A", "开不了口", "就是开不了口让她知道／就是那么简单几句我办不到"],
+      ["03_B", "水星记", "还要多远才能进入你的心／还要多久才能和你接近"],
+      ["03_C", "晴天", "刮风这天 我试过握着你手／但偏偏 雨渐渐 大到我看你不见"],
+      ["03_D", "蒲公英的约定", "而我已经分不清／你是友情 还是错过的爱情"],
+      ["03_E", "并排的两个人", null],
+      ["04_1", "普通朋友", "但你说 I／I only wanna be your friend"],
+      ["04_2", "寂寞的季节", "整条街都是恋爱的人／我独自走在暖风的夜"],
+      ["05", "三人游", "我会在这一人留两人疚三人游／悄悄地远远地或许舍不得"],
+      ["06", "心乱飞", "Tell me Do I do I do I my baby／我就是管不住那心会乱飞"],
+      ["07_A", "最长的电影", "再给我两分钟／让我把记忆结成冰"],
+      ["07_B", "搁浅", "我只能永远读着对白／读着我给你的伤害"],
+      ["07_C", "枫", "极光掠过天边／北风掠夺想你的容颜"],
+      ["07_D", "十七岁", "不再是十七岁的我和你／最好还是想念别再相见"],
+      ["07_E", "那年六月", null],
+      ["08", "分裂", "趁时间没发觉／让我带着你离开"]
+    ]
+  }
+};
+
+/* 章节名与小章（来自底本第四章章名表） */
+const CHAPTERS = {
+  1: "座位表·第三排靠窗", 2: "报名表·篮球", 3: "排名表·第一百二十七",
+  4: "请假条·医务室", 5: "分班表·隔壁", 6: "节目单·第七个",
+  7: "电影票根·两点四十", 8: "补课名单·没有你的名字", 9: "租房合同·六楼",
+  10: "倒计时·一百五十八", 11: "情况说明·两页", 12: "准考证·六月七号",
+  13: "回程票·六月之后"
+};
+
+/* 场景显示名：中场景·小场景（id 与 zone/sub 取自 project.json 的 scenes） */
+const SCENE_LABEL = {
+  scene_campus_classroom: "勤勉楼·教室",
+  scene_campus_corridor: "勤勉楼·走廊",
+  scene_campus_windowsill: "勤勉楼·窗台",
+  scene_campus_canteen_outside: "食堂外",
+  scene_campus_basketball_court: "篮球场",
+  scene_campus_football_field: "操场·足球场",
+  scene_campus_art_gym_f2: "艺体馆·二楼",
+  scene_campus_gate_west: "校门·西校门",
+  scene_campus_gate_east: "校门·东校门",
+  scene_campus_dorm: "宿舍·橘南1-5",
+  scene_campus_office: "办公室",
+  scene_home_1: "卧室",
+  scene_home_2: "饭桌",
+  scene_city_1: "街道",
+  scene_city_shenghua_plaza: "升华广场",
+  scene_special_art_room: "美术室",
+  scene_special_cinema: "电影院",
+  scene_special_mall: "商场"
+};
+
+/* 文本层：STORY[节点 id] = { text: [段落…], ch: { "1": "选项文字", … } } */
+const STORY = {};
+
+/* 结局正文：ENDING_TEXT[结局 key] = { body: [段落…] }；标题与歌词取自 JSON achievements */
+const ENDING_TEXT = {};
+
+/* =========================================================================
+   1. 存储层（设置与存档分开；file:// 下 localStorage 可能不可用 -> 内存降级）
+   ========================================================================= */
+const KEYS = {
+  settings: "jiayun_settings_v1",
+  save: (i) => `jiayun_save_${i}`,
+  profile: "jiayun_profile_v1"
+};
+const SAVE_SLOTS = 4; // 0 = 自动，1..3 = 手动
+
+const Storage = (() => {
+  let mode = "local";
+  try {
+    const k = "__jiayun_probe__";
+    localStorage.setItem(k, "1");
+    localStorage.removeItem(k);
+  } catch (e) {
+    mode = "memory";
+  }
+  const mem = new Map();
+  return {
+    get mode() { return mode; },
+    read(key) {
+      try {
+        const raw = mode === "local" ? localStorage.getItem(key) : mem.get(key);
+        return raw == null ? null : JSON.parse(raw);
+      } catch (e) { return null; }
+    },
+    write(key, value) {
+      const raw = JSON.stringify(value);
+      try {
+        if (mode === "local") localStorage.setItem(key, raw); else mem.set(key, raw);
+        return true;
+      } catch (e) {
+        mode = "memory";
+        mem.set(key, raw);
+        return false;
+      }
+    },
+    remove(key) {
+      try { if (mode === "local") localStorage.removeItem(key); } catch (e) {}
+      mem.delete(key);
+    }
+  };
+})();
+
+/* =========================================================================
+   2. 设置（默认值 + 枚举校验 + 持久化）
+   ========================================================================= */
+const ENUMS = {
+  textSpeed: ["slow", "mid", "fast", "instant"],
+  autoWait: ["short", "mid", "long"],
+  reducedMotion: ["auto", "on", "off"],
+  theme: ["auto", "dark", "light", "plain"],
+  accent: ["gold", "jade", "clay", "indigo"]
+};
+const DEFAULT_SETTINGS = {
+  version: 1,
+  textSpeed: "mid",
+  autoPlay: false,           // 自动播放：逐句打完、停一会儿、自动翻下一句；遇到选项就停
+  autoWait: "mid",
+  sound: false,
+  volume: 0.35,
+  reducedMotion: "auto",
+  theme: "dark",
+  accent: "gold",
+  fontScale: 1,
+  autosave: true,
+  playerName: "",
+  playerBirthday: "",
+  loverAName: DATA.lovers[0].default_name,
+  names: {},                 // NPC 改名：{ 角色 id: 自定义名 }，空 = 用 JSON 默认名
+  hiddenLover: DATA.settings.character.hidden_character.default,
+  cheat: false
+};
+const SETTINGS_LABEL = {
+  textSpeed: { slow: "慢", mid: "中", fast: "快", instant: "瞬显" },
+  autoWait: { short: "短", mid: "中", long: "长" },
+  reducedMotion: { auto: "跟随系统", on: "开", off: "关" },
+  theme: { auto: "跟随系统", dark: "深色", light: "浅色", plain: "朴素（原有）" },
+  accent: { gold: "稻金", jade: "青瓷", clay: "陶土", indigo: "夜蓝" }
+};
+
+/* 有名有姓的 NPC：设置里可逐个改名，界面显示「ID · 默认名」 */
+const NPC_LIST = [
+  ...DATA.lovers.map(l => ({ id: l.slot, def: l.default_name, role: l.slot === "E" ? "隐藏对象" : "对象" })),
+  { id: "he_jing", def: "何静", role: "班主任" },
+  { id: "liu_yiming", def: "刘一鸣", role: "同学" },
+  { id: "mother", def: ((DATA.families || []).find(f => f.role === "母亲") || {}).default_name || "刘敏", role: "母亲" },
+  { id: "father", def: ((DATA.families || []).find(f => f.role === "父亲") || {}).name_pattern || "{player_surname}建国", role: "父亲" }
+];
+const NPC_IDS = NPC_LIST.map(n => n.id);
+
+function npcDef(id) {
+  const n = NPC_LIST.find(x => x.id === id);
+  if (!n) return id;
+  if (id === "father") {
+    const sur = Store.settings.playerName ? Array.from(Store.settings.playerName)[0] : "";
+    return sur ? n.def.replace("{player_surname}", sur) : "父亲";
+  }
+  return n.def;
+}
+function npcName(id) {
+  const names = Store.settings.names || {};
+  const v = typeof names[id] === "string" ? names[id].trim() : "";
+  if (v) return v.slice(0, 12);
+  if (id === "A" && Store.settings.loverAName) return Store.settings.loverAName;
+  return npcDef(id);
+}
+/* 正文替换：把默认名换成玩家改的名字（只在真的改过时替换） */
+function dispText(t) {
+  const map = {};
+  NPC_IDS.forEach(id => {
+    const def = npcDef(id);
+    const cur = npcName(id);
+    if (def && cur && cur !== def && def.length >= 2) map[def] = cur;
+  });
+  const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+  if (!keys.length) return String(t == null ? "" : t);
+  let out = String(t);
+  keys.forEach(k => { out = out.split(k).join(map[k]); });
+  return out;
+}
+
+function clampNum(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+function normalizeSettings(raw) {
+  const s = Object.assign({}, DEFAULT_SETTINGS);
+  if (!raw || typeof raw !== "object") return s;
+  if (ENUMS.textSpeed.includes(raw.textSpeed)) s.textSpeed = raw.textSpeed;
+  if (ENUMS.autoWait.includes(raw.autoWait)) s.autoWait = raw.autoWait;
+  if (typeof raw.autoPlay === "boolean") s.autoPlay = raw.autoPlay;
+  if (ENUMS.reducedMotion.includes(raw.reducedMotion)) s.reducedMotion = raw.reducedMotion;
+  if (ENUMS.theme.includes(raw.theme)) s.theme = raw.theme;
+  if (ENUMS.accent.includes(raw.accent)) s.accent = raw.accent;
+  if (typeof raw.sound === "boolean") s.sound = raw.sound;
+  if (Number.isFinite(raw.volume)) s.volume = clampNum(raw.volume, 0, 1);
+  if (Number.isFinite(raw.fontScale)) s.fontScale = clampNum(raw.fontScale, 0.85, 1.35);
+  if (typeof raw.autosave === "boolean") s.autosave = raw.autosave;
+  if (typeof raw.cheat === "boolean") s.cheat = raw.cheat;
+  if (typeof raw.hiddenLover === "boolean") s.hiddenLover = raw.hiddenLover;
+  if (typeof raw.playerName === "string") s.playerName = raw.playerName.slice(0, 12);
+  if (typeof raw.playerBirthday === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.playerBirthday)) s.playerBirthday = raw.playerBirthday;
+  if (typeof raw.loverAName === "string" && raw.loverAName.trim()) s.loverAName = raw.loverAName.trim().slice(0, 12);
+  if (raw.names && typeof raw.names === "object") {
+    const names = {};
+    NPC_IDS.forEach((id) => {
+      const v = raw.names[id];
+      if (typeof v === "string" && v.trim()) names[id] = v.trim().slice(0, 12);
+    });
+    s.names = names;
+  }
+  return s;
+}
+
+const Store = {
+  settings: normalizeSettings(Storage.read(KEYS.settings)),
+  save(next) {
+    this.settings = normalizeSettings(Object.assign({}, this.settings, next));
+    const ok = Storage.write(KEYS.settings, this.settings);
+    applySettings(this.settings);
+    if (!ok) toast("设置已生效，但无法写入本地存储");
+    return ok;
+  }
+};
+
+function resolveTheme(s) {
+  if (s.theme === "auto") {
+    return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (s.theme === "light") return "light";
+  if (s.theme === "plain") return "plain";
+  return "dark";
+}
+
+function applySettings(s) {
+  const root = document.documentElement;
+  const motion = s.reducedMotion === "auto"
+    ? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "on" : "off")
+    : s.reducedMotion;
+  const theme = resolveTheme(s);
+  root.dataset.motion = motion;
+  root.dataset.speed = s.textSpeed;
+  root.dataset.theme = theme;
+  root.dataset.accent = s.accent;
+  root.style.setProperty("--font-scale", String(s.fontScale));
+  // 浏览器地址栏/系统栏跟随主题底色
+  const meta = typeof document.querySelector === "function" ? document.querySelector('meta[name="theme-color"]') : null;
+  if (meta && typeof getComputedStyle === "function") {
+    const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+    if (bg) meta.setAttribute("content", bg);
+  }
+  return theme;
+}
+
+/* =========================================================================
+   3. 单局状态（只保存可序列化数据；节点系统接入后在此扩展）
+   ========================================================================= */
+const STATE_INIT = {
+  "A.w": 0, "A.tr": 0, "A.t": 0,
+  "B.w": 0, "B.tr": 0, "B.t": 0,
+  "C.w": 0, "C.tr": 0, "C.t": 0,
+  "D.w": 0, "D.tr": 0, "D.t": 0,
+  "E.w": 0, "E.tr": 0, "E.t": 0,
+  sus: 0, reb: 0, par: 60, tea: 50, fat: 20, sc: 62,
+  conf: 0, choices: 0, aff: 0, warmthMax: 0
+};
+const INIT_SOURCE = {
+  rel: "设定文档 8（rel.A-E 各 {trust,warmth,tension} 起始 0）",
+  par: "设定文档 8 parentAffection 60",
+  tea: "设定文档 8 teacherAffection 50",
+  fat: "设定文档 8 fatigue 20",
+  sc: "设定文档 8 score 62",
+  sus: "设定文档 8 suspicion 0",
+  reb: "设定文档 8 rebellion 0"
+};
+
+function makeRun(opts) {
+  const surname = opts.playerName ? Array.from(opts.playerName)[0] : "";
+  const father = DATA.families.find(f => f.role === "父亲");
+  return {
+    version: 1,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    difficulty: opts.difficulty,
+    hiddenLover: !!opts.hiddenLover,
+    cheat: !!opts.cheat,
+    player: {
+      name: opts.playerName,
+      surname,
+      birthday: opts.playerBirthday || null,
+      fatherName: father && surname ? father.name_pattern.replace("{player_surname}", surname) : null,
+      motherName: (DATA.families.find(f => f.role === "母亲") || {}).default_name || null
+    },
+    s: Object.assign({}, STATE_INIT),
+    log: [],
+    seen: [],
+    hist: [],
+    used: {},
+    counters: { choices: 0, rewinds: 0, nodesSeen: 0 },
+    nodeId: null,
+    chapter: 1,
+    line: 0,
+    playtimeMs: 0,
+    ended: false,
+    endingKey: null
+  };
+}
+
+/* =========================================================================
+   3b. A 线节点表（纯 ID；数据取自 设计/A线节点图与变量表.md）
+   节点：{ch, scene, at, fx, set, onEnter:[{when,fx,set}], when, whenAny, nextWhen, next, choices}
+   选项：{id, when, fx, set, to}
+   fx 键：A.w/A.tr/A.t…B… E、sus/reb/par/tea/fat/sc/conf；set 键为 flag 名
+   when 为条件三元组数组 [[path, op, value], …]，全部成立方可进入 / 出现
+   ========================================================================= */
+const NODES = {
+  /* ch1 座位表·第三排靠窗 2026.9 */
+  c1_01: { ch: 1, scene: "scene_campus_classroom", at: ["he_jing", "B", "A", "D"], set: { met_A: true, seat_B: true }, next: "c1_02" },
+  c1_02: { ch: 1, scene: "scene_campus_classroom", at: ["B", "D", "A"], choices: [
+    { id: "1", fx: { "B.w": 1 }, to: "c1_03" },
+    { id: "2", fx: { "D.w": 1 }, to: "c1_03" },
+    { id: "3", to: "c1_03" }] },
+  c1_03: { ch: 1, scene: "scene_campus_classroom", at: ["he_jing", "A"], choices: [
+    { id: "1", fx: { tea: 5, sus: 2 }, set: { teacher_checks_monitor: true }, to: "c1_04" },
+    { id: "2", to: "c1_04" },
+    { id: "3", fx: { "A.t": 1 }, to: "c1_04" }] },
+  c1_04: { ch: 1, scene: "scene_campus_windowsill", at: ["A"], next: "c1_05" },
+  c1_05: { ch: 1, scene: "scene_campus_corridor", at: ["liu_yiming"], fx: { fat: 5 }, next: "c2_01" },
+
+  /* ch2 报名表·篮球 2026.11 */
+  c2_01: { ch: 2, scene: "scene_campus_basketball_court", at: ["he_jing", "D", "C"], choices: [
+    { id: "1", fx: { "D.w": 2, fat: 5 }, set: { joined_basketball: true }, to: "c2_02" },
+    { id: "2", fx: { "D.w": 1, fat: 2 }, to: "c2_02" },
+    { id: "3", fx: { sus: -2, "D.w": -1 }, to: "c2_02" }] },
+  c2_02: { ch: 2, scene: "scene_campus_corridor", at: ["A"], choices: [
+    { id: "1", fx: { "A.w": 1 }, to: "c2_03" },
+    { id: "2", fx: { "A.tr": 1 }, to: "c2_03" },
+    { id: "3", fx: { "A.t": 1 }, to: "c2_03" }] },
+  c2_03: { ch: 2, scene: "scene_campus_canteen_outside", at: ["D"], choices: [
+    { id: "1", fx: { "D.w": 2 }, to: "c2_04" },
+    { id: "2", fx: { "D.w": 3 }, to: "c2_04" },
+    { id: "3", fx: { "D.w": 1 }, to: "c2_04" }] },
+  c2_04: { ch: 2, scene: "scene_campus_art_gym_f2", at: ["A", "C", "D"], choices: [
+    { id: "1", to: "c2_05" },
+    { id: "2", fx: { "C.w": 1 }, to: "c2_05" },
+    { id: "3", fx: { "A.w": 1, sus: 1 }, to: "c2_05" }] },
+  c2_05: { ch: 2, scene: "scene_campus_corridor", at: ["he_jing"],
+    onEnter: [{ when: [["flag.joined_basketball", "==", true]], fx: { sc: -2, fat: 3 } }], next: "c3_01" },
+
+  /* ch3 排名表·第一百二十七 2027.1 */
+  c3_01: { ch: 3, scene: "scene_campus_corridor", at: ["liu_yiming", "A"],
+    onEnter: [{ when: [["sc", "<", 58]], fx: { par: -5, sus: 2 } }], set: { parent_meeting_1: true }, next: "c3_02" },
+  c3_02: { ch: 3, scene: "scene_home_2", at: ["father", "mother"], choices: [
+    { id: "1", fx: { par: 2 }, to: "c3_03" },
+    { id: "2", fx: { par: 5 }, set: { parent_aware: true }, to: "c3_03" },
+    { id: "3", fx: { par: -3, reb: 5 }, to: "c3_03" }] },
+  c3_03: { ch: 3, scene: "scene_campus_windowsill", at: ["A"], choices: [
+    { id: "1", fx: { "A.w": 1, "A.tr": 1 }, to: "c3_04" },
+    { id: "2", fx: { "A.tr": 2, "A.t": 1 }, to: "c3_04" },
+    { id: "3", fx: { "A.t": 2 }, to: "c3_04" }] },
+  c3_04: { ch: 3, scene: "scene_campus_gate_west", at: [], fx: { fat: -10, sc: 2 }, next: "c4_01" },
+
+  /* ch4 请假条·医务室 2027.2-7 */
+  c4_01: { ch: 4, scene: "scene_campus_gate_east", at: ["D", "he_jing"], choices: [
+    { id: "1", fx: { sus: 5, "D.w": 3 }, set: { skived_once: true }, to: "c4_02" },
+    { id: "2", fx: { "D.w": -1 }, to: "c4_03" },
+    { id: "3", fx: { "D.w": -2, tea: 2 }, to: "c4_03" },
+    { id: "4", when: [["D.w", ">=", 2]], fx: { sus: 8, reb: 15, "D.w": 4, fat: 5 }, set: { skived_once: true, caught_once: true }, to: "c4_02" }] },
+  c4_02: { ch: 4, scene: "scene_campus_office", at: ["he_jing"], choices: [
+    { id: "1", fx: { tea: 3, sus: -2 }, to: "c4_03" },
+    { id: "2", fx: { sus: 3, tea: -2, reb: 8 }, to: "c4_03" },
+    { id: "3", to: "c4_03" }] },
+  c4_03: { ch: 4, scene: "scene_special_art_room", at: ["A"], choices: [
+    { id: "1", fx: { "A.w": 1, "A.tr": 1 }, to: "c4_04" },
+    { id: "2", fx: { "A.t": 1 }, to: "c4_04" },
+    { id: "3", fx: { "A.tr": 1, "A.w": -1 }, to: "c4_04" }] },
+  c4_04: { ch: 4, scene: "scene_campus_classroom", at: ["A", "B"], choices: [
+    { id: "1", fx: { sc: 3 }, set: { subject_sci: true }, to: "c4_05" },
+    { id: "2", fx: { "A.w": -1, "B.w": 1 }, to: "c4_05" },
+    { id: "3", fx: { "A.tr": 1 }, to: "c4_05" }] },
+  c4_05: { ch: 4, scene: "scene_campus_dorm", at: [], fx: { sus: 3, fat: 5 }, next: "c5_01" },
+
+  /* ch5 分班表·隔壁 2027.9 */
+  c5_01: { ch: 5, scene: "scene_campus_corridor", at: ["B", "A"],
+    onEnter: [{ when: [["flag.subject_sci", "!=", true]], fx: { "A.w": -1 } }], next: "c5_02" },
+  c5_02: { ch: 5, scene: "scene_campus_corridor", at: ["A", "B"], choices: [
+    { id: "1", fx: { "B.w": 1 }, to: "c5_03" },
+    { id: "2", fx: { "A.tr": 1 }, to: "c5_03" },
+    { id: "3", fx: { fat: -5 }, to: "c5_03" }] },
+  c5_03: { ch: 5, scene: "scene_campus_basketball_court", at: ["D", "C", "he_jing"], choices: [
+    { id: "1", fx: { "D.w": 2, fat: 5 }, set: { joined_football: true }, to: "c5_04" },
+    { id: "2", fx: { "C.w": 2 }, set: { joined_choir: true }, to: "c5_04" },
+    { id: "3", fx: { sus: -2 }, to: "c5_04" }] },
+  c5_04: { ch: 5, scene: "scene_campus_corridor", at: ["A"], choices: [
+    { id: "1", to: "c5_05" },
+    { id: "2", set: { a_program_7: true }, to: "c5_05" },
+    { id: "3", set: { precommit_court: true }, to: "c5_05" }] },
+  c5_05: { ch: 5, scene: "scene_campus_classroom", at: ["he_jing"], fx: { fat: 3 }, next: "c6_01" },
+
+  /* ch6 节目单·第七个 2027.11 · 分流 */
+  c6_01: { ch: 6, scene: "scene_campus_corridor", at: ["he_jing", "D"],
+    onEnter: [{ when: [["flag.skived_once", "==", true]], fx: { sus: 2, reb: 3 } }], next: "c6_02" },
+  c6_02: { ch: 6, scene: "scene_campus_basketball_court", at: ["D", "A"], choices: [
+    { id: "1", fx: { "D.w": 3 }, set: { route: "none" }, to: "c6_04" },
+    { id: "2", fx: { "A.w": 1, sus: 6 }, set: { route: "A", seen_stand: true }, to: "c6_03" },
+    { id: "3", fx: { "A.w": 1, "D.w": -2, sus: 4, fat: 5 }, set: { route: "A" }, to: "c6_03" }] },
+  c6_03: { ch: 6, scene: "scene_campus_art_gym_f2", at: ["A"], choices: [
+    { id: "1", fx: { "A.w": 1, "A.tr": 1 }, to: "c6_05" },
+    { id: "2", fx: { "A.w": 1 }, to: "c6_05" },
+    { id: "3", fx: { "A.tr": 1 }, to: "c6_05" }] },
+  c6_04: { ch: 6, scene: "scene_campus_football_field", at: ["D"], choices: [
+    { id: "1", fx: { "D.w": -3 }, to: "c6_05" },
+    { id: "2", fx: { "D.w": -1 }, to: "c6_05" },
+    { id: "3", fx: { "D.w": -2 }, to: "c6_05" }] },
+  c6_05: { ch: 6, scene: "scene_campus_corridor", at: [], nextWhen: [[["A.w", ">=", 3], "c7_01"]], next: "c8_01" },
+
+  /* ch7 电影票根·两点四十 2028.2 */
+  c7_01: { ch: 7, scene: "scene_campus_corridor", at: ["A"], choices: [
+    { id: "1", fx: { "A.w": 1 }, set: { date_yes: true }, to: "c7_02" },
+    { id: "2", fx: { "A.t": 1 }, set: { date_yes: true }, to: "c7_02" },
+    { id: "3", fx: { "A.tr": -2 }, to: "c7_04" }] },
+  c7_02: { ch: 7, scene: "scene_special_mall", at: ["A"], choices: [
+    { id: "1", fx: { "A.w": 1, sus: 1 }, set: { gave_flower: true }, to: "c7_03" },
+    { id: "2", to: "c7_03" },
+    { id: "3", fx: { "A.tr": 1, sus: 1 }, to: "c7_03" }] },
+  c7_03: { ch: 7, scene: "scene_special_cinema", at: ["A"], next: "c7_04" },
+  c7_04: { ch: 7, scene: "scene_city_1", at: ["liu_yiming"], choices: [
+    { id: "1", fx: { sus: 5 }, to: "c7_05" },
+    { id: "2", fx: { sus: 2, "A.tr": -1 }, to: "c7_05" },
+    { id: "3", fx: { sus: 3 }, to: "c7_05" }] },
+  c7_05: { ch: 7, scene: "scene_campus_dorm", at: [], choices: [
+    { id: "1", when: [["flag.date_yes", "==", true]], fx: { sus: 2 }, set: { ticket_kept: true }, to: "c8_01" },
+    { id: "2", when: [["flag.date_yes", "==", true]], to: "c8_01" }], next: "c8_01" },
+
+  /* ch8 补课名单·没有你的名字 2028.6 */
+  c8_01: { ch: 8, scene: "scene_campus_corridor", at: ["he_jing", "A"], set: { a_leaving: true }, next: "c8_02" },
+  c8_02: { ch: 8, scene: "scene_campus_classroom", at: ["A"], choices: [
+    { id: "1", fx: { "A.w": 1 }, to: "c8_03" },
+    { id: "2", fx: { "A.tr": 1, "A.t": 1 }, to: "c8_03" },
+    { id: "3", fx: { "A.t": 2 }, to: "c8_03" }] },
+  c8_03: { ch: 8, scene: "scene_campus_gate_west", at: ["A"], choices: [
+    { id: "1", when: [["derived.canConfess", "==", true]], fx: { conf: 1, sus: 8 }, set: { confessed_A: true, confessed: true }, to: "c8_04" },
+    { id: "2", fx: { "A.w": 1 }, to: "c8_04" },
+    { id: "3", fx: { "A.t": 1 }, to: "c8_04" }] },
+  c8_04: { ch: 8, scene: "scene_campus_dorm", at: [], fx: { sc: 2, fat: 10 }, next: "c9_01" },
+
+  /* ch9 租房合同·六楼 2028.9 */
+  c9_01: { ch: 9, scene: "scene_campus_office", at: ["he_jing"], choices: [
+    { id: "1", fx: { sus: 3 }, to: "c9_02" },
+    { id: "2", fx: { sus: 8 }, to: "c9_02" },
+    { id: "3", fx: { sus: 5, tea: -3, reb: 8 }, to: "c9_02" }] },
+  c9_02: { ch: 9, scene: "scene_campus_corridor", at: ["A"], choices: [
+    { id: "1", fx: { "A.t": 3 }, to: "c9_03" },
+    { id: "2", fx: { "A.w": 1, "A.t": 1, reb: 6 }, to: "c9_03" },
+    { id: "3", when: [["A.w", ">=", 5]], fx: { "A.w": 1 }, set: { promise_newyear: true }, to: "c9_03" }] },
+  c9_03: { ch: 9, scene: "scene_home_2", at: ["mother", "father"],
+    onEnter: [{ when: [["flag.parent_aware", "==", true]], fx: { par: -5 } }], next: "c9_04" },
+  c9_04: { ch: 9, scene: "scene_campus_classroom", at: [], fx: { fat: 10, sc: -2 }, next: "c10_01" },
+
+  /* ch10 倒计时·一百五十八 2028.12.31 */
+  c10_01: { ch: 10, scene: "scene_campus_classroom", at: ["he_jing"], next: "c10_02" },
+  c10_02: { ch: 10, scene: "scene_city_shenghua_plaza", at: ["A"],
+    whenAny: [[["flag.promise_newyear", "==", true]], [["A.w", ">=", 5]]], next: "c10_02b", choices: [
+    { id: "1", fx: { "A.tr": -1, fat: -5 }, to: "c10_03" },
+    { id: "2", to: "c10_03" },
+    { id: "3", fx: { "A.w": 1, fat: 10 }, to: "c10_03" }] },
+  c10_02b: { ch: 10, scene: "scene_city_1", at: [], fx: { fat: -5 }, next: "c11_01" },
+  c10_03: { ch: 10, scene: "scene_city_shenghua_plaza", at: ["A"], choices: [
+    { id: "1", when: [["derived.canConfess", "==", true]], fx: { conf: 1, sus: 8 }, set: { confessed_A: true, confessed: true }, to: "c10_04" },
+    { id: "2", fx: { "A.tr": 1 }, to: "c10_04" },
+    { id: "3", fx: { "A.t": 2 }, to: "c10_04" }] },
+  c10_04: { ch: 10, scene: "scene_city_1", at: [], fx: { sus: 10, par: -5, reb: 12 }, set: { seen_newyear: true }, next: "c11_01" },
+
+  /* ch11 情况说明·两页 2029.3 */
+  c11_01: { ch: 11, scene: "scene_campus_office", at: ["he_jing"], fx: { sus: 8, fat: 5 }, next: "c11_02" },
+  c11_02: { ch: 11, scene: "scene_campus_office", at: ["he_jing"], choices: [
+    { id: "1", fx: { sus: -5 }, set: { told_truth_11: true }, to: "c11_03" },
+    { id: "2", to: "c11_03" },
+    { id: "3", fx: { sus: 5, tea: 3 }, to: "c11_03" }] },
+  c11_03: { ch: 11, scene: "scene_home_2", at: ["mother"], choices: [
+    { id: "1", fx: { par: -5, reb: 8 }, to: "c11_04" },
+    { id: "2", fx: { par: 3 }, to: "c11_04" },
+    { id: "3", fx: { par: -3 }, to: "c11_04" }] },
+  c11_04: { ch: 11, scene: "scene_campus_corridor", at: ["A"], choices: [
+    { id: "1", fx: { "A.tr": 2, reb: 3 }, set: { stayed_after_11: true }, to: "__interrupt__" },
+    { id: "2", fx: { "A.t": 3 }, to: "__interrupt__" },
+    { id: "3", fx: { reb: 15, sus: 5 }, to: "__interrupt__" }] },
+
+  /* ch12 准考证·六月七号 2029.6 */
+  c12_01: { ch: 12, scene: "scene_home_1", at: [], choices: [
+    { id: "1", fx: { fat: 10, sc: 2 }, to: "c12_02" },
+    { id: "2", fx: { fat: -15 }, to: "c12_02" },
+    { id: "3", when: [["A.w", ">=", 4]], fx: { "A.w": 1, fat: 5 }, to: "c12_02" }] },
+  c12_02: { ch: 12, scene: "scene_campus_gate_west", at: ["A", "he_jing"], choices: [
+    { id: "1", fx: { "A.w": 1 }, to: "c12_03" },
+    { id: "2", to: "c12_03" },
+    { id: "3", fx: { sus: 3, "A.tr": 1 }, to: "c12_03" }] },
+  c12_03: { ch: 12, scene: "scene_campus_classroom", at: [], choices: [
+    { id: "1", fx: { reb: 5, sc: -3 }, to: "c12_04" },
+    { id: "2", to: "c12_04" },
+    { id: "3", fx: { fat: 5, sc: 2 }, to: "c12_04" }] },
+  c12_04: { ch: 12, scene: "scene_campus_gate_west", at: ["A"], next: "c13_01" },
+
+  /* ch13 回程票·六月之后 2029.6-8 */
+  c13_01: { ch: 13, scene: "scene_home_1", at: ["mother", "father"], next: "c13_02" },
+  c13_02: { ch: 13, scene: "scene_home_2", at: ["mother"], choices: [
+    { id: "1", fx: { par: 5 }, to: "c13_03" },
+    { id: "2", fx: { reb: 15, par: -10 }, to: "c13_03" },
+    { id: "3", fx: { "A.tr": 1 }, to: "c13_03" }] },
+  c13_03: { ch: 13, scene: "scene_city_1", at: ["A"], choices: [
+    { id: "1", when: [["derived.canConfess", "==", true]], fx: { conf: 1, sus: 8 }, set: { confessed_A: true, confessed: true }, to: "c13_04" },
+    { id: "2", to: "c13_04" },
+    { id: "3", fx: { "A.t": 1 }, to: "c13_04" }] },
+  c13_04: { ch: 13, scene: "scene_city_1", at: ["A"], choices: [
+    { id: "1", when: [["conf", "==", 0], ["derived.canConfess", "==", true]], fx: { conf: 1 }, set: { confessed_A: true, confessed: true }, to: "__final__" },
+    { id: "2", to: "__final__" },
+    { id: "3", to: "__final__" }] }
+};
+
+const START_NODE = "c1_01";
+
+/* 场景显示：中场景在同一章里只出现一遍，之后只写小场景 */
+const SCENE_FIRST = (() => {
+  const seen = {}, map = {};
+  for (const id of Object.keys(NODES)) {
+    const n = NODES[id];
+    const [zone, sub] = String(SCENE_LABEL[n.scene] || n.scene).split("·");
+    const k = n.ch + "|" + zone;
+    map[id] = !seen[k] && !!sub;
+    seen[k] = true;
+  }
+  return map;
+})();
+function sceneCaption(node, id) {
+  const label = SCENE_LABEL[node.scene] || node.scene;
+  const parts = String(label).split("·");
+  if (parts.length === 1) return label;
+  return SCENE_FIRST[id] ? parts.join("·") : parts[1];
+}
+/* 文本读取：缺文本时回退为节点 id，保证数据先行时也能跑 */
+function splitLine(t) {
+  const s = String(t == null ? "" : t);
+  if (!s) return null;
+  if (s.charAt(0) === "（" && s.charAt(s.length - 1) === "）") return { dir: s };
+  const m = s.match(/^([^：，。！？…\s]{1,8})：([\s\S]*)$/);
+  if (!m) return null;
+  return { who: m[1], say: m[2] };
+}
+function storyOf(id) {
+  const s = STORY[id];
+  return s && typeof s === "object" ? s : {};
+}
+function choiceLabel(id, c) {
+  const s = storyOf(id);
+  return (s.ch && s.ch[c.id]) || "……";
+}
+
+/* =========================================================================
+   3c. 结算：条件 / 增量 / 派生值 / 判定
+   ========================================================================= */
+const REL_KEYS = /^[A-E]\.(w|tr|t)$/;
+function keyRange(key) {
+  if (REL_KEYS.test(key)) return [0, 10];
+  if (key === "conf") return [0, 9];
+  if (key === "choices") return [0, 999];
+  if (key === "warmthMax") return [0, 10];
+  return [0, 100];
+}
+
+const MODEL = {
+  aff(s) { return clampNum(Math.round(s["A.w"] * 7 + s["A.tr"] * 3), 0, 100); },
+  canConfess(s) { return this.aff(s) >= 30 && s["A.t"] <= 7; },
+  read(s, path) {
+    if (path === "derived.aff") return this.aff(s);
+    if (path === "derived.canConfess") return this.canConfess(s);
+    if (path === "derived.warmthMax") return s.warmthMax;
+    return s[path];
+  },
+  test(s, cond) {
+    const [path, op, val] = cond;
+    const cur = this.read(s, path);
+    switch (op) {
+      case ">=": return cur >= val;
+      case "<=": return cur <= val;
+      case ">": return cur > val;
+      case "<": return cur < val;
+      case "==": return cur === val;
+      case "!=": return cur !== val;
+      default: return false;
+    }
+  },
+  all(s, conds) { return !conds || conds.every(c => this.test(s, c)); },
+  any(s, conds) { return !conds || conds.some(c => this.all(s, c)); },
+  apply(s, fx) {
+    if (!fx) return;
+    for (const [key, delta] of Object.entries(fx)) {
+      const [lo, hi] = keyRange(key);
+      s[key] = clampNum((s[key] || 0) + delta, lo, hi);
+    }
+  },
+  flag(s, set) {
+    if (!set) return;
+    for (const [key, val] of Object.entries(set)) s["flag." + key] = val;
+  },
+  commit(s) {
+    s.aff = this.aff(s);
+    s.warmthMax = Math.max(s.warmthMax || 0, s["A.w"]);
+    return s;
+  },
+  visible(node, run) {
+    return (node.choices || []).filter(c => {
+      if (run.used[run.nodeId + ":" + c.id]) return false;
+      return this.all(run.s, c.when);
+    });
+  },
+  /* 进入节点：条件门 → onEnter → 节点效果 → 落位 */
+  enter(run, id) {
+    if (id === "__interrupt__") return this.interrupt(run);
+    if (id === "__final__") return this.final(run);
+    const node = NODES[id];
+    if (!node) throw new Error("missing node: " + id);
+    if (!this.all(run.s, node.when)) return this.enter(run, node.next);
+    if (!this.any(run.s, node.whenAny)) return this.enter(run, node.next);
+    (node.onEnter || []).forEach(pass => {
+      if (this.all(run.s, pass.when)) { this.apply(run.s, pass.fx); this.flag(run.s, pass.set); }
+    });
+    this.apply(run.s, node.fx);
+    this.flag(run.s, node.set);
+    run.nodeId = id;
+    run.chapter = node.ch;
+    run.line = 0;                          // galgame：进入节点从第一句开始，逐句推进
+    (run.seen = run.seen || []).push({ id, ch: node.ch });
+    run.counters.nodesSeen += 1;
+    this.commit(run.s);
+    return node;
+  },
+  nextOf(run, node) {
+    for (const [conds, target] of node.nextWhen || []) {
+      const list = Array.isArray(conds[0]) ? conds : [conds];
+      if (this.all(run.s, list)) return target;
+    }
+    return node.next;
+  },
+  /* 回溯：每步之前压一份快照（栈深 60），退回时连节点、状态、已用选项一起还原 */
+  snap(run) {
+    run.hist = run.hist || [];
+    run.hist.push({
+      nodeId: run.nodeId,
+      chapter: run.chapter,
+      line: run.line || 0,
+      label: "继续",
+      s: JSON.parse(JSON.stringify(run.s)),
+      used: Object.assign({}, run.used),
+      logLen: run.log.length,
+      choices: run.counters.choices,
+      nodesSeen: run.counters.nodesSeen
+    });
+    if (run.hist.length > 60) run.hist.shift();
+  },
+  backTo(run, i) {
+    if (!run.hist || !run.hist.length) return false;
+    const k = clampNum(i | 0, 0, run.hist.length - 1);
+    const h = run.hist[k];
+    run.hist.length = k;
+    return this.restore(run, h);
+  },
+  restore(run, h) {
+    run.s = h.s;
+    run.used = h.used;
+    run.log.length = h.logLen;
+    run.counters.choices = h.choices;
+    run.counters.nodesSeen = h.nodesSeen;
+    run.counters.rewinds = (run.counters.rewinds || 0) + 1;
+    run.nodeId = h.nodeId;
+    run.chapter = h.chapter;
+    run.line = h.line || 0;
+    run.ended = false;
+    run.endingKey = null;
+    return true;
+  },
+  back(run) {
+    if (!run.hist || !run.hist.length) return false;
+    return this.backTo(run, run.hist.length - 1);
+  },
+  pick(run, index) {
+    const node = NODES[run.nodeId];
+    if (!node) return null;
+    const list = this.visible(node, run);
+    const c = list[index];
+    if (!c) return null;
+    this.snap(run);
+    run.hist[run.hist.length - 1].label = choiceLabel(run.nodeId, c) || c.id;
+    run.used[run.nodeId + ":" + c.id] = true;
+    run.log.push(run.nodeId + ":" + c.id);
+    run.counters.choices += 1;
+    this.apply(run.s, c.fx);
+    this.flag(run.s, c.set);
+    this.commit(run.s);
+    return this.enter(run, c.to || this.nextOf(run, node));
+  },
+  advance(run) {
+    const node = NODES[run.nodeId];
+    if (!node) return null;
+    this.snap(run);
+    return this.enter(run, this.nextOf(run, node));
+  },
+  /* 第 11 章末：07 / 08 */
+  interrupt(run) {
+    const T = DATA.ending_logic.thresholds;
+    const s = run.s;
+    const exposed = s.sus >= T.EXPOSED_TEACHER_THRESHOLD ||
+      (s["flag.parent_aware"] === true && s.par <= T.EXPOSED_PARENT_THRESHOLD);
+    if (exposed) return this.end(run, s.reb >= T.REBELLION_HIGH ? "08" : "07_A");
+    return this.enter(run, "c12_01");
+  },
+  /* 第 13 章末：01/02/03/04 */
+  final(run) {
+    const T = DATA.ending_logic.thresholds;
+    const s = run.s;
+    if (s.conf >= 2) return this.end(run, "02_A");
+    if (s.conf === 1) return this.end(run, s.aff >= T.LOVE_THRESHOLD ? "01_A" : "02_A");
+    if (s.aff >= T.LOVE_THRESHOLD) return this.end(run, "03_A");
+    return this.end(run, s.warmthMax >= 6 ? "04_1" : "04_2");
+  },
+  end(run, key) {
+    run.ended = true;
+    run.endingKey = key;
+    recordEnding(key, run);
+    if (run.cheat) {
+      const p = Storage.read(KEYS.profile) || {};
+      p.lastState = { node: run.nodeId, s: run.s, log: run.log };
+      Storage.write(KEYS.profile, p);
+    }
+    return { ended: key };
+  }
+};
+
+function recordEnding(key, run) {
+  const p = readProfile();
+  p.endings = p.endings || {};
+  p.endings[key] = (p.endings[key] || 0) + 1;
+  Storage.write(KEYS.profile, p);
+  unlock("3");                       // 结束……：第一次通关
+  unlock(key);
+  // 同步率400%：与同名对象打出好结局
+  if (run && String(key).startsWith("01") && nameMatchesLover(run.player && run.player.name)) unlock("6");
+}
+
+/* 成就：以 id 为键存在 profile.achievements 里，值为解锁时间 */
+function readProfile() {
+  const p = Storage.read(KEYS.profile);
+  return p && typeof p === "object" ? p : {};
+}
+function unlockedIds() {
+  return Object.keys(readProfile().achievements || {});
+}
+function unlock(id) {
+  if (!id) return false;
+  const p = readProfile();
+  p.achievements = p.achievements || {};
+  if (p.achievements[id]) return false;
+  p.achievements[id] = Date.now();
+  Storage.write(KEYS.profile, p);
+  queueAchievement(String(id));       // 新解锁：入队弹窗 + 提示音
+  return true;
+}
+function endingCount() {
+  const e = readProfile().endings || {};
+  return Object.values(e).reduce((a, n) => a + n, 0);
+}
+/* 与任一可攻略对象同名：用玩家名比对默认名与改名后的名字 */
+function nameMatchesLover(name) {
+  const n = String(name || "").trim();
+  if (!n) return false;
+  const pool = [Store.settings.loverAName].concat(DATA.lovers.map(l => l.default_name)).filter(Boolean);
+  return pool.includes(n);
+}
+
+/* =========================================================================
+   4. 存档层
+   ========================================================================= */
+function buildSave(run, kind, slot) {
+  // 名称与简介是玩家对槽位的标注，自动存档重建时继承，避免被冲掉
+  const prev = typeof slot === "number" ? readSave(slot) : null;
+  const old = (prev && prev.meta) || {};
+  const meta = {
+    chapter: run.chapter,
+    nodeId: run.nodeId,
+    difficulty: run.difficulty,
+    playerName: run.player.name,
+    playtimeMs: run.playtimeMs,
+    savedAt: Date.now(),
+    name: old.name || "",
+    note: old.note || ""
+  };
+  return { app: "jiayun", version: 1, kind, slot, meta, state: run };
+}
+function readSave(slot) {
+  const raw = Storage.read(KEYS.save(slot));
+  if (!raw || raw.app !== "jiayun" || !raw.state) return null;
+  return raw;
+}
+function writeSave(slot, kind) {
+  if (!App.run) return false;
+  App.run.updatedAt = Date.now();
+  return Storage.write(KEYS.save(slot), buildSave(App.run, kind, slot));
+}
+/* 存档设置：只改这个槽的标注与规则开关；难度/作弊同时写回 state，
+   读取该存档后生效的难度与作弊状态与这里保持一致。 */
+function updateSaveMeta(slot, patch) {
+  const s = readSave(slot);
+  if (!s) return false;
+  s.meta = Object.assign({}, s.meta, patch);
+  if (patch.difficulty) s.state.difficulty = patch.difficulty;
+  if (typeof patch.cheat === "boolean") s.state.cheat = patch.cheat;
+  if (typeof patch.name === "string") s.meta.name = patch.name.slice(0, 16);
+  if (typeof patch.note === "string") s.meta.note = patch.note.slice(0, 40);
+  return Storage.write(KEYS.save(slot), s);
+}
+function deleteSave(slot) { Storage.remove(KEYS.save(slot)); }
+function autosave() { if (Store.settings.autosave) writeSave(0, "auto"); }
+
+/* =========================================================================
+   5. 应用状态与路由
+   ========================================================================= */
+const App = {
+  screen: "menu",
+  settingsTab: "角色",
+  run: null,
+  newGame: null,
+  saveMode: "read",
+  saveEdit: null,
+  achQueue: [],
+  achShowing: null,
+  typing: false,
+  cheatSlot: 0,
+  cheatS: null,
+  cheatLive: false,
+  typedKey: null,
+  returnTo: "menu",
+  settingsFromGame: false,
+  savesFromGame: false
+};
+
+const SCREENS = {};
+
+function syncCheat() {
+  if (App.run) App.run.cheat = !!Store.settings.cheat;
+}
+
+function go(screen, patch) {
+  Object.assign(App, patch || {});
+  App.screen = screen;
+  if (screen !== "game") cancelAuto();
+  if (screen === "game") syncCheat();
+  if (screen === "menu") { App.settingsFromGame = false; App.savesFromGame = false; App.cheatLive = false; }
+  render();
+  window.scrollTo({ top: 0, behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+}
+
+/* =========================================================================
+   6. 渲染工具
+   ========================================================================= */
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (sel, root) => (root || document).querySelector(sel);
+
+let toastTimer = 0;
+function toast(msg) {
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2000);
+}
+
+/* ---- 打字机：只在真实 DOM 里跑，无 DOM 环境（测试桩）自动跳过 ---- */
+const TW_MS = { slow: 40, mid: 22, fast: 10, instant: 0 };
+let twTimer = 0;
+
+/* ---- galgame 逐句：一个节点按句推进，一次只显示一句 ---- */
+function curLines(run) {
+  const st = storyOf(run.nodeId);
+  return st.text && st.text.length ? st.text : [`（${run.nodeId} 的文本待补）`];
+}
+function lineIndex(run) {
+  const n = curLines(run).length;
+  return Math.max(0, Math.min(run.line || 0, n - 1));
+}
+function atEndOfNode(run) { return lineIndex(run) >= curLines(run).length - 1; }
+function lineKey(run) { return run.nodeId + ":" + lineIndex(run); }
+
+function stopTypewriter() {
+  if (twTimer) { clearInterval(twTimer); twTimer = 0; }
+}
+function typewriterDone() {
+  stopTypewriter();
+  App.typing = false;
+  if (App.run) App.typedKey = lineKey(App.run);
+  scheduleAuto();
+  if (typeof document.getElementById !== "function") return;
+  const host = document.getElementById("stage-text");
+  if (host && host.querySelectorAll) {
+    Array.prototype.forEach.call(host.querySelectorAll("p"), (p) => {
+      if (p.dataset && p.dataset.full != null) p.textContent = p.dataset.full;
+    });
+  }
+  const acts = document.getElementById("stage-acts");
+  if (acts && acts.querySelectorAll) {
+    Array.prototype.forEach.call(acts.querySelectorAll("[data-act]"), (b) => {
+      b.disabled = false;
+      b.removeAttribute("aria-disabled");
+    });
+  }
+}
+function startTypewriter() {
+  stopTypewriter();
+  App.typing = false;
+  // 这一句已经逐字显示完：回来时不再从头打一遍（进设置/存档再返回、同一句重绘）
+  if (App.run && App.typedKey === lineKey(App.run)) return;
+  if (typeof document.getElementById !== "function") return;
+  const host = document.getElementById("stage-text");
+  if (!host || typeof host.querySelectorAll !== "function") return;
+  const speed = TW_MS[Store.settings.textSpeed];
+  if (!speed) return;                       // instant：直接整句显示
+  const paras = Array.prototype.slice.call(host.querySelectorAll("p"));
+  if (!paras.length) return;
+  paras.forEach((p) => { p.dataset.full = p.textContent; p.textContent = ""; });
+  const acts = document.getElementById("stage-acts");
+  if (acts && acts.querySelectorAll) {
+    Array.prototype.forEach.call(acts.querySelectorAll("[data-act]"), (b) => { b.disabled = true; });
+  }
+  let pi = 0, ci = 0;
+  App.typing = true;
+  twTimer = setInterval(() => {
+    const p = paras[pi];
+    if (!p) return typewriterDone();
+    const full = p.dataset.full || "";
+    ci += 1;
+    p.textContent = full.slice(0, ci);
+    if (ci >= full.length) {
+      pi += 1;
+      ci = 0;
+      if (pi >= paras.length) typewriterDone();
+    }
+  }, speed);
+}
+
+/* ---- 自动播放：打完一句 -> 停 retry 秒 -> 自动翻下一句；遇到选项/离开游戏就停 ---- */
+const AUTO_WAIT = { short: 700, mid: 1500, long: 2600 };
+let autoTimer = 0;
+function cancelAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; } }
+function autoArmed() {
+  return App.screen === "game" && !!Store.settings.autoPlay && !!App.run && !App.run.ended;
+}
+function scheduleAuto() {
+  cancelAuto();
+  if (!autoArmed()) return;
+  if (App.typing) return;                 // 还在逐字显示：等 typewriterDone 里再排
+  const wait = AUTO_WAIT[Store.settings.autoWait] || AUTO_WAIT.mid;
+  autoTimer = setTimeout(() => {
+    autoTimer = 0;
+    if (!autoArmed() || App.typing) return;
+    const run = App.run;
+    const node = NODES[run.nodeId];
+    if (atEndOfNode(run) && node && MODEL.visible(node, run).length) {
+      Store.save({ autoPlay: false });    // 停在这一屏，让玩家自己选
+      toast("有选项，自动播放已停");
+      render();
+      return;
+    }
+    ACTS["next-line"]();
+  }, wait);
+}
+
+/* ---- 提示音：WebAudio 两声，受「音效」开关控制，无音频环境静默 ---- */
+let audioCtx = null;
+function playChime() {
+  if (!Store.settings.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
+    const now = audioCtx.currentTime;
+    [880, 1318.5].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const t0 = now + i * 0.12;
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.16, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 1);
+    });
+  } catch (e) { /* 静默 */ }
+}
+
+/* ---- 成就弹窗：解锁即入队，逐个显示，点击或 4.5 秒后收起 ---- */
+function achInfo(id) {
+  const A = DATA.achievements;
+  const e = A.endings.find((t) => String(t[0]) === String(id));
+  if (e) return { name: e[1], note: e[2] || "" };
+  const o = A.other.find((a) => String(a.id) === String(id));
+  if (o) return { name: o.name, note: o.cond || "" };
+  return { name: String(id), note: "" };
+}
+function achPopEl() {
+  if (typeof document.getElementById !== "function" || !document.body) return null;
+  let el = document.getElementById("ach-pop");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "ach-pop";
+    el.className = "ach-pop";
+    el.addEventListener("click", () => hideAch());
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function hideAch() {
+  const el = achPopEl();
+  if (el) el.classList.remove("on");
+  App.achShowing = null;
+  clearTimeout(hideAch.timer);
+  hideAch.timer = setTimeout(showNextAch, 420);
+}
+function showNextAch() {
+  if (App.achShowing) return;
+  const id = App.achQueue.shift();
+  if (!id) return;
+  App.achShowing = id;
+  const info = achInfo(id);
+  const el = achPopEl();
+  if (!el) { App.achShowing = null; return; }
+  el.innerHTML = `<span class="badge">成就</span>
+    <b>${esc(info.name)}</b>
+    ${info.note ? `<small>${esc(info.note)}</small>` : ""}
+    <span class="tap">点击继续</span>`;
+  el.classList.add("on");
+  clearTimeout(hideAch.timer);
+  hideAch.timer = setTimeout(hideAch, 4500);
+}
+function queueAchievement(id) {
+  App.achQueue.push(id);
+  playChime();
+  showNextAch();
+}
+
+function fmtDuration(ms) {  const total = Math.floor((ms || 0) / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  return h > 0 ? `${h} 时 ${m} 分` : `${m} 分`;
+}
+function fmtDate(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const DIFF_NAME = { easy: "E", normal: "N", hard: "H" };
+const DIFF_FULL = { easy: "简单", normal: "普通", hard: "困难" };
+
+function topbar(crumb, backTo) {
+  return `<div class="topbar">
+    <button class="icon-btn" data-act="back" data-to="${backTo || ""}" aria-label="返回" ${backTo ? "" : "hidden"}>←</button>
+    <span class="crumb">${esc(crumb)}</span>
+  </div>`;
+}
+
+/* =========================================================================
+   7. 屏：主菜单
+   ========================================================================= */
+SCREENS.menu = function () {
+  const items = DATA.ui.main_menu.slice(1); // 去掉"标题（待定）"
+  items.splice(3, 0, "收藏");
+  const hasAuto = !!readSave(0);
+  const title = DATA.meta.title && DATA.meta.title !== "待定" ? DATA.meta.title : DATA.meta.project;
+  const acts = ["continue", "new", "achievements", "favorites", "saves", "settings"];
+  const disabled = { continue: !hasAuto };
+  return `
+    ${topbar("main menu")}
+    <section class="menu">
+      <div class="brand">
+        <div class="mark">${esc(title)}<span class="dot">.</span></div>
+        <div class="sub">${esc(DATA.meta.timeline)} · ${esc(DATA.meta.main_campus)}</div>
+        <div class="line"></div>
+      </div>
+      <nav class="menu-list" aria-label="主菜单">
+        ${items.map((label, i) => `
+          <button class="menu-item" data-act="${acts[i]}" ${disabled[acts[i]] ? "disabled" : ""}>
+            <span class="idx">0${i + 1}</span>${esc(label)}
+          </button>`).join("")}
+      </nav>
+      <div class="menu-foot">
+        <span>v${esc(DATA.meta.version)}</span>
+        <span>${Storage.mode === "local" ? "存档：本地" : "存档：内存（关闭后丢失）"}</span>
+      </div>
+    </section>`;
+};
+
+/* =========================================================================
+   8. 屏：新的游戏
+   ========================================================================= */
+function newGameDraft() {
+  if (!App.newGame) {
+    App.newGame = {
+      playerName: Store.settings.playerName || "",
+      playerBirthday: Store.settings.playerBirthday || "",
+      difficulty: "normal",
+      cheat: Store.settings.cheat
+    };
+  }
+  return App.newGame;
+}
+
+SCREENS.newgame = function () {
+  const d = newGameDraft();
+  const surname = d.playerName ? Array.from(d.playerName)[0] : "";
+  const father = DATA.families.find(f => f.role === "父亲");
+  const fatherName = surname ? father.name_pattern.replace("{player_surname}", surname) : "—";
+  const diffs = Object.entries(DATA.difficulty);
+  return `
+    ${topbar("新的游戏", "menu")}
+    <div class="card">
+      <div class="field">
+        <label for="ng-name">姓名（玩家输入）</label>
+        <input id="ng-name" type="text" maxlength="12" autocomplete="off" placeholder="输入姓名" value="${esc(d.playerName)}" data-act="ng-name">
+        <small>首字作姓 · 父亲名：${esc(fatherName)}</small>
+      </div>
+      <div class="field">
+        <label for="ng-birth">生日（玩家设置）</label>
+        <input id="ng-birth" type="date" value="${esc(d.playerBirthday)}" data-act="ng-birth">
+      </div>
+      <div class="field">
+        <label>难度 [E/N/H]</label>
+        <div class="tiles" role="group" aria-label="难度">
+          ${diffs.map(([key, cfg]) => `
+            <button class="tile" data-act="ng-diff" data-value="${key}" aria-pressed="${d.difficulty === key}">
+              <span class="k">${DIFF_NAME[key]}</span>
+              <span class="d">金钱 ${cfg.money} · 时间 ${cfg.time}<br>好感 ${cfg.affection} · 触发 ${cfg.trigger}</span>
+            </button>`).join("")}
+        </div>
+      </div>
+      <div class="row">
+        <div class="label"><b>作弊</b><small>${d.cheat ? "开" : "关"}</small></div>
+        <button class="switch" role="switch" aria-checked="${d.cheat}" aria-label="作弊" data-act="ng-cheat"></button>
+      </div>
+      <div class="row">
+        <div class="label">
+          <b>${esc(DATA.settings.character.hidden_character.label)}</b>
+          <small>${esc(DATA.settings.character.hidden_character.effect_when_off)}</small>
+        </div>
+        <button class="switch" role="switch" aria-checked="${Store.settings.hiddenLover}" aria-label="${esc(DATA.settings.character.hidden_character.label)}" data-act="ng-hidden"></button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="ng-start" ${d.playerName.trim() ? "" : "disabled"}>开始</button>
+      <button class="btn ghost" data-act="back" data-to="menu">取消</button>
+    </div>
+    <p class="hint">姓名与生日会代入正文称谓；难度只影响数值结算，不在界面显示具体数值。</p>`;
+};
+
+/* =========================================================================
+   9. 屏：游戏（纯 ID 显示；正文未接入）
+   ========================================================================= */
+function fxText(fx, set) {
+  const parts = [];
+  for (const [k, v] of Object.entries(fx || {})) parts.push(`${k}${v >= 0 ? "+" : ""}${v}`);
+  for (const [k, v] of Object.entries(set || {})) parts.push(`${k}=${v}`);
+  return parts.join(" ");
+}
+
+function stateDump(s) {
+  return Object.keys(s).sort()
+    .filter(k => k !== "choices")
+    .map(k => `${k}=${s[k]}`).join("  ");
+}
+
+SCREENS.game = function () {
+  const run = App.run;
+  if (!run) return SCREENS.menu();
+  if (run.ended) return SCREENS.end();
+  const node = NODES[run.nodeId];
+  if (!node) return SCREENS.menu();
+  const cd = DATA.ui.chapter_display;
+  const seq = Number(run.nodeId.split("_")[1]);
+  const no = cd.line1.replace("X-X", `${run.chapter}-${seq}`);
+  const list = MODEL.visible(node, run);
+  /* galgame：一次只显示一句。最后一句读完才给选项（或「继续」进入下一节点）。 */
+  const lines = curLines(run);
+  const k = lineIndex(run);
+  const last = k >= lines.length - 1;
+  const shown = splitLine(dispText(lines[k]));
+  const isDir = !!(shown && shown.dir != null);
+  const who = shown && shown.who != null ? shown.who : "";
+  const body = isDir ? shown.dir : shown && shown.say != null ? shown.say : dispText(lines[k]);
+  const starOn = isFav(run.nodeId, k);
+  const star = `<button class="fav" data-act="fav-p" data-i="${k}" aria-pressed="${starOn}" aria-label="收藏这一句">${starOn ? "★" : "☆"}</button>`;
+  const title = CHAPTERS[run.chapter] || "";
+  const cheat = run.cheat;
+
+  /* 「继续」与选项都在对话框底部：未读完给继续按钮，读完后给选项或继续进入下一节点。 */
+  const actsBody = !last
+    ? `<div class="act-row">
+        <span class="gwait">点击继续</span>
+        <button class="btn tiny" data-act="next-line">继续</button>
+      </div>`
+    : list.length
+      ? `<div class="menu-list">
+          ${list.map((c, i) => `
+            <button class="menu-item" data-act="pick" data-i="${i}" ${cheat && (c.fx || c.set) ? `data-fx="${esc(fxText(c.fx, c.set))}"` : ""}>
+              <span class="idx">${i + 1}</span>
+              <span>${esc(dispText(choiceLabel(run.nodeId, c)))}${cheat && (c.fx || c.set) ? ` · ${esc(fxText(c.fx, c.set))}` : ""}</span>
+            </button>`).join("")}
+        </div>`
+      : `<div class="act-row">
+          <span class="gwait">读完</span>
+          <button class="btn primary" data-act="advance">继续</button>
+        </div>`;
+
+  return `
+    <header class="ghead">
+      <button class="gback" data-act="to-menu" aria-label="返回主菜单">←</button>
+      <div class="gtitle">
+        <span class="no">${esc(no)}</span>
+        ${cheat ? `<span class="nid">${esc(run.nodeId)}</span>` : ""}
+        <b>${esc(title)}</b>
+      </div>
+    </header>
+    <div class="gwrap">
+      <div class="gmain">
+        <div class="gwm" aria-hidden="true">${esc(CHAPTERS[run.chapter] || "")}</div>
+        <div class="gsceneline">${esc(sceneCaption(node, run.nodeId))}</div>
+
+        <div class="dbox${isDir ? " dir" : ""}" data-act="next-line" role="button" tabindex="0" aria-label="继续">
+          <div class="dname${who === "我" ? " me" : ""}">${esc(who)}</div>
+          <div class="dtext" id="stage-text"><p>${esc(body)}</p></div>
+          <div class="dmeta"><span class="dcount">${k + 1} / ${lines.length}</span>${star}</div>
+          <div class="dacts" id="stage-acts">${actsBody}</div>
+        </div>
+      </div>
+
+      ${cheat ? `<pre class="sysnote" style="white-space:pre-wrap">${esc(run.nodeId)} · ch${node.ch} · ${esc(node.scene)}
+${esc((node.at || []).join(" / ") || "—")}
+next ${esc(MODEL.nextOf(run, node) || "")}
+${esc(stateDump(run.s))}</pre>` : ""}
+
+      <div class="gtools">
+        <button class="btn tiny" data-act="rewind" aria-disabled="${!(run.hist || []).length}">回溯${(run.hist || []).length ? `（${run.hist.length}）` : ""}</button>
+        <button class="btn tiny" data-act="history">历史</button>
+        <button class="btn tiny" data-act="auto-toggle" aria-pressed="${Store.settings.autoPlay}">${Store.settings.autoPlay ? "自动 ●" : "自动"}</button>
+        <button class="btn tiny" data-act="fav-node" aria-pressed="${isFav(run.nodeId, null)}">${isFav(run.nodeId, null) ? "★ 已收藏" : "☆ 收藏"}</button>
+        <button class="btn tiny" data-act="saves" data-mode="write">存档</button>
+        <button class="btn tiny" data-act="settings">设置</button>
+        ${Store.settings.cheat || run.cheat ? `<button class="btn tiny" data-act="open-cheat">作弊</button>` : ""}
+      </div>
+    </div>`;
+};
+
+SCREENS.end = function () {
+  const run = App.run;
+  if (!run) return SCREENS.menu();
+  const key = run.endingKey || "";
+  const info = achInfo(key);
+  const body = (ENDING_TEXT[key] && ENDING_TEXT[key].body) || [];
+  return `
+    ${topbar("结局", "menu")}
+    <div class="card">
+      <div class="no">${esc(key)}</div>
+      <h1>${esc(info.name)}</h1>
+      ${info.note ? `<p class="hint">「${esc(info.note)}」</p>` : ""}
+      ${body.length ? `<div class="prose">${body.map((t) => `<p>${esc(dispText(t))}</p>`).join("")}</div>` : ""}
+      <p class="hint">选择 ${run.counters.choices} 次 · 走到第 ${run.chapter} 章</p>
+      ${run.cheat ? `<pre class="sysnote" style="white-space:pre-wrap">${esc(stateDump(run.s))}</pre>
+      <pre class="sysnote" style="white-space:pre-wrap">${esc(run.log.join("  "))}</pre>` : ""}
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="new">新的游戏</button>
+      <button class="btn ghost" data-act="achievements">成就</button>
+      <button class="btn ghost" data-act="to-menu">回主菜单</button>
+    </div>`;
+};
+
+/* =========================================================================
+   9b. 作弊面板数据
+   ========================================================================= */
+const CHAPTER_DATE = {
+  1: "2026.9", 2: "2026.11", 3: "2027.1", 4: "2027.2–7", 5: "2027.9", 6: "2027.11",
+  7: "2028.2", 8: "2028.6", 9: "2028.9", 10: "2028.12.31", 11: "2029.3", 12: "2029.6", 13: "2029.6–8"
+};
+const CHAPTER_FIRST = (() => {
+  const first = {};
+  Object.keys(NODES).forEach((id) => {
+    const n = NODES[id];
+    if (!first[n.ch]) first[n.ch] = id;
+  });
+  return first;
+})();
+
+const REL_AXES = [["w", "warmth"], ["tr", "trust"], ["t", "tension"]];
+const REL_LABEL = { warmth: "亲近", trust: "信任", tension: "张力" };
+const VAR_SPEC = [
+  ["sus", "怀疑度", 0, 100],
+  ["reb", "叛逆", 0, 100],
+  ["par", "父母好感", 0, 100],
+  ["tea", "教师好感", 0, 100],
+  ["fat", "疲劳", 0, 100],
+  ["sc", "成绩", 0, 100],
+  ["conf", "表白次数", 0, 9],
+  ["choices", "已做选择", 0, 999]
+];
+function varRange(k) {
+  const sp = VAR_SPEC.find(x => x[0] === k);
+  if (sp) return [sp[2], sp[3]];
+  if (/^(A|B|C|D|E)\./.test(k)) return [0, 10];
+  return [0, 100];
+}
+function varLabel(k) {
+  const sp = VAR_SPEC.find(x => x[0] === k);
+  if (sp) return sp[1];
+  const m = /^(A|B|C|D|E)\.(w|tr|t)$/.exec(k);
+  if (m) return `${m[1]} · ${REL_LABEL[{ w: "warmth", tr: "trust", t: "tension" }[m[2]]]}`;
+  if (k === "aff") return "好感（派生）";
+  if (k === "warmthMax") return "最高亲近（派生）";
+  return k;
+}
+const FLAG_LIST = (() => {
+  const set = new Set();
+  Object.keys(NODES).forEach((id) => {
+    const n = NODES[id];
+    [n.set].concat((n.choices || []).map(c => c.set), (n.onEnter || []).map(o => o.set))
+      .forEach((obj) => { if (obj) Object.keys(obj).forEach(k => set.add(k)); });
+  });
+  return Array.from(set).sort();
+})();
+
+function cheatPersist() {
+  const s = App.cheatS;
+  if (!s) return false;
+  const prev = readSave(App.cheatSlot);
+  const old = (prev && prev.meta) || {};
+  const meta = {
+    chapter: s.chapter,
+    nodeId: s.nodeId,
+    difficulty: s.difficulty,
+    playerName: s.player && s.player.name,
+    playtimeMs: s.playtimeMs,
+    savedAt: Date.now(),
+    cheat: !!s.cheat,
+    name: old.name || "",
+    note: old.note || ""
+  };
+  const kind = prev ? (prev.kind || "manual") : (App.cheatSlot === 0 ? "auto" : "manual");
+  return Storage.write(KEYS.save(App.cheatSlot), {
+    app: "jiayun", version: 1, kind, slot: App.cheatSlot, meta, state: s
+  });
+}
+
+function cheatSlider(k) {
+  const s = App.cheatS.s;
+  const [min, max] = varRange(k);
+  const v = clampNum(Math.round(Number(s[k]) || 0), min, max);
+  return `<label class="row"><span>${esc(varLabel(k))}</span>
+    <input type="range" min="${min}" max="${max}" value="${v}" data-act="ch-var" data-k="${esc(k)}">
+    <output>${v}</output></label>`;
+}
+
+SCREENS.rewind = function () {
+  const run = App.run;
+  if (!run) return SCREENS.menu();
+  const hist = run.hist || [];
+  const rows = hist.map((h, i) => ({ h, i })).reverse();
+  return `
+    ${topbar("回溯", "game")}
+    <p class="hint">共 ${hist.length} 步可退。退到某一步 = 把进度还原到「做那一步之前」，那一步之后的记录会作废。回溯不看作弊开关。</p>
+    <div class="card rw-list">
+      ${rows.length ? rows.map(({ h, i }) => `
+        <button class="rw" data-act="rewind-to" data-i="${i}">
+          <span class="rw-n">${esc(String(h.chapter))}</span>
+          <span class="rw-b">
+            <b>第 ${esc(String(h.chapter))} 章 · ${esc(CHAPTERS[h.chapter] || "")}</b>
+            <small>${esc(h.nodeId)}${h.label ? ` · ${esc(String(h.label).slice(0, 24))}` : ""}</small>
+          </span>
+          <span class="rw-go">退到这里</span>
+        </button>`).join("") : `<p class="hint">还没有可以回溯的步骤。</p>`}
+    </div>
+    <div class="dock">
+      <button class="btn ghost" data-act="rewind-one" ${hist.length ? "" : "disabled"}>撤回上一步</button>
+      <button class="btn primary" data-act="rewind-back">返回游戏</button>
+    </div>`;
+};
+
+function SCREENS_cheat() {
+  const s = App.cheatS;
+  const live = App.cheatLive;
+  if (!s) {
+    return `<div class="screen"><header class="bar"><h1>作弊面板</h1></header>
+      <div class="wrap"><div class="card"><p class="hint">没有可编辑的进度。先开始一局，或先存一个档。</p></div>
+      <div class="actions"><button class="btn" data-act="to-menu">回主菜单</button></div></div></div>`;
+  }
+  const slots = [0, 1, 2, 3].map((i) => {
+    const raw = readSave(i);
+    const on = !live && App.cheatSlot === i;
+    return `<button class="chip-btn" data-act="cheat-slot" data-slot="${i}" aria-pressed="${on}" ${raw ? "" : "aria-disabled=\"true\""}>
+      <b>${i === 0 ? "自动" : "槽 " + i}</b><small>${raw ? esc(raw.meta.chapter || "") : "空"}</small></button>`;
+  }).join("");
+
+  return `<div class="screen">
+    <header class="bar">
+      <h1>作弊面板</h1>
+      <button class="btn ghost" data-act="to-menu">回主菜单</button>
+    </header>
+    <div class="wrap">
+      <div class="card">
+        <p class="hint">${live
+          ? "游玩中打开：改动直接写进当前进度，每一步都会自动存档。"
+          : "主菜单打开：改动写在选中的存档副本上，点「读取并继续」才进入。"}</p>
+        ${live ? "" : `<div class="chapters">${slots}</div>`}
+      </div>
+
+      <div class="card">
+        <div class="row" style="border-bottom:none;min-height:auto">
+          <div class="label">
+            <b>作弊选项</b>
+            <small>${s.cheat
+              ? "已开启：游玩中也能打开这个面板"
+              : "未开启：面板只能在主菜单打开，改的是存档副本"}</small>
+          </div>
+          <button class="switch" role="switch" aria-checked="${!!s.cheat}" aria-label="作弊"
+                  data-act="cheat-flag" ${live && !s.cheat ? 'aria-disabled="true"' : ""}><i></i></button>
+        </div>
+        <p class="hint">是否允许作弊要在开局前定。游玩中只能关、不能开——关了之后这一局就不能再打开面板。</p>
+      </div>
+
+      <div class="card">
+        <h2>进度</h2>
+        <p class="hint">当前：第 ${s.chapter} 章 · ${esc(CHAPTER_DATE[s.chapter] || "")} · 节点 ${esc(s.nodeId)}</p>
+        <div class="chapters">
+          ${Object.keys(CHAPTER_DATE).map((n) => `<button class="chip-btn" data-act="cheat-ch" data-n="${n}"
+             aria-pressed="${String(s.chapter) === n}"><b>${n}</b><small>${esc(CHAPTER_DATE[n])}</small></button>`).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>关系</h2>
+        ${["A", "B", "C", "D", "E"].map(c => REL_AXES.map(([k]) => cheatSlider(`${c}.${k}`)).join("")).join("")}
+        <p class="hint">好感 = 亲近×7 + 信任×3（派生值，改上面两项即可）。</p>
+      </div>
+
+      <div class="card">
+        <h2>世界</h2>
+        ${VAR_SPEC.map(([k]) => cheatSlider(k)).join("")}
+      </div>
+
+      <div class="card">
+        <h2>标记</h2>
+        <div class="flags">
+          ${FLAG_LIST.map((k) => `<span class="switch" role="switch" aria-checked="${!!s.s["flag." + k]}"
+             tabindex="0" data-act="ch-flag" data-k="${esc(k)}"><i></i></span>
+             <span class="flag-name">${esc(k)}</span>`).join("")}
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="btn ghost" data-act="cheat-save">应用</button>
+        <button class="btn ghost" data-act="cheat-reset">重置</button>
+        <button class="btn primary" data-act="cheat-play">${live ? "回到游戏" : "读取并继续"}</button>
+      </div>
+    </div>
+  </div>`;
+}
+SCREENS.cheat = () => SCREENS_cheat();
+
+/* =========================================================================
+   10. 屏：设置
+   ========================================================================= */
+function panelCharacter() {
+  const hc = DATA.settings.character.hidden_character;
+  const E = DATA.lovers.find(l => l.slot === "E");
+  return `
+    <div class="card">
+      <div class="field">
+        <label for="st-name">姓名（玩家输入）</label>
+        <input id="st-name" type="text" maxlength="12" autocomplete="off" value="${esc(Store.settings.playerName)}" data-act="st-name" placeholder="输入姓名">
+      </div>
+      <div class="field">
+        <label for="st-birth">生日（玩家设置）</label>
+        <input id="st-birth" type="date" value="${esc(Store.settings.playerBirthday)}" data-act="st-birth">
+      </div>
+      <div class="field">
+        <label>角色名称</label>
+        <div class="npc-list">
+          ${NPC_LIST.filter(n => n.id !== "E" || Store.settings.hiddenLover).map(n => {
+            const def = npcDef(n.id);
+            const cur = (Store.settings.names || {})[n.id] || (n.id === "A" ? Store.settings.loverAName : "") || "";
+            return `<div class="npc">
+              <label for="st-npc-${n.id}"><b>${esc(n.id)}</b> · ${esc(def)}<small>${esc(n.role)}</small></label>
+              <input id="st-npc-${n.id}" type="text" maxlength="12" autocomplete="off"
+                     value="${esc(cur === def ? "" : cur)}" placeholder="${esc(def)}"
+                     data-act="st-npc" data-npc="${esc(n.id)}">
+            </div>`;
+          }).join("")}
+        </div>
+        <small>留空即用默认名。改名会替换正文里出现的这个名字；「母亲 / 父亲」在叙述中仍按称呼出现。</small>
+      </div>
+      <div class="row">
+        <div class="label">
+          <b>${esc(hc.label)}</b>
+          <small>${esc(hc.effect_when_off)}</small>
+        </div>
+        <button class="switch" role="switch" aria-checked="${Store.settings.hiddenLover}" aria-label="${esc(hc.label)}" data-act="st-hidden"></button>
+      </div>
+      ${Store.settings.hiddenLover ? `
+      <div class="row">
+        <div class="label"><b>${esc(E.default_name)}</b><small>${esc((E.unlock_stages || []).join(" → "))}</small></div>
+        <span class="chip">${esc(E.birthday)}</span>
+      </div>` : ""}
+    </div>`;
+}
+
+function panelSound() {
+  const s = Store.settings;
+  return `
+    <div class="card">
+      <div class="row">
+        <div class="label"><b>声音</b><small>${s.sound ? "开" : "关"}</small></div>
+        <button class="switch" role="switch" aria-checked="${s.sound}" aria-label="声音" data-act="st-sound"></button>
+      </div>
+      <div class="row">
+        <div class="label"><b>音量</b><small>${Math.round(s.volume * 100)}</small></div>
+        <input type="range" min="0" max="100" step="5" value="${Math.round(s.volume * 100)}" data-act="st-volume" aria-label="音量">
+      </div>
+      <p class="hint">音效目前只有一处：成就解锁时的两声提示音。浏览器要求先有一次点击或按键才允许出声；关闭时完全静默。</p>
+    </div>`;
+}
+
+function panelText() {
+  const s = Store.settings;
+  return `
+    <div class="card">
+      <div class="field">
+        <label>文字速度</label>
+        <div class="seg" role="group" aria-label="文字速度">
+          ${ENUMS.textSpeed.map(k => `<button data-act="st-speed" data-value="${k}" aria-pressed="${s.textSpeed === k}">${SETTINGS_LABEL.textSpeed[k]}</button>`).join("")}
+        </div>
+        <small>影响节点文本的逐字显示速度；瞬显为整句直接出现。</small>
+      </div>
+      <div class="row">
+        <div class="label"><b>自动播放</b><small>${s.autoPlay ? "开" : "关"}</small></div>
+        <button class="switch" role="switch" aria-checked="${s.autoPlay}" aria-label="自动播放" data-act="st-auto"></button>
+      </div>
+      <p class="hint">一句打完停一会儿，自动翻下一句；到有选项的地方会停下，等你选。游戏里点「自动」也能开关。</p>
+      <div class="field">
+        <label>自动间隔</label>
+        <div class="seg" role="group" aria-label="自动间隔">
+          ${ENUMS.autoWait.map(k => `<button data-act="st-autowait" data-value="${k}" aria-pressed="${s.autoWait === k}">${SETTINGS_LABEL.autoWait[k]}</button>`).join("")}
+        </div>
+        <small>短 0.7 秒 / 中 1.5 秒 / 长 2.6 秒，从这一句打完开始算。</small>
+      </div>
+      <div class="field">
+        <label for="st-font">字号</label>
+        <input id="st-font" type="range" min="85" max="135" step="5" value="${Math.round(s.fontScale * 100)}" data-act="st-font" aria-label="字号">
+        <small>${Math.round(s.fontScale * 100)}%</small>
+      </div>
+    </div>`;
+}
+
+function panelVisual() {
+  const s = Store.settings;
+  const swatch = (k) => `<span class="swatch" data-accent="${k}" aria-hidden="true"></span>`;
+  return `
+    <div class="card">
+      <div class="field">
+        <label>主题</label>
+        <div class="seg" role="group" aria-label="主题">
+          ${ENUMS.theme.map(k => `<button data-act="st-theme" data-value="${k}" aria-pressed="${s.theme === k}">${SETTINGS_LABEL.theme[k]}</button>`).join("")}
+        </div>
+        <small>跟随系统时读取 prefers-color-scheme，系统切换会即时生效。</small>
+      </div>
+      <div class="field">
+        <label>主题色</label>
+        <div class="seg" role="group" aria-label="主题色">
+          ${ENUMS.accent.map(k => `<button data-act="st-accent" data-value="${k}" aria-pressed="${s.accent === k}">${swatch(k)}${SETTINGS_LABEL.accent[k]}</button>`).join("")}
+        </div>
+        <small>只改强调色（标题装饰、选中态、链接），不改底色。</small>
+      </div>
+      <div class="field">
+        <label>减少动态效果</label>
+        <div class="seg" role="group" aria-label="减少动态效果">
+          ${ENUMS.reducedMotion.map(k => `<button data-act="st-motion" data-value="${k}" aria-pressed="${s.reducedMotion === k}">${SETTINGS_LABEL.reducedMotion[k]}</button>`).join("")}
+        </div>
+        <small>跟随系统时读取 prefers-reduced-motion。</small>
+      </div>
+      <div class="field">
+        <label>界面</label>
+        <small>${s.theme === "light" ? "浅色" : s.theme === "dark" ? "深色" : "跟随系统"} · ${esc(SETTINGS_LABEL.accent[s.accent])} · ${esc(DATA.meta.art_style)} · ${esc(DATA.meta.uniform)}</small>
+      </div>
+    </div>`;
+}
+
+function panelAbout() {
+  const m = DATA.meta;
+  return `
+    <div class="card">
+      <div class="row"><div class="label"><b>${esc(m.project)}</b><small>${esc(m.timeline)} · ${esc(m.school || DATA.world.school.name)}</small></div><span class="chip">v${esc(m.version)}</span></div>
+      <div class="row"><div class="label"><b>作者</b><small>${esc(m.author || "Gundam__")}</small></div></div>
+      <div class="row"><div class="label"><b>鸣谢 · 主要制作</b><small>${esc(m.credits || "DeepSeek Harness")}</small></div></div>
+      <div class="row"><div class="label"><b>校区</b><small>${esc(m.main_campus)}（仅提及：${esc(m.mention_only_campus)}）</small></div></div>
+      <div class="row"><div class="label"><b>存储模式</b><small>${Storage.mode === "local" ? "localStorage" : "内存（关闭页面后丢失，请用导出）"}</small></div></div>
+      <div class="row"><div class="label"><b>成就</b><small>已解锁 ${unlockedIds().length} / ${DATA.achievements.total} 项</small></div></div>
+      <div class="actions">
+        <button class="btn ghost" data-act="reset-settings">重置设置</button>
+        <button class="btn danger" data-act="reset-progress">重置进度</button>
+      </div>
+      <p class="hint">重置设置不清存档；重置进度会清除 ${SAVE_SLOTS - 1} 个存档槽与成就进度。</p>
+    </div>`;
+}
+
+SCREENS.settings = function () {
+  const cats = DATA.settings.categories;
+  const tab = cats.includes(App.settingsTab) ? App.settingsTab : cats[0];
+  const panels = { "角色": panelCharacter, "声音": panelSound, "文字": panelText, "画面": panelVisual, "关于": panelAbout };
+  const backTo = App.returnTo === "game" ? "game" : "menu";
+  return `
+    ${topbar("设置", backTo)}
+    <div class="tabs" role="tablist">
+      ${cats.map(c => `<button class="tab" role="tab" aria-selected="${tab === c}" data-act="tab" data-value="${esc(c)}">${esc(c)}</button>`).join("")}
+    </div>
+    <div role="tabpanel">${(panels[tab] || (() => ""))()}</div>`;
+};
+
+/* =========================================================================
+   11. 屏：存档
+   ========================================================================= */
+function slotRow(i) {
+  const s = readSave(i);
+  const m = s ? (s.meta || {}) : null;
+  const name = i === 0 ? "自动" : `槽 ${i}`;
+  const canWrite = App.saveMode === "write" && !!App.run && i !== 0;
+  const canRead = !!s;
+  const actionable = canWrite || canRead;
+  let body;
+  if (s) {
+    const line = `${esc(m.playerName || "—")} · ${esc(DIFF_NAME[m.difficulty] || "N")} · ${esc(m.chapter)}-1`;
+    body = `<b>${esc(m.name || line)}</b>
+            <small>${m.name ? `${line} · ` : ""}${esc(fmtDate(m.savedAt))} · ${esc(fmtDuration(m.playtimeMs))} · ${esc(m.nodeId || "—")}</small>
+            ${m.note ? `<em>${esc(m.note)}</em>` : ""}`;
+  } else {
+    body = `<b>空</b><small>${i === 0 ? "暂无自动存档" : "点击存入当前进度"}</small>`;
+  }
+  /* 作弊开关挂在每一档下面：它只对这一档生效；自动槽跟随正在游玩的进度，不单独给开关。 */
+  const cheatRow = s && i !== 0
+    ? `<div class="slot-opts">
+         <span class="so-label">作弊 · ${m.cheat ? "开" : "关"}</span>
+         <button class="switch" role="switch" aria-checked="${!!m.cheat}" aria-label="${name} 的作弊" data-act="slot-cheat" data-slot="${i}"></button>
+       </div>`
+    : "";
+  return `<div class="slot-wrap">
+    <button class="slot" data-act="slot" data-slot="${i}" aria-disabled="${!actionable}">
+      <span class="n">${name}</span>
+      <span class="b">${body}</span>
+      <span class="go">${canWrite ? (s ? "覆盖" : "存入") : (canRead ? "读取" : "")}</span>
+    </button>
+    ${s ? `<button class="gear" data-act="save-edit" data-slot="${i}" aria-expanded="${App.saveEdit === i}" aria-label="${name} 存档设置">设置</button>` : ""}
+    ${cheatRow}
+  </div>`;
+}
+
+/* 存档设置面板：改这一槽的名称、简介、难度、作弊开关 */
+function slotEditor(i) {
+  const s = readSave(i);
+  if (!s) return "";
+  const m = s.meta || {};
+  const diffs = ["easy", "normal", "hard"];
+  return `
+    <div class="card" style="margin-top:14px">
+      <div class="field">
+        <label for="se-name-${i}">存档名称</label>
+        <input id="se-name-${i}" type="text" maxlength="16" value="${esc(m.name || "")}" data-act="se-name" data-slot="${i}"
+               placeholder="留空则显示玩家名与进度">
+      </div>
+      <div class="field">
+        <label for="se-note-${i}">存档简介</label>
+        <input id="se-note-${i}" type="text" maxlength="40" value="${esc(m.note || "")}" data-act="se-note" data-slot="${i}"
+               placeholder="一句话备注，例如：第五次重来，这次不躲">
+      </div>
+      ${i === 0 ? `
+      <p class="hint">自动槽的名称与简介会保留；难度与作弊跟随当前进度，每次自动保存时以正在游玩的设定为准。</p>` : `
+      <div class="field">
+        <label>难度</label>
+        <div class="seg" role="group" aria-label="难度">
+          ${diffs.map(k => `<button data-act="se-diff" data-slot="${i}" data-value="${k}" aria-pressed="${(m.difficulty || "normal") === k}">${DIFF_NAME[k]} · ${DIFF_FULL[k]}</button>`).join("")}
+        </div>
+        <small>读取这一档后按所选难度继续；已经结算过的数值不回退。</small>
+      </div>
+      <div class="row">
+        <div class="label"><b>作弊</b><small>开关在这一档下方，改完立刻生效</small></div>
+      </div>`}
+      <div class="actions">
+        <button class="btn" data-act="open-cheat" data-slot="${i}" aria-disabled="${cheatLocked(i)}">作弊面板</button>
+        <button class="btn ghost" data-act="se-cancel">收起</button>
+      </div>
+      <p class="hint">作弊打开后，游玩中也能随时开面板；没打开时只能回主菜单改数值。</p>
+    </div>`;
+}
+
+SCREENS.saves = function () {
+  const canWrite = !!App.run;
+  const backTo = App.returnTo === "game" ? "game" : "menu";
+  const cheatOn = !!Store.settings.cheat;
+  const anySave = Array.from({ length: SAVE_SLOTS }, (_, i) => !!readSave(i)).some(Boolean);
+  const editing = (typeof App.saveEdit === "number" && readSave(App.saveEdit)) ? App.saveEdit : null;
+  if (editing === null) App.saveEdit = null;
+  return `
+    ${topbar("存档", backTo)}
+    <div class="card">
+      <div class="row" style="border-bottom:none;min-height:auto">
+        <div class="label">
+          <b>作弊选项</b>
+          <small>${cheatOn ? "已开启：游玩中可打开作弊面板" : "未开启：游玩界面不出现作弊入口"}</small>
+        </div>
+        <button class="switch" role="switch" aria-checked="${cheatOn}" aria-label="作弊" data-act="cheat-allow"></button>
+      </div>
+      <p class="hint">是否允许作弊。游玩中只能关、不能开；关掉之后这一局不会再出现作弊入口。</p>
+    </div>
+    <div class="seg" style="margin-bottom:16px">
+      <button data-act="save-mode" data-value="read" aria-pressed="${App.saveMode === "read"}">读取</button>
+      <button data-act="save-mode" data-value="write" aria-pressed="${App.saveMode === "write"}" ${canWrite ? "" : "disabled"}>存入</button>
+    </div>
+    <div class="slots">${Array.from({ length: SAVE_SLOTS }, (_, i) => slotRow(i)).join("")}</div>
+    ${editing === null ? "" : slotEditor(editing)}
+    <div class="actions">
+      <button class="btn ghost" data-act="export">导出存档</button>
+      <button class="btn ghost" data-act="import-open">导入存档</button>
+      <button class="btn danger" data-act="delete-all" ${anySave ? "" : "disabled"}>清空存档</button>
+    </div>
+    <p class="hint">自动存档只在节点推进时写入，不覆盖手动槽；读取会替换当前进度。右侧「设置」改的是这一槽自己的名称、简介、难度与作弊开关。</p>
+    ${backTo === "game" ? `<div class="dock"><button class="btn primary" data-act="to-game">回到游戏</button></div>` : ""}`;
+};
+
+/* =========================================================================
+   11.5 屏：成就
+   ========================================================================= */
+SCREENS.achievements = function () {
+  const A = DATA.achievements;
+  const got = new Set(unlockedIds());
+  const filter = App.achFilter || "all";
+  const show = (on) => filter === "all" || (filter === "on" ? on : !on);
+  const pct = Math.round((got.size / A.total) * 100);
+
+  const row = (key, title, note, lyric, on) => `
+    <div class="ach" data-on="${on ? 1 : 0}">
+      <span class="k">${esc(key)}</span>
+      <span class="m">
+        <b>${esc(title)}</b>
+        ${lyric ? `<span class="lyric">${esc(lyric)}</span>` : `<small>${esc(note)}</small>`}
+      </span>
+    </div>`;
+
+  const endings = A.endings
+    .filter(([id]) => show(got.has(id)))
+    .map(([id, name, lyric]) => {
+      const on = got.has(id);
+      return row(id.replace("_", "-"), on ? name : "？？？", "未解锁", on ? (lyric || "") : "", on);
+    }).join("");
+  const others = A.other
+    .filter(a => show(got.has(a.id)))
+    .map(a => {
+      const on = got.has(a.id);
+      return row(String(a.id).padStart(2, "0"), !on && a.hidden ? "？？？" : a.name, a.cond, "", on);
+    }).join("");
+
+  const gotEndings = A.endings.filter(([id]) => got.has(id)).length;
+  const gotOthers = A.other.filter(a => got.has(a.id)).length;
+  const listed = A.endings.length + A.other.length;
+  const empty = !endings && !others;
+
+  return `
+    ${topbar("成就", "menu")}
+    <div class="card">
+      <div class="row" style="border-bottom:none;min-height:auto">
+        <div class="label">
+          <b>${got.size} / ${A.total}</b>
+          <small>结局 ${gotEndings} / ${A.endings.length} · 其他 ${gotOthers} / ${A.other.length}</small>
+        </div>
+        <span class="chip">${pct}%</span>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="seg">
+        ${[["all", "全部"], ["on", "已解锁"], ["off", "未解锁"]].map(([k, t]) =>
+          `<button data-act="ach-filter" data-value="${k}" aria-pressed="${filter === k}">${t}</button>`).join("")}
+      </div>
+      ${endings ? `<div class="ach-sec">结局 · ENDINGS</div>${endings}` : ""}
+      ${others ? `<div class="ach-sec">其他 · OTHERS</div>${others}` : ""}
+      ${empty ? `<p class="hint">这一栏还是空的。</p>` : ""}
+      ${listed !== A.total ? `<p class="hint">成就表已登记 ${listed} 项，JSON 总数为 ${A.total} 项，缺的 1 项待补。</p>` : ""}
+    </div>
+    <p class="hint">解锁后写明结局名与它对应的歌词；未解锁的结局只显示编号。B/C/D/E 线与 05/06 属后续期次，现在不可达。</p>`;
+};
+
+/* =========================================================================
+   12. 事件
+   ========================================================================= */
+const ACTS = {};
+
+ACTS.back = (el) => go(el.dataset.to || "menu");
+
+ACTS.continue = () => {
+  const s = readSave(0) || readSave(1) || readSave(2) || readSave(3);
+  if (!s) return toast("没有可继续的存档");
+  App.run = s.state;
+  App.returnTo = "game";
+  go("game");
+};
+
+ACTS.new = () => { App.newGame = null; go("newgame"); };
+ACTS.achievements = () => { App.achFilter = App.achFilter || "all"; go("achievements"); };
+ACTS["ach-filter"] = (el) => { App.achFilter = el.dataset.value; render(); };
+ACTS.saves = (el) => {
+  App.saveMode = el.dataset.mode || "read";
+  App.returnTo = (App.screen === "game" || App.screen === "end") ? "game" : "menu";
+  App.savesFromGame = App.returnTo === "game";
+  go("saves");
+};
+ACTS.settings = () => {
+  App.returnTo = (App.screen === "game" || App.screen === "end") ? "game" : "menu";
+  App.settingsFromGame = App.returnTo === "game";
+  go("settings", { settingsTab: App.settingsTab || "角色" });
+};
+ACTS["to-menu"] = () => go("menu", { settingsFromGame: false, savesFromGame: false, returnTo: "menu" });
+ACTS["to-game"] = () => go("game");
+
+ACTS["ng-name"] = () => {};
+ACTS["ng-birth"] = () => {};
+ACTS["ng-diff"] = (el) => { App.newGame.difficulty = el.dataset.value; render(); };
+ACTS["ng-cheat"] = () => { App.newGame.cheat = !App.newGame.cheat; Store.save({ cheat: App.newGame.cheat }); render(); };
+ACTS["ng-hidden"] = () => {
+  Store.settings.hiddenLover = !Store.settings.hiddenLover;
+  Store.save({ hiddenLover: Store.settings.hiddenLover });
+  render();
+};
+ACTS["ng-start"] = () => {
+  const d = App.newGame;
+  if (!d.playerName.trim()) return toast("请先输入姓名");
+  Store.save({ playerName: d.playerName.trim(), playerBirthday: d.playerBirthday, cheat: d.cheat });
+  App.run = makeRun({
+    playerName: d.playerName.trim(),
+    playerBirthday: d.playerBirthday,
+    difficulty: d.difficulty,
+    hiddenLover: Store.settings.hiddenLover,
+    cheat: d.cheat
+  });
+  const hadEnding = endingCount() > 0;
+  MODEL.enter(App.run, START_NODE);
+  unlock("1");                       // 梦开始的地方：一周目
+  if (hadEnding) unlock("4");        // 反方向的钟：二周目
+  if (nameMatchesLover(d.playerName)) unlock("5"); // 你的名字
+  writeSave(0, "auto");
+  go("game");
+};
+
+ACTS.pick = (el) => {
+  if (!App.run) return;
+  if (App.typing) return typewriterDone();
+  MODEL.pick(App.run, Number(el.dataset.i));
+  autosave();
+  render();
+};
+ACTS.advance = () => {
+  if (!App.run) return;
+  if (App.typing) return typewriterDone();
+  MODEL.advance(App.run);
+  autosave();
+  render();
+};
+ACTS.skip = () => { if (App.typing) typewriterDone(); };
+
+/* galgame 推进：点对话框 / 空格 / 回车。最后一句读完才轮到选项或下一节点。 */
+ACTS["next-line"] = () => {
+  if (!App.run) return;
+  cancelAuto();
+  if (App.typing) return typewriterDone();
+  const n = curLines(App.run).length;
+  if ((App.run.line || 0) < n - 1) {
+    App.run.line = (App.run.line || 0) + 1;
+    autosave();
+    render();
+    return;
+  }
+  if (MODEL.visible(NODES[App.run.nodeId], App.run).length) return; // 停在选项上，等玩家选
+  ACTS.advance();
+};
+
+/* ---- 回溯：不看作弊开关，可以退回任意一步 ---- */
+ACTS.rewind = () => {
+  if (!App.run) return;
+  if (App.typing) return typewriterDone();
+  if (!(App.run.hist || []).length) return toast("还没有可以回溯的步骤");
+  go("rewind");
+};
+ACTS["rewind-to"] = (el) => {
+  const i = Number(el.dataset.i);
+  if (!App.run || !MODEL.backTo(App.run, i)) return toast("这一步已经回不去了");
+  autosave();
+  go("game");
+};
+ACTS["rewind-one"] = () => {
+  if (!App.run || !MODEL.back(App.run)) return toast("没有可回溯的步骤");
+  autosave();
+  render();
+};
+ACTS["rewind-back"] = () => go("game");
+
+/* ---- 作弊面板 ----
+   规则：游玩中不能「开启」作弊；但作弊已开时，面板随时可以打开。
+   游玩中打开 = 直接编辑当前进度；主菜单打开 = 编辑某个存档的副本。 */
+function inRunUI() {
+  return App.screen === "game" || App.screen === "end" || App.settingsFromGame || App.savesFromGame;
+}
+function cheatAllowed(slot) {
+  if (inRunUI()) return !!(App.run && App.run.cheat); // 游玩中：只认这一局自己的开关
+  if (Store.settings.cheat) return true;             // 总开关开了：主菜单处处可用
+  if (slot != null) {                                 // 主菜单：认这一档自己的开关
+    const s = readSave(Number(slot));
+    return !!(s && s.meta && s.meta.cheat);
+  }
+  return false;
+}
+function cheatLocked(slot) {
+  return !cheatAllowed(slot);
+}
+ACTS["cheat-allow"] = () => {
+  const cur = App.run ? !!App.run.cheat : !!Store.settings.cheat;
+  const next = !cur;
+  if (next && inRunUI()) {
+    return toast("游玩中不能开启作弊。要改只能在开局前或回主菜单之后打开。");
+  }
+  Store.save({ cheat: next });
+  if (App.run) App.run.cheat = next;
+  if (App.screen === "game" && App.run) autosave();
+  toast(next ? "作弊已开启" : "作弊已关闭，本局不再显示入口");
+  render();
+};
+ACTS["slot-cheat"] = (el) => {
+  const i = Number(el.dataset.slot);
+  const s = readSave(i);
+  if (!s) return;
+  const next = !(s.meta && s.meta.cheat);
+  if (next && inRunUI()) return toast("游玩中不能开启作弊。回主菜单再开，或开局前打开。");
+  updateSaveMeta(i, { cheat: next });
+  toast(next ? "这一档已允许作弊" : "这一档已关闭作弊");
+  render();
+};
+ACTS["open-cheat"] = (el) => {
+  if (!cheatAllowed(el && el.dataset.slot)) return toast("游玩中不能开启作弊；先在存档设置里打开，或回主菜单。");
+  const live = inRunUI() && App.run && App.run.cheat;
+  App.cheatLive = !!live;
+  if (live) {
+    App.cheatS = App.run;
+    go("cheat");
+    return;
+  }
+  const want = el && el.dataset && el.dataset.slot != null ? Number(el.dataset.slot) : null;
+  const slot = want != null && readSave(want) ? want : [0, 1, 2, 3].find(i => readSave(i));
+  App.cheatSlot = slot == null ? 0 : slot;
+  const raw = readSave(App.cheatSlot);
+  App.cheatS = raw ? JSON.parse(JSON.stringify(raw.state)) : null;
+  go("cheat");
+};
+ACTS["cheat-slot"] = (el) => {
+  if (App.cheatLive) return;
+  const i = Number(el.dataset.slot);
+  const raw = readSave(i);
+  if (!raw) return;
+  App.cheatSlot = i;
+  App.cheatS = JSON.parse(JSON.stringify(raw.state));
+  render();
+};
+ACTS["cheat-flag"] = () => {
+  if (!App.cheatS) return;
+  const next = !App.cheatS.cheat;
+  if (next && App.cheatLive) return toast("游玩中不能开启作弊；只能关。");
+  App.cheatS.cheat = next;
+  if (App.cheatLive) autosave();
+  render();
+};
+ACTS["cheat-ch"] = (el) => {
+  if (!App.cheatS) return;
+  const n = Number(el.dataset.n);
+  const id = CHAPTER_FIRST[n];
+  if (!id) return;
+  const s = App.cheatS;
+  s.nodeId = id;
+  s.chapter = n;
+  s.ended = false;
+  s.endingKey = null;
+  s.hist = [];
+  if (App.cheatLive) autosave();
+  render();
+  toast(`跳到第 ${n} 章 · ${CHAPTER_DATE[n]}`);
+};
+ACTS["ch-flag"] = (el) => {
+  if (!App.cheatS) return;
+  const k = "flag." + el.dataset.k;
+  App.cheatS.s[k] = !App.cheatS.s[k];
+  if (App.cheatLive) autosave();
+  render();
+};
+ACTS["cheat-save"] = () => {
+  if (!App.cheatS) return;
+  if (App.cheatLive) { autosave(); writeSave(0, "auto"); toast("已写回自动存档"); render(); return; }
+  if (cheatPersist()) toast(App.cheatSlot === 0 ? "已写回自动槽" : `已写回槽 ${App.cheatSlot}`);
+  else toast("写入失败");
+  render();
+};
+ACTS["cheat-play"] = () => {
+  if (!App.cheatS) return;
+  if (App.cheatLive) { autosave(); go("game"); return; }
+  cheatPersist();
+  App.run = App.cheatS;
+  App.cheatS = null;
+  go("game");
+};
+ACTS["cheat-reset"] = () => {
+  if (!App.cheatS) return;
+  const s = App.cheatS;
+  s.s = Object.assign({}, STATE_INIT);
+  s.nodeId = START_NODE;
+  s.chapter = 1;
+  s.ended = false;
+  s.endingKey = null;
+  s.hist = [];
+  s.used = {};
+  s.log = [];
+  if (App.cheatLive) autosave();
+  render();
+  toast("已重置为开局状态");
+};
+
+ACTS.tab = (el) => { App.settingsTab = el.dataset.value; render(); };
+ACTS["st-name"] = () => {};
+ACTS["st-birth"] = () => {};
+ACTS["st-lover"] = () => {};
+ACTS["st-hidden"] = () => {
+  Store.save({ hiddenLover: !Store.settings.hiddenLover });
+  render();
+};
+ACTS["st-sound"] = () => { Store.save({ sound: !Store.settings.sound }); render(); };
+ACTS["st-auto"] = () => {
+  Store.save({ autoPlay: !Store.settings.autoPlay });
+  if (!Store.settings.autoPlay) cancelAuto();
+  render();
+};
+ACTS["st-autowait"] = (el) => { Store.save({ autoWait: el.dataset.value }); render(); };
+ACTS["auto-toggle"] = () => {
+  Store.save({ autoPlay: !Store.settings.autoPlay });
+  if (!Store.settings.autoPlay) cancelAuto();
+  toast(Store.settings.autoPlay ? "自动播放：开" : "自动播放：关");
+  render();
+};
+ACTS["st-volume"] = () => {};
+ACTS["st-speed"] = (el) => { Store.save({ textSpeed: el.dataset.value }); render(); };
+ACTS["st-font"] = () => {};
+ACTS["st-motion"] = (el) => { Store.save({ reducedMotion: el.dataset.value }); render(); };
+ACTS["st-theme"] = (el) => { Store.save({ theme: el.dataset.value }); render(); };
+ACTS["st-accent"] = (el) => { Store.save({ accent: el.dataset.value }); render(); };
+ACTS["reset-settings"] = () => {
+  if (!confirm("重置全部设置？存档不会受影响。")) return;
+  Store.settings = normalizeSettings({});
+  Storage.write(KEYS.settings, Store.settings);
+  applySettings(Store.settings);
+  toast("设置已重置");
+  render();
+};
+ACTS["reset-progress"] = () => {
+  if (!confirm(`清空 ${SAVE_SLOTS - 1} 个存档槽与成就进度？此操作不可撤销。`)) return;
+  for (let i = 0; i < SAVE_SLOTS; i++) deleteSave(i);
+  Storage.remove(KEYS.profile);
+  App.run = null;
+  toast("进度已清空");
+  go("menu");
+};
+
+ACTS["save-mode"] = (el) => { App.saveMode = el.dataset.value; render(); };
+ACTS.slot = (el) => {
+  const i = Number(el.dataset.slot);
+  if (App.saveMode === "write") {
+    if (!App.run) return;
+    if (i === 0) return toast("自动槽不可手动写入");
+    writeSave(i, "manual");
+    toast(`已存入槽 ${i}`);
+    App.saveMode = "read";
+    render();
+    return;
+  }
+  const s = readSave(i);
+  if (!s) return toast("这个槽是空的");
+  App.run = s.state;
+  App.saveEdit = null;
+  go("game");
+};
+ACTS["save-edit"] = (el) => {
+  const i = Number(el.dataset.slot);
+  App.saveEdit = App.saveEdit === i ? null : i;
+  render();
+};
+ACTS["se-cancel"] = () => { App.saveEdit = null; render(); };
+ACTS["se-diff"] = (el) => {
+  const i = Number(el.dataset.slot);
+  if (!updateSaveMeta(i, { difficulty: el.dataset.value })) return;
+  toast(`槽 ${i} 难度改为 ${DIFF_FULL[el.dataset.value]}`);
+  render();
+};
+ACTS["se-cheat"] = (el) => {
+  const i = Number(el.dataset.slot);
+  const s = readSave(i);
+  if (!s) return;
+  const next = !(s.meta && s.meta.cheat);
+  if (next && inRunUI()) return toast("游玩中不能开启作弊；回主菜单再开。");
+  updateSaveMeta(i, { cheat: next });
+  toast(`槽 ${i} 作弊${next ? "开" : "关"}`);
+  render();
+};
+ACTS.export = () => {
+  const data = { app: "jiayun", version: 1, exportedAt: Date.now(), slots: [] };
+  for (let i = 0; i < SAVE_SLOTS; i++) data.slots.push(readSave(i));
+  data.profile = Storage.read(KEYS.profile);
+  const text = JSON.stringify(data, null, 2);
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;left:-9999px;top:0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast("存档已复制到剪贴板")).catch(() => toast(ok ? "存档已复制" : "复制失败，请手动导出"));
+  } else {
+    toast(ok ? "存档已复制" : "复制失败，请手动导出");
+  }
+};
+ACTS["import-open"] = () => {
+  const text = prompt("粘贴存档 JSON：");
+  if (!text) return;
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return toast("JSON 解析失败"); }
+  if (!data || data.app !== "jiayun" || !Array.isArray(data.slots)) return toast("不是本作的存档");
+  let n = 0;
+  data.slots.forEach((s, i) => {
+    if (!s || s.app !== "jiayun" || !s.state || typeof s.state !== "object") return;
+    if (!Number.isInteger(s.version)) return;
+    Storage.write(KEYS.save(i), s);
+    n++;
+  });
+  if (data.profile && typeof data.profile === "object") Storage.write(KEYS.profile, data.profile);
+  toast(n ? `已导入 ${n} 个存档` : "没有可导入的存档");
+  render();
+};
+ACTS["delete-all"] = () => {
+  if (!confirm("清空全部存档？")) return;
+  for (let i = 0; i < SAVE_SLOTS; i++) deleteSave(i);
+  toast("存档已清空");
+  render();
+};
+
+/* 输入类控件用 change/input，不走 click */
+const INPUT_ACTS = {
+  "ng-name": (el) => { App.newGame.playerName = el.value; syncInputs("name"); },
+  "ng-birth": (el) => { App.newGame.playerBirthday = el.value; },
+  "st-name": (el) => { Store.save({ playerName: el.value.slice(0, 12) }); },
+  "st-birth": (el) => { Store.save({ playerBirthday: el.value }); },
+  "st-lover": (el) => { const v = el.value.trim(); if (v) Store.save({ loverAName: v.slice(0, 12) }); },
+  "st-npc": (el) => {
+    const id = el.dataset.npc;
+    const v = el.value.trim().slice(0, 12);
+    const names = Object.assign({}, Store.settings.names || {});
+    if (v && v !== npcDef(id)) names[id] = v; else delete names[id];
+    const patch = { names };
+    if (id === "A") patch.loverAName = names.A || DATA.lovers[0].default_name;
+    Store.save(patch);
+  },
+  "ch-var": (el) => {
+    if (!App.cheatS) return;
+    const k = el.dataset.k;
+    const [min, max] = varRange(k);
+    App.cheatS.s[k] = clampNum(Math.round(Number(el.value) || 0), min, max);
+    const out = el.parentElement && el.parentElement.querySelector("output");
+    if (out) out.textContent = String(App.cheatS.s[k]);
+    if (App.cheatLive) autosave();
+  },
+  "st-volume": (el) => { Store.save({ volume: Number(el.value) / 100 }); },
+  "st-font": (el) => { Store.save({ fontScale: Number(el.value) / 100 }); },
+  "se-name": (el) => { updateSaveMeta(Number(el.dataset.slot), { name: el.value }); },
+  "se-note": (el) => { updateSaveMeta(Number(el.dataset.slot), { note: el.value }); }
+};
+
+function syncInputs(which) {
+  if (which === "name") {
+    const val = App.newGame.playerName;
+    const hint = document.querySelector('[data-act="ng-name"]')?.parentElement?.querySelector("small");
+    const surname = val ? Array.from(val)[0] : "";
+    const father = DATA.families.find(f => f.role === "父亲");
+    if (hint) hint.textContent = `首字作姓 · 父亲名：${surname ? father.name_pattern.replace("{player_surname}", surname) : "—"}`;
+    const start = document.querySelector('[data-act="ng-start"]');
+    if (start) start.disabled = !val.trim();
+  }
+}
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") return;
+  if (ACTS[act]) { ACTS[act](el); }
+});
+document.addEventListener("input", (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el || !INPUT_ACTS[el.dataset.act]) return;
+  INPUT_ACTS[el.dataset.act](el);
+});
+document.addEventListener("change", (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el) return;
+  if (INPUT_ACTS[el.dataset.act]) INPUT_ACTS[el.dataset.act](el);
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") {
+    if (App.screen === "game") return go("menu");
+    if (App.screen !== "menu") return go(App.run ? "game" : "menu");
+  }
+  // galgame：空格 / 回车 / 下方向键 = 点一下对话框
+  if (App.screen === "game" && (ev.key === " " || ev.key === "Enter" || ev.key === "ArrowDown")) {
+    const t = ev.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+    ev.preventDefault();
+    return ACTS["next-line"]();
+  }
+});
+
+/* =========================================================================
+   13. 渲染入口
+   ========================================================================= */
+function render() {
+  const fn = SCREENS[App.screen] || SCREENS.menu;
+  $("#app").innerHTML = fn();
+  if (App.screen === "game") startTypewriter();
+  if (App.screen === "game") scheduleAuto();
+  // 输入框焦点保持（避免每次重绘丢焦点）
+  const focus = document.activeElement;
+  if (focus && focus.dataset && focus.dataset.act) {
+    const again = $(`[data-act="${focus.dataset.act}"]`);
+    if (again && again !== focus) again.focus({ preventScroll: true });
+  }
+}
+
+applySettings(Store.settings);
+render();
+
+// 主题设为「跟随系统」时，系统深浅色变化即时生效
+if (typeof matchMedia === "function") {
+  const scheme = matchMedia("(prefers-color-scheme: light)");
+  const onScheme = () => { if (Store.settings.theme === "auto") applySettings(Store.settings); };
+  if (scheme && typeof scheme.addEventListener === "function") scheme.addEventListener("change", onScheme);
+  else if (scheme && typeof scheme.addListener === "function") scheme.addListener(onScheme);
+}
+
+/* =========================================================================
+   14. 正文：A 线（STORY 与 ENDING_TEXT 的数据部分）
+   ========================================================================= */
+STORY.c1_01 = {
+  text: [
+    "（八月三十一号，报到。勤勉楼一楼的走廊里全是人，箱子轮子在地上滚。）",
+    "（教室门上贴着一张座位表，A4 纸，四个角都翘起来了，被人摸得发软。）",
+    "（第三排靠窗，靠墙，离后门四步。我的名字印在上面，字比旁边的小一号。）",
+    "陈小满：这儿是不是你？第三排靠窗。",
+    "我：是我。",
+    "陈小满：我坐后门。以后有人堵你，喊一声。",
+    "（她说完拍了一下我的胳膊，力气不小。）",
+    "男生：新来的？",
+    "陈小满：从下面考上来的。年级八十九。",
+    "男生：哦。",
+    "（他哦了一声，回头继续说话。走廊里有人在喊班级。）",
+    "（斜前方两排，一个背影很直，头发用黑皮筋扎着，扎得很紧。）",
+    "何静：赵清和。",
+    "赵清和：到。",
+    "（声音不大，很清楚。她站起来，又坐下，动作很轻。）",
+    "何静：点到名字的举手，我认人。别让我认错。"
+  ]
+};
+
+STORY.c1_02 = {
+  text: [
+    "（课间十分钟，教室像被人摇过一遍。椅子腿刮着地，有人在走廊上跑。）",
+    "陈小满：过来过来。",
+    "（她半个身子探出过道，朝我比划，手上还捏着半个馒头。）",
+    "（同桌在写字，笔尖压得很轻，一行一行，很齐。桌角一盆绿萝，叶子上有灰。）",
+    "我：你在写什么？",
+    "同桌：抄错题。",
+    "我：现在抄？",
+    "同桌：嗯。抄一遍，脑子过一遍。",
+    "（她写完一行，把纸往旁边挪一点，像怕挡住谁。）",
+    "（我不知道该接什么。她把纸又挪回来半寸。）",
+    "（斜前方，赵清和起身去擦黑板。粉笔灰落下来，她抬手挡了一下，又放下。）",
+    "（黑板擦在槽沿上磕了两下，声音很闷。）"
+  ],
+  ch: {
+    "1": "先跟同桌说句话",
+    "2": "过去找陈小满",
+    "3": "低头把书翻开"
+  }
+};
+
+STORY.c1_03 = {
+  text: [
+    "何静：课代表还没定。谁愿意？",
+    "（她扶着讲台，目光从第一排扫到最后一排，不快，也不慢。）",
+    "（教室里安静了两秒。有人低头翻书，有人看窗外。）",
+    "（父亲送我来的那天说：到了县中，别出头。他说这话的时候在系鞋带，没有抬头。）",
+    "（我把手放在桌面上，又收回来。）",
+    "赵清和：我。",
+    "（她站着，手还搭在桌沿上。）",
+    "何静：英语的，还是数学的。",
+    "赵清和：英语。",
+    "何静：还有吗？",
+    "（没有人说话。窗外的樟树把光切了一条在讲台上。）",
+    "（何静在册子上写了一笔，笔尖很快。）",
+    "何静：就你一个。行，先干着。"
+  ],
+  ch: {
+    "1": "举手",
+    "2": "不举，等别人",
+    "3": "说「赵清和挺合适的」"
+  }
+};
+
+STORY.c1_04 = {
+  text: [
+    "（窗台在走廊尽头，两扇窗，一扇关不严。操场上有人在跑步，再远是州河，雾没散，山的轮廓软下去。）",
+    "（我把手搭在窗沿上，铁的很凉。）",
+    "赵清和：你也喜欢站这儿？",
+    "我：这里风大。",
+    "赵清和：嗯。教室里闷。",
+    "（她也没有走。我们隔着半步，看操场上的人跑过弯道。）",
+    "（过了一会儿，她从书里抽出一张卷子，压在窗台上，压住被风吹起来的那一角。）",
+    "赵清和：多印的。不用还。",
+    "我：为什么给我？",
+    "赵清和：多印的。",
+    "（她把卷子往我这边推了一点。纸边有油墨味。）",
+    "赵清和：最后一题我们班讲过。你要是不会，可以问我。",
+    "（她说完就走，走了两步又回头。）",
+    "赵清和：不是客气。"
+  ]
+};
+
+STORY.c1_05 = {
+  text: [
+    "（放学，走廊挤成一条河。书包在人背上晃，楼梯口堵着。）",
+    "刘一鸣：你就是那个从下面考上来的？",
+    "我：嗯。",
+    "刘一鸣：创新部的，厉害啊。年级前一百五才进得来。",
+    "我：没有。",
+    "刘一鸣：我表哥去年差三分。差三分就没进来，现在在普通班。",
+    "（他说这话的时候不看我，看着楼梯下面。）",
+    "（他忽然压低声音。）",
+    "刘一鸣：不过你别高兴太早。这儿的人，一次月考就能把你打回原形。",
+    "（他说完自己先笑了。）",
+    "刘一鸣：我说真的。你等着看。",
+    "（他跑下楼去，下面一层有人在喊他名字。）"
+  ]
+};
+
+STORY.c2_01 = {
+  text: [
+    "（俊采节的报名表在讲台上压了三天，今天必须交。纸角被翻得起了毛。）",
+    "（篮球场那边已经在练，球砸在地上的声音一下一下传过来。）",
+    "（陈小满把球扔过来，球砸在我手上，弹开，滚到排水沟边。）",
+    "陈小满：就你了。我们班缺人。",
+    "我：我不会打。",
+    "陈小满：不用会。站着，别让人过。",
+    "（她用脚把球勾回来，鞋底在水泥地上蹭出一声。）",
+    "陈小满：真的，就站那儿。你个子够。",
+    "（周雨桐从楼上下来，手里拿着节目单，一边走一边写。）",
+    "周雨桐：女生这边也缺，你打不打？",
+    "我：我……",
+    "周雨桐：算了，你先想。今天晚自习之前给我话。",
+    "（报名表上还有一行：后勤。字很小，挤在最后。）"
+  ],
+  ch: {
+    "1": "报篮球",
+    "2": "报羽毛球",
+    "3": "报后勤"
+  }
+};
+
+STORY.c2_02 = {
+  text: [
+    "（走廊上碰见赵清和。她抱着一摞作业本，边角压得很整齐。）",
+    "赵清和：你报了篮球？",
+    "我：嗯。",
+    "赵清和：不太会还报。",
+    "我：……",
+    "赵清和：我不是笑你。",
+    "（她把作业本换了个手，手指在纸边上按了一下。）",
+    "赵清和：陈小满拉的吧。",
+    "我：嗯。",
+    "（走廊尽头有人在喊集合，喊了两遍。）",
+    "赵清和：打球的时候，别逞强。",
+    "（她说完就往办公室走，走了几步。）",
+    "赵清和：真的。别受伤。"
+  ],
+  ch: {
+    "1": "「被人拉去的。」",
+    "2": "「想试试。」",
+    "3": "没回答，跟她一起往楼下走"
+  }
+};
+
+STORY.c2_03 = {
+  text: [
+    "陈小满：我生日，十一月初。不许送东西，送了我就翻脸。",
+    "我：为什么。",
+    "陈小满：没有为什么。送了就是看不起我。",
+    "（第二天她照旧把别人的礼物收下了，收得理直气壮。）",
+    "陈小满：这个我收了。你别瞪我，我说的是不许送。",
+    "我：那你收。",
+    "陈小满：人家硬塞的。",
+    "（校门口的小店。玻璃柜里一张盗版光盘，十五块，封面印得发虚。）",
+    "店主：围巾要不要？最后一条。",
+    "我：多少钱？",
+    "店主：一百二。羊毛的，你看这个边。",
+    "（食堂的窗口还开着，红烧肉六块，饭一块五。）",
+    "（我站在小店门口，口袋里的钱数了两遍。）"
+  ],
+  ch: {
+    "1": "买那张十五块的光盘",
+    "2": "买那条一百二的围巾",
+    "3": "请她吃一顿食堂"
+  }
+};
+
+STORY.c2_04 = {
+  text: [
+    "（俊采节散场，艺体馆二楼的灯一盏一盏关掉。地板上有胶带留下的印子，踩上去有点黏。）",
+    "陈小满：明天还练。",
+    "（她把球收进铁筐，铁筐在地上拖出一声长响。）",
+    "陈小满：你来不来？",
+    "我：看情况。",
+    "陈小满：什么看情况。",
+    "（楼上传来争执。）",
+    "周雨桐：节目顺序不能这么排！第七个压不住场！",
+    "（声音从楼上落下来，在楼道里转了一圈。）",
+    "（我站在楼梯口，不知道往哪边走。上面还有灯亮着，下面黑。）",
+    "（楼下传来乒乓球撞台面的声音，一下，一下，很有耐心。）",
+    "（路过高二七班，灯已经灭了。）",
+    "（她在窗户里抬手，很快又放下。）"
+  ],
+  ch: {
+    "1": "回教室",
+    "2": "去楼下看周雨桐排练",
+    "3": "去乒乓球室门口站一会儿"
+  }
+};
+
+STORY.c2_05 = {
+  text: [
+    "何静：这次月考，你年级一百二十七。进来的时候是八十九。",
+    "我：嗯。",
+    "何静：县中的规矩，掉出前一百，创新部的名额要重新议。",
+    "（她把成绩单折了一下，递给我。）",
+    "我：知道了。",
+    "何静：你觉得是哪儿出的问题。",
+    "我：……",
+    "何静：你回去想想。想不出来，下次还是一百二十七。",
+    "（她低头继续改作业，笔尖没有停。）",
+    "（走廊尽头的窗子开着，风把成绩单吹得响。）",
+    "（我走到楼梯口才把成绩单展开。数学那一行，红笔的分数压着一道斜线。）",
+    "（那两天我一直在改最后一次球的出手点。）",
+    "（她站在场边，没有走。）"
+  ]
+};
+
+STORY.c3_01 = {
+  text: [
+    "（成绩单贴在公告栏上，一层玻璃，玻璃上全是手印。）",
+    "刘一鸣：一百二十七，稳。",
+    "我：这算稳？",
+    "刘一鸣：比我强。我一百九。",
+    "（他伸手在玻璃上比了比自己的名次，又缩回来。）",
+    "刘一鸣：你别不服。一百二十七，在县中就是能活。",
+    "（第一排第一个名字是赵清和，分数后面没有并列。）",
+    "（她从后面过来，站在我旁边，看了两秒。）",
+    "赵清和：让一下。",
+    "我：你也来看？",
+    "赵清和：看完了。",
+    "（她站了不到十秒，看完就走，没有停留。）"
+  ]
+};
+
+STORY.c3_02 = {
+  text: [
+    "（寒假第一天晚饭。母亲值完夜班，眼睛下面一层青，围裙还系着，汤在锅里滚。）",
+    "父亲：你是不是有心事？",
+    "我：……",
+    "父亲：问你话呢。",
+    "（他没看我，手指在桌沿上敲了两下，又停住。）",
+    "母亲：先吃饭。有什么事吃完再说。",
+    "父亲：我就是问问。",
+    "（他把碗端起来，又放下。）",
+    "父亲：一百二十七。你妈跟我算了半宿。",
+    "（勺子碰到碗沿，叮的一声。）",
+    "母亲：吃饭。",
+    "（复印件上还有油墨没干透的味道。）",
+    "（她说，别往下传。）"
+  ],
+  ch: {
+    "1": "「没有。」",
+    "2": "「有一点。」",
+    "3": "「你觉得呢。」"
+  }
+};
+
+STORY.c3_03 = {
+  text: [
+    "（开学前一天，窗台边又碰见她。走廊里没什么人，扫地的人在下面一层。）",
+    "（她手里一沓复印件，纸是热的，刚从油印室出来，边上一股墨味。）",
+    "赵清和：数学的。最后一题我们班做过，你们班没讲吧。",
+    "（最上面那张递过来。角落里有铅笔写的步骤，有一处涂掉重写，涂得很轻。）",
+    "我：为什么给我。",
+    "赵清和：……",
+    "（她愣了一下，好像这个问题不在她的准备里。）",
+    "赵清和：你用得上。",
+    "（她把纸往我手里按了一下。）",
+    "赵清和：别弄丢。就一份。",
+    "（她说完转身走了，脚步声在空走廊里很清楚。）",
+    "（她把卷子折了两折，塞进我手里。）",
+    "（自己的名次她没提。）"
+  ],
+  ch: {
+    "1": "接过来，说谢谢",
+    "2": "问「为什么给我」",
+    "3": "推回去，「我自己能行」"
+  }
+};
+
+STORY.c3_04 = {
+  text: [
+    "（寒假最后一天，西校门口等父亲的车。坡上下来的人不多。）",
+    "（赵清和从坡上下来，背着一个很旧的包，包带磨得起了毛。）",
+    "赵清和：下学期分班。你在二班还是三班？",
+    "我：不知道，看排名。",
+    "赵清和：嗯。",
+    "（她把包往上提了提。）",
+    "赵清和：我大概在三班。",
+    "我：大概？",
+    "赵清和：我妈说，稳一点。",
+    "（保安在收寒假作业的单子，风把纸吹得哗哗响。）",
+    "赵清和：那下学期见。",
+    "（她走下台阶，没有回头。）"
+  ]
+};
+
+STORY.c4_01 = {
+  text: [
+    "（四月的一个下午，第二节自习。窗外的杨树飞絮，落在窗台上，一层白的。）",
+    "陈小满：出去一趟。就半小时，我表哥在街口等我。",
+    "（她压着声音，指了一下东校门的方向。）",
+    "我：怎么出去？",
+    "陈小满：那边栅栏掰开过，侧着能过。",
+    "（她显然走过不止一次。裤脚上有一道洗不掉的泥印。）",
+    "陈小满：你去不去。不去我自己去。",
+    "（我还没答，墙那边传来笑声，是她的。她已经过去了。）",
+    "（墙这边，何静正从教学楼拐角过来，手里夹着教案。）",
+    "（她走得很快，鞋跟在地上敲。她还没看见我们。）",
+    "（栅栏上有一处铁丝被掰开过，弯着的。）",
+    "（她先过去，回过头伸手。）"
+  ],
+  ch: {
+    "1": "替她圆：「她肚子疼，去医务室了。」",
+    "2": "「我不知道她去哪了。」",
+    "3": "「她好像出去了。」",
+    "4": "跟她一起翻过去"
+  }
+};
+
+STORY.c4_02 = {
+  text: [
+    "（办公室在二楼尽头，窗台上摆着一盆塑料花，叶子上一层灰。）",
+    "何静：你撒谎的时候眼睛不躲。这是优点，也是毛病。",
+    "我：……",
+    "何静：陈小满翻墙不是第一次。",
+    "（她把一张纸推到桌沿。）",
+    "何静：这是她的请假条，我给她批了。你以为你在帮她，其实你在替她背。",
+    "（纸上确实有「请假条」三个字，日期是今天。）",
+    "何静：她家里的事，你知道多少。",
+    "我：不多。",
+    "何静：那就别替她做主。",
+    "（她把笔帽盖上，很轻地一声。）",
+    "（办公室里有一盆长得太高的绿萝。）",
+    "（她没让我坐下。）"
+  ],
+  ch: {
+    "1": "低头道歉",
+    "2": "「那您还记我吗？」",
+    "3": "什么也不说"
+  }
+};
+
+STORY.c4_03 = {
+  text: [
+    "（美术室在艺体馆三楼，门常年虚掩。路过的时候，里面有水声。）",
+    "（赵清和在洗画笔。窗子开着，光斜进来，落在她手背和水泥地上。）",
+    "（画架上是一张没画完的画：山，雾，一条很细的河。）",
+    "赵清和：画得不好。",
+    "（她先把话堵上。）",
+    "我：这是我们那边。",
+    "赵清和：哪边。",
+    "我：州河往上，走到头就是。",
+    "（她把笔在桶沿上磕了磕，水是浑的。）",
+    "赵清和：我照着照片画的。照片是我妈年轻时拍的。",
+    "（她说完就不说了，低头继续洗。）",
+    "（画架上那张还没画完，是这个秋天。）",
+    "（她说，别看，画得不好。）"
+  ],
+  ch: {
+    "1": "进去看画",
+    "2": "「不了，我路过。」",
+    "3": "站在门边，不往画上看"
+  }
+};
+
+STORY.c4_04 = {
+  text: [
+    "（分科表贴在教室后墙，周五之前必须签字。）",
+    "（理科那栏密密麻麻，文科那栏稀稀拉拉。第一行是绫见澪。）",
+    "（赵清和站在表前面，笔帽咬在嘴里。）",
+    "赵清和：你选什么？",
+    "我：还没想好。",
+    "赵清和：我选理。",
+    "（她说完就没再说什么，好像在等一个不需要回答的答案。）",
+    "（笔帽在她嘴里咬出了一个牙印。）",
+    "赵清和：我妈说，学理路子宽。",
+    "（她把笔从嘴里拿出来，在理科那栏点了点。）",
+    "（走廊尽头的窗户开着，风把卷子吹得响。）",
+    "（她把窗户关上了。）"
+  ],
+  ch: {
+    "1": "理科",
+    "2": "文科",
+    "3": "先问她为什么选理"
+  }
+};
+
+STORY.c4_05 = {
+  text: [
+    "（六月，教室后墙的请假条多起来，风一吹就翘。）",
+    "（赵清和请了三天假。第四天回来，脸色比纸还白。）",
+    "（她袖口挽到小臂，手腕上贴着一块胶布，边缘翘起来一点。）",
+    "（课间她照旧去窗台边站着。我走过去，她没回头。）",
+    "我：你……",
+    "赵清和：别问。",
+    "（她的声音很平，平得不像她。）",
+    "（窗外的操场在放广播，音乐很吵。）",
+    "赵清和：真的，别问。",
+    "（那三天她去了哪里，我没有问。到毕业都不知道。）",
+    "（何静把请假条夹进本子里。）",
+    "（她说到六月，别再来了。）"
+  ]
+};
+
+STORY.c5_01 = {
+  text: [
+    "（高二的分班表贴在公告栏，两个班一张纸，中间用红笔划了一道。）",
+    "（我在二班。赵清和在三班，隔着一堵墙，隔着一道走廊。）",
+    "（人群散得差不多了，她还站在表前面。）",
+    "赵清和：隔壁。",
+    "我：嗯。",
+    "赵清和：你们班在三楼，我们班在四楼。",
+    "我：我知道。",
+    "（走廊上人来人往。她让开路，站到墙边，等我先走。）",
+    "（我走过去，闻到一点洗衣粉的味道。）",
+    "赵清和：以后有事，就上来。",
+    "（她说完自己先皱了眉，像是觉得这句多余。）",
+    "（十分钟，够跑到七班，也够站到一班门口。）",
+    "（铃响的时候，我什么都没有做。）"
+  ]
+};
+
+STORY.c5_02 = {
+  text: [
+    "（高二的课间只有十分钟。）",
+    "（绫见澪在七班，靠门第一排。她看见我，会把桌上的书挪一挪，腾出半个桌角。）",
+    "绫见澪：你又来了。",
+    "我：借本书。",
+    "绫见澪：哪本？",
+    "（她把书推过来，书页里夹着一张写了字的便签。）",
+    "（三班在隔壁，赵清和靠窗，课间一般不出去。）",
+    "（我们班自己的位置，在二班最后一排。）",
+    "（上课铃还没响，走廊上有人在跑。）",
+    "（便签上写着两个字：谢谢。）",
+    "（我把书合上，还给她。）",
+    "（她把书推过来，压在便签上。）",
+    "（书页里夹着一张没署名的纸条。）"
+  ],
+  ch: {
+    "1": "去七班找绫见澪",
+    "2": "去一班门口等她出来",
+    "3": "留在教室趴一会儿"
+  }
+};
+
+STORY.c5_03 = {
+  text: [
+    "何静：去年篮球队少一个，今年别少。",
+    "（她把报名表拍在讲台上，纸角翘起来。）",
+    "（陈小满在足球场那边试脚，球踢到围墙外，她翻出去捡，回来被保安说了两句。）",
+    "陈小满：踢球！",
+    "（她隔着操场喊，声音拐了个弯。）",
+    "周雨桐：报合唱吧，人多，唱错了没人听得出来。",
+    "（她一边说一边把节目单卷成筒。）",
+    "（报名表上还有一栏：不参加。）",
+    "（陈小满在操场那头朝我挥手，挥得很用力。）",
+    "（周雨桐把节目单塞给我，说，你自己看。）",
+    "（报名表在讲台上，笔用绳子拴着。）",
+    "（我报了，名字写在第二行。）",
+    "（写完我把笔放回绳子那头。）"
+  ],
+  ch: {
+    "1": "跟她一起报足球",
+    "2": "报合唱",
+    "3": "什么都不报"
+  }
+};
+
+STORY.c5_04 = {
+  text: [
+    "（节目单贴在走廊的玻璃窗上，红纸黑字，写得很密。）",
+    "（我一个一个往下看。第七个节目：朗诵，赵清和。后面括着两个字，诗名。）",
+    "刘一鸣：第七个是谁？赵清和？她还会这个？",
+    "我：不知道。",
+    "刘一鸣：不知道你站这儿看半天。",
+    "（玻璃上有我自己的影子，和红纸叠在一起。）",
+    "刘一鸣：她平时话都不说几句，上台念诗？",
+    "（他摇着头走了，走了两步又回头。）",
+    "刘一鸣：你要去看？",
+    "（走廊尽头，上课铃响了。）",
+    "（节目单上第七个印着她的名字。）",
+    "（我把那一行看了三遍。）"
+  ],
+  ch: {
+    "1": "「她居然会报这个。」",
+    "2": "把那个诗名记下来",
+    "3": "算了一下那天下午我在球场"
+  }
+};
+
+STORY.c5_05 = {
+  text: [
+    "何静：从这学期起，综合素质评价要进档案。评优、评先、推荐，都看这个。",
+    "（她把一本册子举起来，封面上印着校徽。）",
+    "何静：不是吓你们，是提醒你们。",
+    "（后排有人小声说，不就是记过嘛。何静听见了，没有回头。）",
+    "何静：记过是记过。这个比记过细。",
+    "（她翻到其中一页，举起来给大家看。格子很小，一格一格。）",
+    "何静：谁填的，你们不用知道。",
+    "（放学经过办公室，她桌上摊着一叠表，一格一格填得很满。）",
+    "（有一栏写着：与同学相处情况。）",
+    "（她填的是：尚可。）",
+    "（我站在门口看了一会儿，走了。）",
+    "（她走的时候，门没有关严。）",
+    "（我抬手把门带上。）"
+  ]
+};
+
+STORY.c6_01 = {
+  text: [
+    "（俊采节当天，操场边上搭了台，红布，音响试音一直在响。）",
+    "何静：你们班后勤那边缺人，去盯着。",
+    "（她说完就走，手里拿着对讲机。）",
+    "（节目单钉在走廊，第七个下面有人用铅笔画了一道。）",
+    "陈小满：下午我们打半场，你来不来？",
+    "（她脸上有汗，头发贴在额角。）",
+    "陈小满：两点半开始，打到四点。",
+    "（我看了眼节目单。第七个，两点五十二。）",
+    "（操场的广播在念节目顺序，念到第六个的时候停了一下。）",
+    "（远处有人在调话筒，喂喂了两声。）",
+    "（哨子在球场那头响，一声接一声。）",
+    "（我往艺体馆的方向看了一眼。）"
+  ]
+};
+
+STORY.c6_02 = {
+  text: [
+    "（两点五十二。篮球场，十七比十五，第三节还剩四分钟。）",
+    "陈小满：传球啊！",
+    "（球到了我手上。哨子响之前，还有三秒。）",
+    "（对面的人贴上来，鞋底在地上擦出声。）",
+    "（艺体馆那边，音响的声音隔着一堵墙传过来，听不清字。）",
+    "（只有节奏。一句，停一下，再一句。）",
+    "陈小满：投啊！",
+    "（我听见自己的呼吸。）",
+    "（我抬手，球出手。）",
+    "（球在篮筐上弹了一下。）",
+    "（哨子响了。）",
+    "（观众席那边在喊好看。）",
+    "（她把手放下来了。）"
+  ],
+  ch: {
+    "1": "留在球场，把球传出去",
+    "2": "把球扔下，走向艺体馆",
+    "3": "说去上厕所，两边跑"
+  }
+};
+
+STORY.c6_03 = {
+  text: [
+    "（艺体馆二楼。我进去的时候她已经念到最后一段。）",
+    "（灯从顶上打下来，她站在台中央，手里没有稿子。）",
+    "赵清和：……而这些，都在往回走。",
+    "（最后一句念完，她把话筒放回架子上。）",
+    "（掌声稀稀拉拉。她鞠躬，下台，走到侧幕，才看见我。）",
+    "赵清和：你怎么在这儿？",
+    "（我说不出话。她也没有催，就站在那儿等。）",
+    "（后台有人在搬道具，木板磕在地上。）",
+    "赵清和：你不是在球场吗。",
+    "（她的声音有点哑，是刚念完的那种哑。）",
+    "（后台的灯很亮，照得人睁不开眼。）",
+    "（她低头看鞋尖。）"
+  ],
+  ch: {
+    "1": "「因为第七个是你。」",
+    "2": "「我不想错过。」",
+    "3": "「我也不知道。」"
+  }
+};
+
+STORY.c6_04 = {
+  text: [
+    "（足球场在操场西边，草皮是假的，晒久了有一股塑料味。）",
+    "（陈小满坐在球门边上，护腿板还没解。）",
+    "（她笑了一下，很短。）",
+    "陈小满：你为啥走？",
+    "（我说不出一个不伤人的理由。）",
+    "陈小满：十七比十五。还剩四分钟。",
+    "（她把护腿板解开，扔在地上。）",
+    "陈小满：行吧。",
+    "（她站起来，拍了拍裤子上的草屑。）",
+    "陈小满：反正你也不欠我什么。",
+    "（风从操场那边过来，吹动节目单的边。）",
+    "（她说，你回去吧。）"
+  ],
+  ch: {
+    "1": "「去看一个节目。」",
+    "2": "「对不起。」",
+    "3": "不说话"
+  }
+};
+
+STORY.c6_05 = {
+  text: [
+    "（那天下午之后，全年级都知道了一件事：我在俊采节中途离开了球场。）",
+    "（食堂里有人学我走路，走两步，回头看，学得不像，但足够让人笑。）",
+    "（食堂外头风大，我端着盘子站了一会儿，没找到位置。）",
+    "（走廊尽头，何静站在办公室门口，手里拿着一叠表。她看了我一眼，没有叫住我。）",
+    "（节目单还钉在玻璃上，边角被风掀起，一下一下地拍。）",
+    "（第七个节目那一行，铅笔的印子还在。）",
+    "（我伸手把它擦掉，擦不干净。）",
+    "（晚自习前，陈小满从我桌边过，没有停。）",
+    "（她把一瓶水放在我桌角，放得很轻。）",
+    "（我抬头，她已经走了。）",
+    "（水是凉的。）",
+    "（那张节目单我后来夹在抽屉最底下。）",
+    "（直到搬家才又翻出来。）"
+  ]
+};
+
+STORY.c7_01 = {
+  text: [
+    "（二月底，天还冷。走廊的窗子上有水汽，被人用手指抹出几道。）",
+    "赵清和：星期天下午，有空吗。两点四十。",
+    "（她手里捏着一张票，边角被捏得起了毛。）",
+    "赵清和：我多买了一张。",
+    "（她把票递过来，没有看我。走廊另一头有人在笑，她的手指收紧了一点。）",
+    "我：什么电影。",
+    "赵清和：不知道。随便买的。",
+    "（她说完自己笑了一下，很快收住。）",
+    "（我忽然想起来，星期天是几号。）",
+    "（票面上印着影院的名字，在商场四楼。）",
+    "（她把电影票举起来，票根那头对着我。）",
+    "（两点四十，座位号被她背下来了。）"
+  ],
+  ch: {
+    "1": "「好。」",
+    "2": "「那天是情人节。」",
+    "3": "「星期天要补课。」"
+  }
+};
+
+STORY.c7_02 = {
+  text: [
+    "（商场一楼，花店门口摆着桶，桶里是玫瑰，包着白纸，纸上有水珠。）",
+    "老板娘：一枝十五，三枝四十。",
+    "（我手插在口袋里，摸到那张票。）",
+    "（票的边角已经软了，被摸的。）",
+    "（赵清和在二楼扶梯口等我，穿着深色外套，头发放下来了。）",
+    "（她没有催，只是看着扶梯上来的人。）",
+    "老板娘：送人的？挑一枝就行，包一下。",
+    "（桶里的水很凉，花瓣上有一层水汽。）",
+    "（我把手从口袋里抽出来。）",
+    "（花店的塑料帘子被风吹得响。）",
+    "（扶梯上有人在往下看。）",
+    "（花店门口的塑料帘子上有水汽。）",
+    "（她站在扶梯口等我。）"
+  ],
+  ch: {
+    "1": "买一枝",
+    "2": "不买，直接上楼",
+    "3": "买了，揣在怀里没拿出来"
+  }
+};
+
+STORY.c7_03 = {
+  text: [
+    "（电影院在商场四楼，地毯是暗红色，踩上去没有声音。）",
+    "（两点四十的场次，人不多。她坐我右手边，中间隔着一个放饮料的扶手。）",
+    "（灯暗下来以后，她一直很安静。）",
+    "（中途她看了一次手机，屏幕的光在她脸上亮了一下，又灭掉。）",
+    "赵清和：我妈。",
+    "（她小声说了一句，把手机扣在腿上。）",
+    "（电影演了什么，我后来几乎全忘了。只记得有一场雨，下得很大。）",
+    "（灯亮的时候，她把票根折了一下，折成很小的一块。）",
+    "赵清和：走吧。",
+    "（她站起来，把折好的票根放进外套口袋。）",
+    "（影厅里很暗，只有前面一小块亮着。）",
+    "（她把外套搭在膝盖上。）"
+  ]
+};
+
+STORY.c7_04 = {
+  text: [
+    "（从商场出来，天已经黑了。卖气球的站在路口，气球上印着心。）",
+    "刘一鸣：哟。跟谁呢。",
+    "（他身边跟着两个人，先看见我，再看见我旁边的人。）",
+    "（赵清和往旁边让了半步，把手插进外套口袋。）",
+    "刘一鸣：看电影啊。今天几号来着。",
+    "（他笑，笑得很随便。）",
+    "刘一鸣：我什么都没看见，真的。",
+    "（他走了，走出几步又回头看了一眼。）",
+    "（赵清和没有说话。她低头把围巾往上拉了拉，遮住半张脸。）",
+    "（刘一鸣走远以后，她才把手从口袋里拿出来。）",
+    "（她的手在抖。）",
+    "（电影散场的时候，商场里全是人。）",
+    "（电梯一层层往下走。）"
+  ],
+  ch: {
+    "1": "「同学，一起看电影。」",
+    "2": "「你看错了。」",
+    "3": "不回他，往前走"
+  }
+};
+
+STORY.c7_05 = {
+  text: [
+    "（宿舍熄灯以后，我从枕头下面把票根摸出来。）",
+    "（折过一次，展开，纸上有折痕。放映时间印在上面：14:40。）",
+    "（上铺在翻身，床板响了一声。窗外有狗叫，很远。）",
+    "（这张纸，扔进垃圾桶只要一秒。）",
+    "（我把票根对着窗外的光看。纸很薄，能看见背面印的字。）",
+    "（走廊上有脚步声，是查寝的。我把它塞回枕头下面。）",
+    "（脚步声过去了。）",
+    "（我又把它摸出来。）",
+    "（这一次我没有展开。）",
+    "（纸在手里，很薄，一点也不重。）",
+    "（宿舍的灯按时熄了。）",
+    "（我在被子里把票根又摸了一遍。）"
+  ],
+  ch: {
+    "1": "夹进课本里",
+    "2": "撕了，扔进垃圾桶"
+  }
+};
+
+STORY.c8_01 = {
+  text: [
+    "（六月的补课名单贴在办公室门口，一张 A4，两列名字。）",
+    "（我从上往下看，看了三遍。没有我。）",
+    "（赵清和的名字在第一列第七个。她站在我旁边，也看见了。）",
+    "何静：名单是自愿加推荐。你这次期末，年级一百六十四。",
+    "（她说得很平静，像在念一个不需要解释的数字。）",
+    "我：我知道。",
+    "何静：知道就好。暑假自己看着办。",
+    "（赵清和往后退了半步，让开后面的人。）",
+    "（走廊的窗子开着，风把名单吹得响。）",
+    "（何静把名单按平。）",
+    "（她看了我一眼，没有多说。）",
+    "（名单贴在教务处门口的玻璃上。）",
+    "（我从头看到尾，又从尾看到头。）"
+  ]
+};
+
+STORY.c8_02 = {
+  text: [
+    "（放学后，教室只剩几个人。赵清和把卷子按科目叠好。）",
+    "赵清和：暑假补课四周。八月十号结束。",
+    "我：嗯。",
+    "（她停下来，看着我。）",
+    "赵清和：你不想说点什么吗。",
+    "（窗外的蝉叫得很响，一声压着一声。）",
+    "（她的手指在卷子边上按了一下，纸角翘起来。）",
+    "赵清和：我八月十一号走。",
+    "（她说完，又低下头去理卷子。）",
+    "（她等了一会儿。）",
+    "（蝉还在叫。）",
+    "（她背着包，包带压得肩膀往下沉。）",
+    "（等车的人排成两行。）"
+  ],
+  ch: {
+    "1": "「早点回来。」",
+    "2": "「名单上为什么没有我。」",
+    "3": "「挺好的。」"
+  }
+};
+
+STORY.c8_03 = {
+  text: [
+    "（八月十号，西校门口。）",
+    "（她背着一个包，比去年那个新一点，还是旧的。她母亲没有来，她自己坐车。）",
+    "（校门口的梧桐树把影子铺在地上，叶子边缘有点卷。）",
+    "赵清和：那我走了。",
+    "（车从坡下上来，转弯，灯闪了一下。）",
+    "（她把包带往肩上提了提。）",
+    "赵清和：高三见。",
+    "（她说完就往前走，走了几步又停住，回头看了一下。）",
+    "（车门开了，一股热气从车里涌出来。）",
+    "（她没有再回头。）",
+    "（车开走以后，校门口安静下来。）",
+    "（她在车上找了个靠窗的位置。）",
+    "（车走远了，玻璃上的字看不清了。）"
+  ],
+  ch: {
+    "1": "「我喜欢你。」",
+    "2": "「八月见。」",
+    "3": "什么也没说"
+  }
+};
+
+STORY.c8_04 = {
+  text: [
+    "（她走以后，宿舍空了一半。上铺回家了，床板上剩一条凉席。）",
+    "母亲：什么时候回？冰箱里有汤，热一下就能喝。",
+    "我：再待两天。",
+    "（她「嗯」了一声，没有问为什么。）",
+    "（电话那头有别的病人在叫她。她说了句等一下，又回来。）",
+    "母亲：钱够不够。",
+    "我：够。",
+    "（傍晚我去了窗台边。操场上有新生在跑，跑得很散。）",
+    "（走廊尽头那扇关不严的窗子还在，风从缝里进来。）",
+    "（雾从河那边起来，慢慢盖住操场。）",
+    "（我站到天黑。）",
+    "（宿舍楼只有我这一层的灯亮着。）",
+    "（我把行李箱拖到床边，没有打开。）"
+  ]
+};
+
+STORY.c9_01 = {
+  text: [
+    "（高三开学第一周，办公室。）",
+    "何静：有人跟我说，你和高三三班那个女生走得近。",
+    "（她把笔放下。）",
+    "何静：我不问有没有，我问你，什么关系。",
+    "（楼下有人在喊口号，喊得很齐。）",
+    "何静：现在这个时间点。一句话能决定很多事。",
+    "（她说完就不说了，等我。）",
+    "（窗台上的塑料花，叶子上的灰被人擦过，留下几道印子。）",
+    "（我张了张嘴。）",
+    "（何静把笔拿起来，又放下。）",
+    "（她说，想好了再说。）",
+    "（她把椅子往前挪了一点。）",
+    "（桌上摊着一份情况说明的表格。）"
+  ],
+  ch: {
+    "1": "「同学。」",
+    "2": "「比较好。」",
+    "3": "「您听谁说的。」"
+  }
+};
+
+STORY.c9_02 = {
+  text: [
+    "（第二天课间，赵清和在三班门口等我，把我叫到楼梯拐角。）",
+    "赵清和：我们别见了。到六月。",
+    "（她说得很轻，像怕惊动谁。）",
+    "赵清和：不是你的问题。",
+    "（楼梯间有风，从上面灌下来。）",
+    "我：那是谁的问题。",
+    "赵清和：……",
+    "（她低头看自己的鞋，鞋尖对着墙。）",
+    "赵清和：我妈身体不好。我不想她来学校。",
+    "（上面一层有人下来了，她往旁边让了让。）",
+    "（她说完就低头看自己的手。）",
+    "（楼梯间的灯是声控的，亮了一下就灭。）"
+  ],
+  ch: {
+    "1": "「好。」",
+    "2": "「不行。」",
+    "3": "「那跨年呢。」"
+  }
+};
+
+STORY.c9_03 = {
+  text: [
+    "母亲：我在学校外面的老楼租了一间房，六楼，没有电梯。",
+    "（她把钥匙放在桌上，钥匙串上有一只塑料的小鱼。）",
+    "母亲：我跟你爸商量过了。这一年我陪你。",
+    "（父亲低头吃饭，筷子在碗沿上磕了一下。）",
+    "母亲：医院的班我调了。你别有压力，你就当我不在。",
+    "（那串钥匙在灯下反光。）",
+    "我：医院那边……",
+    "母亲：调得开。",
+    "（她把汤往我这边推了推。）",
+    "母亲：六楼的房子小，但是安静。",
+    "（房东说起租要先交三个月的押金。）",
+    "（我数了数身上的钱。）"
+  ]
+};
+
+STORY.c9_04 = {
+  text: [
+    "（高三的后墙挂了一块倒计时牌，红底白字，每天有人翻一格。）",
+    "（赵清和把座位换到靠门那边。我们从同一条走廊过，擦肩，谁也不停。）",
+    "（有一次她的笔掉了，滚到我脚边。我捡起来，递过去。）",
+    "赵清和：谢谢。",
+    "我：不客气。",
+    "（她走了，走得很快。）",
+    "（倒计时牌翻到了两百零几天。）",
+    "（课间我在窗台边站着，她上来过一次，站在另一头。）",
+    "（我们谁也没有往中间走。）",
+    "（她走过来的时候，我们点了点头。）",
+    "（就这样。）",
+    "（两张纸压在桌角，被风扇吹起一角。）",
+    "（我把它压平。）"
+  ]
+};
+
+STORY.c10_01 = {
+  text: [
+    "（十二月三十一号，倒计时牌上写着一百五十八。）",
+    "何静：今晚不上晚自习，明天元旦放假一天。",
+    "（教室里有人欢呼。何静敲了敲讲台。）",
+    "何静：玩可以，别出事。出事我找得到人。",
+    "（她走的时候看了我一眼，不长，也不短。）",
+    "（教室里的人陆陆续续往外走。）",
+    "陈小满：晚上出去？广场有活动。",
+    "我：不去。",
+    "陈小满：哦。",
+    "（她把围巾往头上一裹，走了。）",
+    "（窗外的天已经黑透了，教学楼的灯一层一层灭下去。）",
+    "（广场上的钟比学校的慢两分钟。）",
+    "（我隔一会儿就去看一眼。）"
+  ]
+};
+
+STORY.c10_02 = {
+  text: [
+    "（升华广场在城中心，跨年那晚人很多。）",
+    "（我们约在东边的喷泉旁边。喷泉冬天不开，池子是干的，池底有几只踩扁的纸杯。）",
+    "（八点，她没来。九点，也没有。）",
+    "（广场上的人在倒数彩排，喊得很热闹。）",
+    "（手机一直没有响。屏幕亮起来两次，都是运营商的短信。）",
+    "（风从广场中间穿过去，卷起地上的塑料纸。）",
+    "（有人在我旁边放了一串气球，绳子缠在栏杆上。）",
+    "（我把手插进外套口袋，摸到那张票根。）",
+    "（票根上印着 14:40，边角已经磨圆了。）",
+    "（我又把它塞回去。）",
+    "（广场中央的屏幕在放广告，光很快地换。）",
+    "（她走近的时候，鞋底在湿地砖上响。）",
+    "（她说，人多，别乱走。）"
+  ],
+  ch: {
+    "1": "八点半就走",
+    "2": "等到十点",
+    "3": "一直等"
+  }
+};
+
+STORY.c10_02b = {
+  text: [
+    "（那天晚上我没有去广场。）",
+    "（宿舍里只剩两个人，另外一个戴着耳机。）",
+    "（窗外的城市在放烟花，隔着玻璃听不真切。）",
+    "（十一点五十，楼下有人喊倒计时。）",
+    "（十二点整，整座城响了一下。）",
+    "（上铺翻了翻身，床板响。）",
+    "（手机屏幕亮着，没有消息。）",
+    "（我把手机扣过来。）",
+    "（我把手机拿起来，又放下。）",
+    "（上铺问我几点了。）",
+    "（我说，十二点过。）",
+    "（楼下有人在放烟花，很远。）",
+    "（我把被子蒙到头上，又掀开。）"
+  ]
+};
+
+STORY.c10_03 = {
+  text: [
+    "（她来的时候是十点四十。围巾裹到下巴，鼻尖是红的。）",
+    "赵清和：对不起。我妈今天回来。",
+    "（她在我旁边站定，看着广场中央那块大屏幕。）",
+    "赵清和：你还等啊。这么冷。",
+    "（离零点还有一小时二十分钟。）",
+    "我：没事。",
+    "赵清和：怎么没事。",
+    "（她把围巾往下拉了一点，露出嘴。）",
+    "赵清和：我以为你会走。",
+    "（大屏幕上的画面换了一次，光扫过来，落在她脸上。）",
+    "（她把手揣回兜里，又拿出来。）",
+    "（风从广场那头吹过来，很冷。）"
+  ],
+  ch: {
+    "1": "「我喜欢你。」",
+    "2": "什么也不问，就站着",
+    "3": "「你早说一声我就不等了。」"
+  }
+};
+
+STORY.c10_04 = {
+  text: [
+    "（零点过后，人开始散。地上全是踩扁的纸杯和荧光棒的碎片。）",
+    "（她母亲的车在路口等。）",
+    "赵清和：我走了。",
+    "（她走过去，拉开车门前回头看了一眼，抬手挥了挥。）",
+    "（我站在广场边上，等那辆车拐过街角。）",
+    "（回去的路很长，路灯一盏一盏，隔得很开。）",
+    "（走到校门口，保安问了一句几点了。）",
+    "（我说，十二点多了。）",
+    "（楼道里有人还没睡，门缝底下透着光。）",
+    "（我把外套挂起来，口袋里那张票根还在。）",
+    "（我把它放在桌角，压在一本书下面。）",
+    "（街上的店铺都在往回收灯箱。）",
+    "（红灯的时候，她看了一眼手机。）"
+  ]
+};
+
+STORY.c11_01 = {
+  text: [
+    "（三月的一个下午，办公室。桌上放着两张 A4 纸，正面朝上。）",
+    "（标题是《情况说明》。第一页写时间、地点、在场的人。）",
+    "（「据反映」三个字下面划了一道横线。）",
+    "（第二页空着，只在最上面印了一行：经过：本人填写。）",
+    "何静：你看一下。看完，在这里写。",
+    "（她把一支笔推过来，笔帽没有盖。）",
+    "我：……",
+    "何静：不写也行。不写我按我了解的写。",
+    "（窗外有人在打篮球，球一下一下地砸在地上。）",
+    "（她等着，没有催。）",
+    "（桌上放着一支笔，笔帽是咬过的。）",
+    "（她推过来一张空白的纸。）"
+  ]
+};
+
+STORY.c11_02 = {
+  text: [
+    "（第一页的措辞很平，没有一个字是骂人的，但每一个字都在说明一件事：有人在看着。）",
+    "何静：写清楚就行。怎么写的，我怎么往上报。",
+    "（她说完就低头改作业，红色的笔在纸上走。）",
+    "（我拿起笔，笔杆是凉的。）",
+    "何静：时间地点写对。别的，你自己看着办。",
+    "（红色的笔停了一下。）",
+    "何静：你现在写下的每一个字，我都要签字。",
+    "（走廊上有人跑过去，脚步声由近到远。）",
+    "（笔尖在纸上停着，墨洇出一个小点。）",
+    "（何静没有抬头。）",
+    "（我写下第一个字：三。）",
+    "（她问，你是不是觉得我们没有错。）",
+    "（我没有点头，也没有摇头。）"
+  ],
+  ch: {
+    "1": "照实写：牵了手",
+    "2": "淡化：人多拥挤，有过肢体接触",
+    "3": "全揽下来：是我主动约的"
+  }
+};
+
+STORY.c11_03 = {
+  text: [
+    "（走廊尽头，母亲站着。她穿着外套，手里拎着保温桶。）",
+    "母亲：签了？",
+    "我：签了。",
+    "（她把保温桶递给我，手指是凉的。）",
+    "母亲：汤还热。",
+    "（楼下的广播在放眼保健操的音乐，一遍一遍。）",
+    "母亲：你们老师给我打了电话。",
+    "（她把外套的扣子扣上一颗。）",
+    "母亲：我请了半天假。晚上还要回医院。",
+    "母亲：你想清楚了吗。",
+    "（办公室里只有空调的声音。）",
+    "（她把椅子往后推了推。）"
+  ],
+  ch: {
+    "1": "「想清楚了。」",
+    "2": "「没有。」",
+    "3": "不说话"
+  }
+};
+
+STORY.c11_04 = {
+  text: [
+    "（那天放学，赵清和在后门等我。她脸色不好，眼下有青。）",
+    "赵清和：我听说了。两页纸。",
+    "（风把她的校服下摆吹起来，她伸手按住。）",
+    "赵清和：别等我了。就这三个月。",
+    "（她说这句话的时候，看着我的鞋。）",
+    "我：……",
+    "赵清和：我说真的。",
+    "（后门那边有人在锁铁门，铁链子响。）",
+    "赵清和：六月以后，你爱怎么样怎么样。",
+    "（她说完，抬起头看我。）",
+    "（下课铃响的时候，走廊里全是人。）",
+    "（我从她身边走过去，没有停。）"
+  ],
+  ch: {
+    "1": "「我等你。」",
+    "2": "「好，不等了。」",
+    "3": "不说话，转身去她家楼下站着"
+  }
+};
+
+STORY.c12_01 = {
+  text: [
+    "（六月六号晚上，宿舍熄灯比平时早。）",
+    "（桌上摊着错题本，翻到第三遍，字都认得了，还是看。）",
+    "（手机放在枕头边，屏幕黑着。那个号码按下去只要三秒。）",
+    "（楼下有人在最后一遍背单词，背到 abandon 就停了。）",
+    "（隔壁宿舍有人在说话，说得很轻，听不清。）",
+    "（我把错题本合上，又打开。）",
+    "（窗外有虫叫，叫得很密。）",
+    "（上铺翻身，问我睡不睡。）",
+    "（我说，睡了。）",
+    "（手机关了机又开，屏幕亮得刺眼。）",
+    "（最后我把它扣在桌上。）",
+    "（母亲在门外问，灯还开着？）",
+    "（我说，马上睡。）"
+  ],
+  ch: {
+    "1": "再看一遍错题",
+    "2": "关灯睡觉",
+    "3": "给她发一条消息"
+  }
+};
+
+STORY.c12_02 = {
+  text: [
+    "（六月七号早上，西校门口拉起警戒线，家长围了两层。）",
+    "（她在三班的队伍里，靠后的位置，手里捏着准考证和笔袋。）",
+    "（她也看见了我。隔着几十个人。）",
+    "（广播在说考场规则，说提前十五分钟入场。）",
+    "（有人在她耳边说话，她点点头。）",
+    "（队伍往前挪，挪得很慢。）",
+    "（她把准考证举起来看了一眼，又收回去。）",
+    "（她抬头，往这边看了一眼，很快又低下去。）",
+    "（警戒线外有人喊孩子的名字，一声接一声。）",
+    "（队伍拐进楼里，看不见了。）",
+    "（喇叭说，考生入场。）",
+    "（我把手插在兜里，站了一会儿。）",
+    "（保安在拉警戒线。）"
+  ],
+  ch: {
+    "1": "抬手比了个手势",
+    "2": "什么也不做",
+    "3": "走过去，握一下她的手"
+  }
+};
+
+STORY.c12_03 = {
+  text: [
+    "（最后一科是英语。听力的喇叭有点破，念到第三题的时候卡了一下。）",
+    "（作文写完，还有二十分钟。）",
+    "（考场里有人开始翻卷子。监考老师站在后面，看着墙上的钟。）",
+    "（我把答题卡翻过来，检查了一遍。）",
+    "（窗外的樟树叶子在动。）",
+    "（钟的秒针走得很清楚。）",
+    "（我想到她坐在另一栋楼的考场里，也许也在看钟。）",
+    "（我把笔放下，又拿起来。）",
+    "（前面那个人的后颈上有一层汗。）",
+    "（监考老师说，还有十分钟。）",
+    "（我在作文的最后一个句号上按了一下。）",
+    "（窗外的蝉已经在叫了。）",
+    "（我把卷子翻回第一页。）"
+  ],
+  ch: {
+    "1": "提前交卷",
+    "2": "坐到铃响",
+    "3": "再检查一遍"
+  }
+};
+
+STORY.c12_04 = {
+  text: [
+    "（铃响的时候，整栋楼都活了过来。）",
+    "（有人在走廊上喊，有人把草稿纸团成球扔出去。）",
+    "（我走出考场，太阳很大，眼睛一时睁不开。）",
+    "（校门口的家长涌上来，递水的，递伞的，问考得怎么样。）",
+    "（母亲的电话打进来，第一句是，出来了吗。）",
+    "（我说，出来了。）",
+    "（她在电话那头停了一下，说，那回家吃饭。）",
+    "（人群里没有她。）",
+    "（母亲在校门口的树底下，手里拿着一瓶水。）",
+    "（她把水递过来，说，走吧。）",
+    "（我回头看了一眼那栋楼。）",
+    "（树底下风很小。）",
+    "（她说，回家吃饭吧。）"
+  ]
+};
+
+STORY.c13_01 = {
+  text: [
+    "（八月，车站。候车厅的顶棚是铁皮的，太阳晒着，整个厅里像一口锅。）",
+    "（她把行李放在脚边，一个箱子，一个包。）",
+    "（她的录取通知书在包里，北京。我的在手里，成都。）",
+    "（广播在报车次，报得很慢，一个字一个字。）",
+    "（她把包带绕在手上，绕了两圈。）",
+    "赵清和：你几点的车。",
+    "我：下午四点。",
+    "赵清和：我三点半。",
+    "（候车厅的风扇在转，吹下来的风是热的。）",
+    "（她的箱子是新的，轮子上还有一层膜没撕。）",
+    "（我把自己的包往脚边挪了挪。）",
+    "（有人从我们中间穿过去，拖着两个大箱子。）"
+  ]
+};
+
+STORY.c13_02 = {
+  text: [
+    "赵清和：志愿，你家里让你填哪儿。",
+    "我：成都。",
+    "（她「哦」了一声，低头看自己的鞋。）",
+    "赵清和：我本来也想填成都。我妈说北京好。",
+    "（候车厅的风扇在头顶转，吹下来的风是热的。）",
+    "我：那你……",
+    "赵清和：我报了。北京。",
+    "（她把垂下来的头发别到耳后。）",
+    "赵清和：也不算坏。我舅在北京。",
+    "（广播又报了一次车次，不是我们的。）",
+    "（广播在报车次，报了两遍。）",
+    "（她把箱子立在脚边。）"
+  ],
+  ch: {
+    "1": "「成都挺好的，离家近。」",
+    "2": "「我改，第一志愿填北京。」",
+    "3": "「你自己想填哪儿。」"
+  }
+};
+
+STORY.c13_03 = {
+  text: [
+    "（开始检票了。人站起来，队伍往闸机那边挪。）",
+    "（她拉着箱子，走了两步，停下来，回头。）",
+    "赵清和：那我走了。",
+    "（闸机在响，一声一声，绿灯闪。）",
+    "（后面的人从她旁边绕过去，箱子轮子碾过地砖的缝。）",
+    "（她的手在拉杆上，指节有点白。）",
+    "赵清和：你保重。",
+    "（她说完没有动，还站在那儿。）",
+    "（我想起高二那年，她在楼梯拐角说，到六月。）",
+    "（六月已经过去了。）",
+    "（队伍往前挪了一步。）",
+    "（她看着我，等我把话说完。）",
+    "（我没有把话说完。）"
+  ],
+  ch: {
+    "1": "「我喜欢你。从高一到现在。」",
+    "2": "「到了给我发消息。」",
+    "3": "什么也不说"
+  }
+};
+
+STORY.c13_04 = {
+  text: [
+    "（她回头的时候，后面的人在催。）",
+    "赵清和：你快说呀。",
+    "（她自己先笑了，眼睛有点红。）",
+    "赵清和：不说我走了。",
+    "（闸机又响了一声。她的箱子已经过去半个。）",
+    "（广播在报下一趟车，声音很平。）",
+    "（我听见自己的心跳。）",
+    "（她的箱子的轮子卡在闸机的边上。）",
+    "（后面的人伸手帮她推了一下，箱子过去了。）",
+    "（她还没有走。）",
+    "（她把学生证从包里拿出来，又放回去。）",
+    "（闸机响了一下。）"
+  ],
+  ch: {
+    "1": "「我喜欢你。」",
+    "2": "「路上小心。」",
+    "3": "抬手，挥了挥"
+  }
+};
+
+
+/* ---- 终局文本 ---- */
+ENDING_TEXT["01_A"] = {
+  body: [
+    "北京的秋天来得早。她在电话里说，宿舍楼下的银杏开始黄了，风一吹，落一地，扫不完。",
+    "我们在两个城市之间来回。火车票攒了一沓，硬座，最长的一次坐了二十六个小时。她到站的时候脸是白的，还说没事。",
+    "有一年冬天我去接她，站台上人多，她隔着人群朝我挥手，围巾是高中那条，洗得起了球。",
+    "后来我们说起高二那个下午。她说她其实看见我从球场走出来了，只是不敢想。我说我当时也不知道自己在干什么。",
+    "她说，那就当我们都不知道。"
+  ]
+};
+
+ENDING_TEXT["02_A"] = {
+  body: [
+    "她把那句话听完，愣了一下，然后笑了。",
+    "「你这个人。」她说，「怎么这个时候说。」",
+    "她说得很轻松，像在说一件早就翻过去的旧事。她说我们不是一直挺好的吗，同学，朋友，以后还可以是。",
+    "检票口那边在催。她拉着箱子走进去，回头朝我摆了摆手，笑得很自然。",
+    "回去的公交车上我想，也许她真的当成了玩笑。也许她知道，只是替我留着。",
+    "窗外的树往后退，退得很快。"
+  ]
+};
+
+ENDING_TEXT["03_A"] = {
+  body: [
+    "车开的时候，她还站在窗边。玻璃反光，看不清她的脸。",
+    "我把那张折过的票根摸出来。日期印在上面，二月的一个星期天，两点四十。",
+    "后来很多年，我没有再去过那家电影院。商场翻修过两次，四楼的走廊改成了儿童乐园。",
+    "同学会上有人提起她，说她留在北京了，做建筑设计。有人说她结婚了。",
+    "我说哦，挺好的。然后低头把杯子里的茶喝完。"
+  ]
+};
+
+ENDING_TEXT["04_1"] = {
+  body: [
+    "我们没有在一起，也没有断。",
+    "每年过年她会发一条消息，四个字，新年快乐，我回同样四个字。",
+    "有一年她路过成都，我们在春熙路吃了顿饭。她瘦了，说话还是那么短。她问我在哪儿工作，我说了，她点点头。",
+    "吃完饭她要去赶车，我送她到地铁口。她说不用送了，我说好。",
+    "她下扶梯的时候回头看了一眼。我抬手挥了挥，她也挥了挥。就这样。"
+  ]
+};
+
+ENDING_TEXT["04_2"] = {
+  body: [
+    "高中三年，我们说过的话加起来大概能写满两页纸。",
+    "座位表换过很多次，她一直在第三排靠窗，后来在隔壁班靠门。我们中间隔着一堵墙，一道走廊，一整个年级的排名。",
+    "毕业照上她站在第二排，我在最后一排，中间隔着十几个人。照片洗出来以后我看了很久，才发现她的眼睛是闭着的。",
+    "后来我偶尔会想起那个窗台。冬天的早上，玻璃上有一层雾，她用手背擦开一小块，往外看。",
+    "我不知道她在看什么。我也没有问过。"
+  ]
+};
+
+ENDING_TEXT["07_A"] = {
+  body: [
+    "那两页纸后来进了档案。何静在班会上念了一段，没有念名字，但所有人都知道是谁。",
+    "三月底，她转学了。她母亲来收拾东西，一个下午，两个纸箱。我站在走廊尽头，没有过去。",
+    "她走之前托同学给我带了一句话：对不起。",
+    "高考完那年夏天，我一个人去看了那场电影，两点四十的场次。人很少，我坐在最后一排。",
+    "演到一半的时候下起了雨，雨声从四面墙里出来，很大。灯亮的时候，银幕上什么都没有了。",
+    "我把票根折了一下，折成很小的一块，放进钱包最里面。"
+  ]
+};
+
+ENDING_TEXT["08"] = {
+  body: [
+    "我把那张情况说明撕了。当着何静的面，撕成两半，再撕成四半。",
+    "后来的事很快。通报，停课，家长会，母亲的哭声从办公室一路到走廊。父亲来了两次，第二次没有再说话，只是把我接回去。",
+    "她没有再来学校。听说她家里把她送去了外地复读，也有人说去了亲戚家。",
+    "我在家里待到七月。窗外那棵树的叶子从绿变深，又从深变黄。",
+    "九月我去了另一个城市，一所专科学校。走的那天没有人送。",
+    "有时候我会想起俊采节那个下午，我从球场走出来，穿过操场，阳光很白。那是我做过的最不后悔、也最没有用的一件事。"
+  ]
+};
+
+/* ---- 玩家导出 ---- */
+/* =========================================================================
+   收藏：节点级 + 段落级，存在独立键里，跨存档共享
+   ========================================================================= */
+const FAV_KEY = "jiayun_favorites_v1";
+function readFavs() {
+  const raw = Storage.read(FAV_KEY);
+  return Array.isArray(raw) ? raw.filter(x => x && typeof x.k === "string") : [];
+}
+function writeFavs(list) { Storage.write(FAV_KEY, list); }
+function favKey(nodeId, i) { return i == null ? nodeId : nodeId + "#" + i; }
+function isFav(nodeId, i) { return readFavs().some(f => f.k === favKey(nodeId, i)); }
+function favText(f) {
+  if (f.t) return f.t;
+  const st = storyOf(f.id);
+  const text = st.text || [];
+  return f.i == null ? text.join("\n") : (text[f.i] || "");
+}
+function toggleFav(nodeId, i) {
+  const k = favKey(nodeId, i);
+  const list = readFavs();
+  const at = list.findIndex(f => f.k === k);
+  if (at >= 0) {
+    list.splice(at, 1);
+    writeFavs(list);
+    toast("已取消收藏");
+    return false;
+  }
+  const node = NODES[nodeId];
+  const st = storyOf(nodeId);
+  const text = st.text || [];
+  list.unshift({
+    k,
+    id: nodeId,
+    i: i == null ? null : i,
+    ch: node ? node.ch : null,
+    scene: node ? node.scene : null,
+    t: i == null ? text.join("\n") : (text[i] || ""),
+    at: Date.now()
+  });
+  writeFavs(list);
+  toast(i == null ? "这一段已收藏" : "这一句已收藏");
+  return true;
+}
+
+SCREENS.favorites = function () {
+  const list = readFavs();
+  return `
+    ${topbar("收藏", "menu")}
+    ${list.length ? `<div class="fav-list">
+      ${list.map(f => {
+        const node = NODES[f.id] || {};
+        const body = dispText(favText(f));
+        return `
+        <article class="fav-item">
+          <header>
+            <span class="fav-meta">${esc(f.ch != null ? "第 " + f.ch + " 章" : "")}${f.i == null ? " · 整段" : " · 第 " + (f.i + 1) + " 段"}</span>
+            <button class="btn ghost tiny" data-act="fav-del" data-k="${esc(f.k)}">取消收藏</button>
+          </header>
+          <p>${esc(body.slice(0, 260))}${body.length > 260 ? "…" : ""}</p>
+          <small>${esc(node.scene ? sceneCaption(node, f.id) : "")}</small>
+        </article>`;
+      }).join("")}
+    </div>` : `<div class="card"><p class="hint">还没有收藏。游玩时正文每一段右侧有 ☆，点一下收进这里。</p></div>`}
+  `;
+};
+
+SCREENS.history = function () {
+  const run = App.run;
+  if (!run) return SCREENS.menu();
+  const seen = (run.seen || []).slice().reverse();
+  const picked = {};
+  (run.log || []).forEach(entry => {
+    const [nid, cid] = String(entry).split(":");
+    picked[nid] = cid;
+  });
+  return `
+    ${topbar("对话历史", "game")}
+    <p class="hint">按时间倒序，最近的在最上。这里只看不改；要改请用游戏屏底部的「回溯」。</p>
+    <div class="his-list">
+      ${seen.length ? seen.map(e => {
+        const node = NODES[e.id] || {};
+        const st = storyOf(e.id);
+        const first = dispText(((st.text || [])[0] || ""));
+        const cid = picked[e.id];
+        const label = cid ? choiceLabel(e.id, { id: cid }) : "";
+        return `
+        <article class="his-item">
+          <header>
+            <b>第 ${e.ch} 章 · ${esc(CHAPTERS[e.ch] || "")}</b>
+            <span class="fav-meta">${esc(sceneCaption(node, e.id))}</span>
+          </header>
+          <p>${esc(first.slice(0, 150))}${first.length > 150 ? "…" : ""}</p>
+          ${label ? `<small>选了：${esc(label)}</small>` : ""}
+        </article>`;
+      }).join("") : `<div class="card"><p class="hint">还没有对话记录。</p></div>`}
+    </div>
+    <div class="dock"><button class="btn primary" data-act="rewind-back">返回游戏</button></div>
+  `;
+};
+
+ACTS.history = () => {
+  if (!App.run) return toast("还没有开始");
+  go("history");
+};
+ACTS.favorites = () => go("favorites");
+ACTS["fav-p"] = (el) => {
+  if (!App.run) return;
+  if (App.typing) typewriterDone();
+  toggleFav(App.run.nodeId, Number(el.dataset.i));
+  render();
+};
+ACTS["fav-node"] = () => {
+  if (!App.run) return;
+  if (App.typing) typewriterDone();
+  toggleFav(App.run.nodeId, null);
+  render();
+};
+ACTS["fav-del"] = (el) => {
+  const k = el.dataset.k;
+  writeFavs(readFavs().filter(f => f.k !== k));
+  toast("已取消收藏");
+  render();
+};
+
+window.__JIayun = { DATA, Store, Storage, App, go, render, applySettings, resolveTheme, makeRun, readSave, writeSave, updateSaveMeta, deleteSave, readFavs, toggleFav, isFav, favText, SCREENS, ACTS, INPUT_ACTS, NODES, MODEL, START_NODE, STATE_INIT, STORY, ENDING_TEXT, CHAPTERS, SCENE_LABEL, TW_MS, unlock, readProfile,
+  NPC_LIST, npcDef, npcName, dispText, CHAPTER_DATE, CHAPTER_FIRST, FLAG_LIST, varRange, cheatPersist,
+  AUTO_WAIT, autoArmed, scheduleAuto, cancelAuto };
+</script>
+</body>
+</html>

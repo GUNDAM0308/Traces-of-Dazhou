@@ -34,3 +34,20 @@ jobs:
           files: |
             dist/Traces-of-Dazhou-*.zip
             dist/rc/index.html
+
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 生成历史版本说明（取自 CHANGELOG）
+        run: node .github/gen-archive-body.mjs > /tmp/archive-body.md
+
+      - name: 发布历史版本归档
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: archive
+          name: "历史版本归档（alpha → beta.10.11）"
+          body_path: /tmp/archive-body.md
+          draft: false
+          files: archive/index.*.html
