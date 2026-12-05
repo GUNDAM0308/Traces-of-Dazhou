@@ -1,4 +1,4 @@
-﻿// UI 与界面逻辑验收（重建版）：与 a-line.logic.test.mjs 共用同一套最小 DOM 桩。
+// UI 与界面逻辑验收（重建版）：与 a-line.logic.test.mjs 共用同一套最小 DOM 桩。
 import fs from "node:fs";
 import vm from "node:vm";
 
@@ -171,6 +171,32 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   check("成就页显示总数 32", h.includes("32"));
   check("未解锁结局不泄露名字", h.includes("？？？"));
   check("不是本作时导入被拒", !J.validateImport(JSON.stringify({ app: "other" })).ok);
+}
+
+/* ---- 5b. 图鉴 ---- */
+{
+  const L = (k) => Object.keys(J.CODEX_SCENES).length;
+  check("图鉴数据：8 个人物 / 49 个场景", J.CODEX_PEOPLE.length === 8 && L() === 49);
+  check("图鉴场景与 SCENE_LABEL 一一对应", Object.keys(J.SCENE_LABEL).every(k => !!J.CODEX_SCENES[k]) && Object.keys(J.CODEX_SCENES).every(k => !!J.SCENE_LABEL[k]));
+  const evs = Object.keys(J.CODEX_EVENTS);
+  check("特殊事件挂在人物与节点上", evs.length >= 9 && evs.every(id => !!J.NODES[id] && J.CODEX_PEOPLE.some(p => p.key === J.CODEX_EVENTS[id].who)));
+
+  J.App.screen = "codex"; J.App.codexTab = "people";
+  const hp = J.SCREENS.codex();
+  check("图鉴三个页签", hp.includes('data-act="codex-tab"') && hp.includes("人物") && hp.includes("场景") && hp.includes("结局"));
+  check("没遇到的人只显示问号", hp.includes("？？？"));
+
+  J.codexMark("people", "E");
+  check("遇到之后显示姓名与小传", J.SCREENS.codex().includes("祁野") && J.SCREENS.codex().includes("修车摊"));
+
+  J.App.codexTab = "scenes";
+  const hs = J.SCREENS.codex();
+  check("场景页未去过显示问号", hs.includes("？？？") && hs.includes("还没去过"));
+
+  J.App.codexTab = "endings";
+  const he = J.SCREENS.codex();
+  check("结局页 26 项且未达成不泄露", J.DATA.achievements.endings.length === 26 && he.includes("？？？"));
+  J.App.codexTab = "people";
 }
 
 /* ---- 6. 开发者面板 ---- */

@@ -148,12 +148,19 @@ for (const k of ["easy", "normal", "hard", "insane"]) {
 }
 
 const endingKeys = Object.keys(J.ENDING_TEXT);
+/* 旧 json 里的 name 曾经被逐代套娃（{name:{name:…}}），这里一路剥到字符串，避免每跑一次再套一层 */
+const plainName = (v) => {
+  let x = v;
+  while (x && typeof x === "object") x = x.name;
+  return typeof x === "string" ? x : null;
+};
 const byRoute = {};
 for (const r of ["A", "B", "C", "D", "E"]) {
   byRoute[r] = {};
   for (const k of ["01", "02", "03", "07"]) {
-    const name = old.endings.by_route[r] && old.endings.by_route[r][k];
-    if (name) byRoute[r][k] = { name, key: k + routeSuffix(r), text: endingKeys.includes(k + routeSuffix(r)) };
+    const name = old.endings && old.endings.by_route && old.endings.by_route[r]
+      ? plainName(old.endings.by_route[r][k]) : null;
+    if (name) byRoute[r][k] = { name, key: k + "_" + r, text: endingKeys.includes(k + "_" + r) };
   }
 }
 

@@ -1019,7 +1019,7 @@ const CHAPTERS = {
 };
 
 /* 更新日志：版本号 = <阶段>.<期号>.<条目数>，条目数由本表自动得出 */
-const CHANGELOG = [{"at":"2026.12.05 22:30","stage":"rc","level":"minor","title":"rc.1.7：按三份审读报告修时间线、插曲回落与支线口径","items":["修第 8 章送行日期三套并存：去成都一个月、八月十一号回来、西校门口送行，并删掉重复的第二遍上车","高三住宿自相矛盾：宿舍场景统一改成六楼陪读租房","c13 志愿与去向：不再替玩家先填北京，修正达州到成都的方向、回程票与站台票","C 线（周雨桐）统一音乐生：清掉画板、铅灰、川美等美术残留，集训与联考时间线拉直，九月那次只记一笔、三月那次才是情况说明","D 线体校只保留一次反转（试训没去），表姐地点统一成都，删掉「给我弟交学费」与体校退学通知","E 线（祁野）保持男性设定，修掉五处离开日期打架，补上母亲在场","23 条场景插曲改按入口节点回落：多线路共用同一条插曲时不再把玩家弹进 A 线节点","中心广场、和悦广场两条插曲去掉角色限定；图书馆、海滩的时间措辞对齐章节日期","结局修正：04_2 去掉 A 线专属座位、07_D「没参加高考」改成没去报到、07_E 信与车钥匙、02_B 外公不再出场","节点日期表校正：王砚舟生日挪到 9.14（周一），俊采节统一 11.11，跨年零点之后改成一百五十七天"]},{"at":"2026.12.05 21:50","stage":"rc","level":"minor","title":"rc.1.6：中心广场写成主角周末待七个钟头的地方","items":["「中心广场」那段插曲补上主角的习惯：周末从下午两点走到晚上九点，七个钟头，绕着广场一圈一圈地走，谁也没跟谁说过话","母亲问过他一整个下午在那儿干什么，他说没干什么","跨年前那天改成「十二月三十一号下午」，与当天晚自习后去升华广场的正文不冲突","结尾加一句「我记得这个广场每一个出口。今天我一个也不想走。」"]},{"at":"2026.12.05 21:40","stage":"rc","level":"minor","title":"rc.1.5：修好从未触发过的 B/C/D 特殊事件条件","items":["c8_B4、c11_B4、c12_B4、c9_D4、c10_D4、c7_C4 六个特殊事件的 when 条件多套了一层方括号，all() 一直判成 false，这些事件从未真正触发过；现已改成扁平三元组，按好感门槛正常出现","测试新增一条守卫：所有节点的 when 必须是 [\"键\",\"比较\",\"值\"] 的扁平三元组，防止再套错","场景插曲与四条 C 线特殊事件不受影响"]},{"at":"2026.12.05 21:30","stage":"rc","level":"minor","title":"rc.1.4：系列插曲支持多落点，各条线都能遇到；C 线事件落点微调","items":["插曲的 at 改成可以是数组：同一条插曲挂在多条线的同一章入口上，谁先走到就在谁前面播，仍然只播一次","第 7–13 章的七段插曲（天益广场、凤凰山、图书馆、中心广场、和悦广场、海滩、卫生间）分别挂到 A/B/C/D/E 五条线同章的开头节点，走支线也能遇到，不再只有 A 线看得到","C 线「雨里的和声」落点从 c9_C1 移到 c9_C3、「校庆合唱」从 c12_C1 移到 c12_C2，避开同章插曲，播放顺序固定","测试改为在 c9_C3 / c12_C2 上验证 C 线特殊事件"]},{"at":"2026.12.05 21:10","stage":"rc","level":"minor","title":"rc.1.3：21 个空置场景做成系列插曲，C 线特殊事件补齐","items":["21 个此前一次也没用上的场景（五个食堂楼层、跑道、羽毛球馆、客厅、卫生间、餐厅、四个广场/山、图书馆、书法室、扎染室、舞蹈房、文学社、书画社、海滩）各写一段「场景插曲」，用 INTERLUDES 表挂在节点入口，进该节点前先播一次、播过就不再播","插曲带剧情：一食堂三层是陈小满请客、凤凰山是暑假最后一个下午、中心广场是跨年前的俗树、和悦广场是没买的球鞋、海滩是考完第二天的梦","C 线（周雨桐）特殊事件补齐为 4 条：新增「雨里的和声」（affC ≥ 45，屋檐下分一只耳机教呼吸）与「校庆合唱」（affC ≥ 48，舞蹈房排到第三遍），并把 c7_C4/c13_C4 的 when 结构修正（此前多套了一层括号，两条特殊事件实际从未触发）","总结页的「其他标记」与「特殊事件」都能读到这些新标记的中文名"]},
+const CHANGELOG = [{"at":"2026.12.06 09:30","stage":"rc","level":"minor","title":"rc.1.8：新增图鉴（人物 / 场景 / 结局）","items":["主菜单加入「图鉴」入口，分人物、场景、结局三个页签，顶部各有一条解锁进度","人物图鉴 8 位（赵清和、绫见澪、周雨桐、陈小满、祁野、何静、父亲、母亲），每位一句身份加一段小传；攻略对象名下再挂该条线的特殊事件（A 线 3 件、B 线 3 件、C 线 4 件、D 线 2 件、E 线 0 件）","场景图鉴 49 处，每处一段描述，走进去才解锁","结局图鉴 26 项，解锁后才显示结局名与那段描述；未达成时只给编号","没遇到的人、没去过的场景、没走到的结局一律显示「？？？」，副行写「这段还没发生 / 还没去过 / 还没有走到这里」","解锁记录写在本机 profile 里，换世界不清空；人物在正文里开口、或在场景的在场名单里，都算遇见"]},{"at":"2026.12.05 22:30","stage":"rc","level":"minor","title":"rc.1.7：按三份审读报告修时间线、插曲回落与支线口径","items":["修第 8 章送行日期三套并存：去成都一个月、八月十一号回来、西校门口送行，并删掉重复的第二遍上车","高三住宿自相矛盾：宿舍场景统一改成六楼陪读租房","c13 志愿与去向：不再替玩家先填北京，修正达州到成都的方向、回程票与站台票","C 线（周雨桐）统一音乐生：清掉画板、铅灰、川美等美术残留，集训与联考时间线拉直，九月那次只记一笔、三月那次才是情况说明","D 线体校只保留一次反转（试训没去），表姐地点统一成都，删掉「给我弟交学费」与体校退学通知","E 线（祁野）保持男性设定，修掉五处离开日期打架，补上母亲在场","23 条场景插曲改按入口节点回落：多线路共用同一条插曲时不再把玩家弹进 A 线节点","中心广场、和悦广场两条插曲去掉角色限定；图书馆、海滩的时间措辞对齐章节日期","结局修正：04_2 去掉 A 线专属座位、07_D「没参加高考」改成没去报到、07_E 信与车钥匙、02_B 外公不再出场","节点日期表校正：王砚舟生日挪到 9.14（周一），俊采节统一 11.11，跨年零点之后改成一百五十七天"]},{"at":"2026.12.05 21:50","stage":"rc","level":"minor","title":"rc.1.6：中心广场写成主角周末待七个钟头的地方","items":["「中心广场」那段插曲补上主角的习惯：周末从下午两点走到晚上九点，七个钟头，绕着广场一圈一圈地走，谁也没跟谁说过话","母亲问过他一整个下午在那儿干什么，他说没干什么","跨年前那天改成「十二月三十一号下午」，与当天晚自习后去升华广场的正文不冲突","结尾加一句「我记得这个广场每一个出口。今天我一个也不想走。」"]},{"at":"2026.12.05 21:40","stage":"rc","level":"minor","title":"rc.1.5：修好从未触发过的 B/C/D 特殊事件条件","items":["c8_B4、c11_B4、c12_B4、c9_D4、c10_D4、c7_C4 六个特殊事件的 when 条件多套了一层方括号，all() 一直判成 false，这些事件从未真正触发过；现已改成扁平三元组，按好感门槛正常出现","测试新增一条守卫：所有节点的 when 必须是 [\"键\",\"比较\",\"值\"] 的扁平三元组，防止再套错","场景插曲与四条 C 线特殊事件不受影响"]},{"at":"2026.12.05 21:30","stage":"rc","level":"minor","title":"rc.1.4：系列插曲支持多落点，各条线都能遇到；C 线事件落点微调","items":["插曲的 at 改成可以是数组：同一条插曲挂在多条线的同一章入口上，谁先走到就在谁前面播，仍然只播一次","第 7–13 章的七段插曲（天益广场、凤凰山、图书馆、中心广场、和悦广场、海滩、卫生间）分别挂到 A/B/C/D/E 五条线同章的开头节点，走支线也能遇到，不再只有 A 线看得到","C 线「雨里的和声」落点从 c9_C1 移到 c9_C3、「校庆合唱」从 c12_C1 移到 c12_C2，避开同章插曲，播放顺序固定","测试改为在 c9_C3 / c12_C2 上验证 C 线特殊事件"]},{"at":"2026.12.05 21:10","stage":"rc","level":"minor","title":"rc.1.3：21 个空置场景做成系列插曲，C 线特殊事件补齐","items":["21 个此前一次也没用上的场景（五个食堂楼层、跑道、羽毛球馆、客厅、卫生间、餐厅、四个广场/山、图书馆、书法室、扎染室、舞蹈房、文学社、书画社、海滩）各写一段「场景插曲」，用 INTERLUDES 表挂在节点入口，进该节点前先播一次、播过就不再播","插曲带剧情：一食堂三层是陈小满请客、凤凰山是暑假最后一个下午、中心广场是跨年前的俗树、和悦广场是没买的球鞋、海滩是考完第二天的梦","C 线（周雨桐）特殊事件补齐为 4 条：新增「雨里的和声」（affC ≥ 45，屋檐下分一只耳机教呼吸）与「校庆合唱」（affC ≥ 48，舞蹈房排到第三遍），并把 c7_C4/c13_C4 的 when 结构修正（此前多套了一层括号，两条特殊事件实际从未触发）","总结页的「其他标记」与「特殊事件」都能读到这些新标记的中文名"]},
 
   {"at":"2026.12.05 20:55","stage":"rc","level":"minor","title":"rc.1.2：接上第 7–13 章的篇名与几处没接线数据","items":["去掉了 chapterTitle / chapterNote 里「第 7 章起直接返回空」的提前返回：第 7–13 章现在按 flag.route 显示 ROUTE_TITLES 的线路篇名（B/C/D 各一套、E 线七条），A 线则按 CHAPTER_VARIANTS 的统计条件显示变体名，最后才退回 CHAPTERS","CHAPTER_VARIANTS 里 7–13 章原本写了两个重名键（先 B/C/D 后 A），后者覆盖前者，已合并成一份；相应放宽两条测试断言（原来断言「个人线不显示章名」）","JSON 里给 6 个只由代码条件跳转进入的节点（c11_00/c11_00b/c11_00c 跳章补正、c11_dc1/dc2/dc3 政教处分流）加了 entry: \"code\" 与 entry_note，用 JSON 当唯一数据源时不会再被误判成死节点","删掉 JSON 里没人消费的 npc_zones（九个分区的角色说明已与实际人物表对不上）","设定文档-开发者版同步到 rc.1.1/rc.1.2：正文体量、成就 32 项、a-line 267 条、章节头一节从「已知问题」改成「已修」"]},
   {"at":"2026.12.05 20:40","stage":"rc","level":"minor","title":"rc.1.1：按查错报告修机制与剧情硬伤","items":["机制 15 处：E 线入口 40→10（此前整条 E 线在正常流程里走不到）、结局 09 保护线 700→660 且判定挪到 04_1 之后、成就总数 31→32、存档加版本号与旧档迁移、重置进度提示写明「含成就」、简单难度放开 07_* 与 08、读档后复位自动暂停、同名成就认自定义名、成就页写明 07/08 需普通及以上","第 7–13 章时间线：情人节去掉「星期天」、集训统一「八月一号走／三十一号回来」、c8_03 重复的送行段删除、高考前夜改出租屋、倒计时天数与校历对齐、开学报到与补课不再来回跳","第 1–6 章硬伤：陈小满座位、晚自习前后、英语分数、高一班号、医务室外的时间线、出租屋与母亲陪同不再矛盾，县医院统一为县中心医院，父亲的「工地」统一为「项目现场」","C 线统一为音乐（排练室、谱架、琴盒、联考曲目），剔掉残留的画具与画室；A 线班级线定为「主角二班、赵清和三班，二/三班同为竞赛班，一班次一级，四五六为清北班」","结局 08 重写为「私奔」正文；c13 的 B/C/D 三条不再替玩家先填「北京」志愿；D 线表姐统一在成都，删掉不存在的「体校退学通知」；毕业照里赵清和改到隔壁班队列","E 线（祁野）保持男性设定不变；修回一处被误改的何静称呼","正文 70,881 → 70,951 字；测试仍为 a-line 267、story 11、ui 55，全绿"]},
@@ -1381,6 +1381,120 @@ const SCENE_LABEL = {
   scene_special_mall: "商场",
   scene_special_concert: "演唱会",
 };
+
+/* =========================================================================
+   图鉴数据：人物（含特殊事件）/ 场景 / 结局
+   ========================================================================= */
+const CODEX_PEOPLE = [
+  { key: "A", name: "赵清和", role: "同班 · 年级第三", desc: "数学满分、英语扣两分的那个女孩。坐在三楼窗台边画山，说山是假的、她没去过；把数学卷子复印两份，一份给同桌，一份自己留着。高考后去了北京，走之前在候车厅把包带绕了两圈。" },
+  { key: "B", name: "绫见澪", role: "文科班 · 小提琴", desc: "外公教的第一支曲子还在弦上。冬天穿得很薄，说话直接，问你「你们这儿怎么这么热」。八月去重庆读音乐教育，走之前把车站的站台票塞进你口袋。" },
+  { key: "C", name: "周雨桐", role: "音乐生 · 艺考", desc: "排练室和舞蹈房两头跑的人。暑假去成都集训一个月，三月联考，考完回来上文化课。唱歌的时候嗓子是哑的，视唱一直不好，耳朵却被老师夸过。" },
+  { key: "D", name: "陈小满", role: "同班 · 校队", desc: "四百八十七名，踢球，早饭是两个包子。教练给过试训机会，她没去成都——家里拿不出那个钱。说「我又不靠这个吃饭」，说完自己先笑了。" },
+  { key: "E", name: "祁野", role: "隐藏 · 修车摊", desc: "校门外修车摊的人，二八大杠，手上有机油味。话很少，只在你推车过来的时候说一句「先上去，我看你上去」。要在设置里打开隐藏角色才会遇见。" },
+  { key: "he_jing", name: "何静", role: "班主任 · 英语", desc: "办公室一楼最里头，桌上永远摊着本子和成绩单。口头禅「静下心来哈」「哎哎哎哎」「个人认真上自习哈」。她说「我不管你喜不喜欢，我要的是你站得住」。" },
+  { key: "father", name: "父亲", role: "程序员", desc: "在成都写代码，说话只有半句。家长会从项目现场直接赶回来，寒假给你一个县医院的信封，比补课费多一百五。高考那两天穿了一件新衬衫。" },
+  { key: "mother", name: "母亲", role: "外科医生", desc: "中心医院外科主任医师，夜班多。高三在六楼租了房子陪读，八百一个月，押一付三。签字那天笔尖把纸戳破了，回家一路没说话。" }
+];
+
+const CODEX_EVENTS = {
+  "c7_03": { who: "A", name: "七号厅", desc: "情人节，升华广场四楼。两点四十的场，七排六座，旧片，屏幕上有划痕。" },
+  "c9_04": { who: "A", name: "跨年的约定", desc: "十二月倒数第二周。她说「跨年再说」，把那个下午留成了一句没说完的话。" },
+  "c13_03": { who: "A", name: "站台上的话", desc: "检票口开了。她说了半句，把话收回去，换成「你保重」。" },
+  "c8_E2": { who: "E", name: "修车摊的下午", desc: "他把链条拆下来泡在柴油里，说下个月就走。你问去哪儿，他没抬头，说重庆。" },
+  "c13_E2": { who: "E", name: "回来取车", desc: "六月，他回来取那辆二八大杠。车后斗绑着一床被子，路边的货车发动机一直没熄。" },
+  "c7_C4": { who: "C", name: "排练室的那首", desc: "她在排练室弹到第三遍，抬头问你要不要听。你说要，她就从头再来一遍。" },
+  "c8_B4": { who: "B", name: "剧院的第三排", desc: "十月，剧院。她坐在第三排，演出散场以后还坐着，说「再坐一会儿」。" },
+  "c8_C4": { who: "C", name: "雨里的和声", desc: "檐下躲雨，她把一只耳机分给你，教你跟着呼吸。她说「你先别唱，听我唱」。" },
+  "c9_D4": { who: "D", name: "生日与 GTA6", desc: "她生日那天，你带了一张《GTA6》。她拆开看了一眼，说「你这个人怎么这么土」。" },
+  "c10_D4": { who: "D", name: "漫展", desc: "十二月漫展，她穿了一身不合身的 cos，走两步就要扶一下头饰，笑得停不下来。" },
+  "c11_B4": { who: "B", name: "天台", desc: "三月三十一号，宿舍楼顶的门没锁。她说「明年这个时候，我就十八了」，话没说完就低头。" },
+  "c11_C4": { who: "C", name: "校庆合唱", desc: "校庆合唱排到第三遍，她在最后一句上突然转过来，问你「你以后还会来听吗」。" },
+  "c12_B4": { who: "B", name: "音乐教室的午休", desc: "四月，音乐教室的午休二十分钟。她把琴盒打开，说「我给你拉一段，你别说话」。" },
+  "c13_C4": { who: "C", name: "演唱会的票根", desc: "六月，拼盘演唱会。散场她拉住你的袖子问了一句，又自己把话收了回去。票根她留着。" }
+};
+
+const CODEX_SCENES = {
+  scene_campus_classroom: "勤勉楼一楼最东头。最后一排靠窗的位置能看见操场，课桌上刻着一道没人承认的划痕。",
+  scene_campus_corridor: "早读前的走廊挤满人，喇叭里在放听力。墙上的光荣榜换得比成绩快。",
+  scene_campus_windowsill: "走廊尽头的窗台，绿萝在那儿，冬天也绿。有人把卷子铺在上面做题。",
+  scene_campus_canteen_1_f1: "一食堂一层，最便宜的一层。不锈钢餐盘摞得很高，土豆丝打得很足。",
+  scene_campus_canteen_1_f2: "一食堂二层，红烧肉窗口排得最长。靠窗那排桌子总能看见操场。",
+  scene_campus_canteen_1_f3: "一食堂最上面一层，人少，桌子旧。有人请客才会上来。",
+  scene_campus_canteen_2_f1: "二食堂一层，牛肉面的汤很咸，队伍排到门外。",
+  scene_campus_canteen_2_f2: "二食堂二层，转盘桌子，油渍擦不干净。来晚了就没有位置。",
+  scene_campus_canteen_outside: "食堂外的台阶，吃完饭的人蹲在那里晒太阳。",
+  scene_campus_football_field: "操场西头的足球场，草皮是补过的，白线画得歪。",
+  scene_campus_track: "四百米跑道。冬天跑完两圈，喉咙里全是凉的，体育老师拿着秒表站在弯道。",
+  scene_campus_basketball_court: "三副篮架，网是断的。放学以后总有人在投篮。",
+  scene_campus_pingpong: "乒乓球室在艺体馆角落，四张台子，灯管有一根老是闪。",
+  scene_campus_badminton: "艺体馆二楼的羽毛球场，地上画着线。市里第八的那个人在这里练。",
+  scene_campus_art_gym_f2: "艺体馆二楼，俊采节的彩排在这里。后台堆着没人领的道具。",
+  scene_campus_gate_east: "东校门，上学的时候最挤。门卫记得住每一辆迟到的车。",
+  scene_campus_gate_west: "西校门，少有人走。长途车从这里发出去，送行都选在这儿。",
+  scene_campus_dorm: "橘南一号楼五层，六人间，上铺翻身整张床都响。后来他搬去六楼陪读。",
+  scene_campus_grove: "小树林在操场后面，树不密，但挡得住人。谁跟谁说话都爱往这儿走。",
+  scene_campus_yuanjiu_pavilion: "元九亭在坡上，风大。石桌刻着不知道哪一届留下的字。",
+  scene_campus_lecture_hall: "阶梯教室开年级会、开家长会。最后一排靠墙的位置最好睡。",
+  scene_campus_discipline: "行政楼政教处，门口贴着处分条例。进去的人出来都要签字。",
+  scene_campus_office: "何静的办公室在一楼最里头，桌上永远摊着本子和成绩单。",
+  scene_home_1: "家里的卧室，书桌靠墙，窗台上一层灰。高考前夜灯亮到很晚。",
+  scene_home_2: "家里的饭桌，四个人坐，话不多。母亲夜班的日子就少一副碗筷。",
+  scene_home_3: "客厅，电视开得很小。父亲看新闻，母亲在旁边削苹果。",
+  scene_home_4: "卫生间，出分那天的早上，镜子上全是水汽。",
+  scene_city_1: "达州的街道，坡多，公交车开得急。路边有卖凉面的，也有修车的。",
+  scene_city_2: "城里的餐厅，串串摊的油烟混着雨。桌上堆着签子。",
+  scene_city_shenghua_plaza: "升华广场，四楼是电影院。跨年那天人挤得走不动。",
+  scene_city_tianyi_plaza: "天益广场，旧书摊摆成一排。有人蹲一下午，就为找同一本漫画。",
+  scene_city_fenghuang_mountain: "凤凰山，坡很缓。暑假最后一个下午，山上人很少。",
+  scene_city_center_plaza: "中心广场在城中间，喷泉不开的时候池底有硬币。一棵假树，灯绕了三圈。",
+  scene_city_heyue_mall: "和悦广场在城北，六层，电梯慢。球鞋专柜在四楼。",
+  scene_city_luofu_plaza: "罗浮广场，夜里的灯关一半。跨年夜这里也有人倒数。",
+  scene_special_library: "图书馆三楼，进去要刷学生证。讲州河的老照片在第三排书架。",
+  scene_special_art_room: "美术室，水龙头一直在滴。画架上那张山没画完。",
+  scene_special_calligraphy: "书法室，墨味很重。宣纸压在毛毡下面，边角卷起来。",
+  scene_special_tie_dye: "扎染室，染缸里的水是蓝的。晾着的布被风掀起来。",
+  scene_special_music_room: "音乐教室，钢琴有一个键按下去不弹回来。午休的二十分钟最安静。",
+  scene_special_dance_room: "舞蹈房，四面镜子。地上贴着胶带，标着每个人的位置。",
+  scene_special_club_lit: "文学社在旧楼的杂物间，社长说话很慢。稿纸摞到窗台那么高。",
+  scene_special_club_art: "书画社，墙上挂着往届的作品。有人在角落临一张碑帖。",
+  scene_special_club_photo: "摄影社，暗房的红灯。照片晾在绳子上，一张一张。",
+  scene_special_balcony: "阳台，晾着一排校服，风一吹全鼓起来。掉在地上那件要重洗。",
+  scene_special_beach: "梦里才有的海。灰的海，灰的天，界线在很远的地方。",
+  scene_special_cinema: "七号厅，七排六座，旧片，屏幕上有划痕。",
+  scene_special_mall: "商场四楼，球鞋专柜。试鞋的人在过道上走两步，又跑两步。",
+  scene_special_concert: "拼盘演唱会，四支乐队，压轴那支她喜欢。散场时人往外涌。"
+};
+
+function codexRead() {
+  const p = readProfile();
+  return p.codex && typeof p.codex === "object" ? p.codex : { people: {}, scenes: {}, events: {} };
+}
+function codexMark(kind, id) {
+  if (!id) return;
+  const p = readProfile();
+  p.codex = p.codex || { people: {}, scenes: {}, events: {} };
+  p.codex[kind] = p.codex[kind] || {};
+  if (p.codex[kind][id]) return;
+  p.codex[kind][id] = Date.now();
+  Storage.write(KEYS.profile, p);
+}
+/* 进入节点时解锁图鉴：场景、在场的人、特殊事件。
+   在场字段未必写全（对话里开口的人常常没进 at），所以再看正文里谁开了口。 */
+const CODEX_SAY = { father: "{father}", mother: "{mother}" };
+function codexTouch(run, id) {
+  const node = NODES[id];
+  if (!node) return;
+  if (node.scene) codexMark("scenes", node.scene);
+  (node.at || []).forEach((w) => codexMark("people", w));
+  const st = STORY[id];
+  const lines = st && Array.isArray(st.text) ? st.text : [];
+  CODEX_PEOPLE.forEach((p) => {
+    const say = (CODEX_SAY[p.key] || p.name) + "：";
+    if (lines.some((l) => typeof l === "string" && l.indexOf(say) >= 0)) codexMark("people", p.key);
+  });
+  if (CODEX_EVENTS[id]) codexMark("events", id);
+}
+
 
 /* =========================================================================
    图块背景：用几何图块拼场景（0–100 × 0–60 的坐标，等比裁切铺满）
@@ -2539,6 +2653,7 @@ const MODEL = {
     (run.seen = run.seen || []).push({ id, ch: node.ch, lines: (storyOf(id).text || []).slice(0, 80) });
     run.counters.nodesSeen += 1;
     learnNames(id);                        // 有名有姓的人在这一节点开口，才算认识
+    codexTouch(run, id);                   // 图鉴：场景 / 在场的人 / 特殊事件
     this.commit(run.s);
     return node;
   },
@@ -3691,10 +3806,11 @@ function topbar(crumb, backTo) {
    ========================================================================= */
 SCREENS.menu = function () {
   const items = DATA.ui.main_menu.slice(1); // 去掉"标题（待定）"
-  items.splice(3, 0, "收藏");
+  items.splice(3, 0, "图鉴");
+  items.splice(4, 0, "收藏");
   const hasAuto = hasAnySave();
   const title = DATA.meta.title && DATA.meta.title !== "待定" ? DATA.meta.title : DATA.meta.project;
-  const acts = ["continue", "new", "achievements", "favorites", "saves", "settings"];
+  const acts = ["continue", "new", "achievements", "codex", "favorites", "saves", "settings"];
   const disabled = { continue: !hasAuto };
   return `
     ${topbar("main menu")}
@@ -5067,6 +5183,69 @@ SCREENS.achievements = function () {
 };
 
 /* =========================================================================
+   屏：图鉴（人物 / 场景 / 结局）
+   ========================================================================= */
+SCREENS.codex = function () {
+  const tab = App.codexTab || "people";
+  const got = codexRead();
+  const pc = Object.keys(got.people || {}).length;
+  const sc = Object.keys(got.scenes || {}).length;
+  const ec = Object.keys(got.events || {}).length;
+  const endGot = Object.keys(readProfile().endings || {}).length;
+  const list = (obj, id) => !!(obj && obj[id]);
+
+  const head = (n, d) => `<div class="row" style="border-bottom:none;min-height:auto">
+      <div class="label"><b>${n} / ${d}</b><small>${esc(App.codexTab === "scenes" ? "走过的地点" : App.codexTab === "endings" ? "抵达过的结局" : "遇见过的人")}</small></div>
+      <span class="chip">${Math.round((n / Math.max(d, 1)) * 100)}%</span>
+    </div>
+    <div class="bar"><i style="width:${Math.round((n / Math.max(d, 1)) * 100)}%"></i></div>`;
+
+  const tabbar = `<div class="seg">
+    ${[["people", "人物"], ["scenes", "场景"], ["endings", "结局"]].map(([k, t]) =>
+      `<button data-act="codex-tab" data-value="${k}" aria-pressed="${tab === k}">${t}</button>`).join("")}
+  </div>`;
+
+  let body = "";
+  if (tab === "people") {
+    body = head(pc, CODEX_PEOPLE.length) + CODEX_PEOPLE.map((p) => {
+      const on = list(got.people, p.key);
+      const evs = Object.keys(CODEX_EVENTS).filter((id) => CODEX_EVENTS[id].who === p.key);
+      const evHtml = evs.length
+        ? `<div class="ach-sec" style="margin:10px 0 4px">特殊事件 · ${evs.length} 件</div>` + evs.map((id) => {
+            const e = CODEX_EVENTS[id];
+            const eon = list(got.events, id);
+            return `<div class="row"><div class="label"><b>${eon ? esc(e.name) : "？？？"}</b><small>${eon ? esc(e.desc) : "这段还没发生"}</small></div><span class="chip">${eon ? "已解锁" : "？"}</span></div>`;
+          }).join("")
+        : "";
+      return `<div class="ach-sec" style="margin:18px 0 6px">${on ? esc(p.name) : "？？？"} · ${on ? esc(p.role) : "还没遇见"}</div>
+        ${on ? `<p class="hint" style="margin:0 0 6px">${esc(p.desc)}</p>` : '<p class="hint" style="margin:0 0 6px">这个人还没有在你面前出现过。</p>'}
+        ${on ? evHtml : ""}`;
+    }).join("");
+  } else if (tab === "scenes") {
+    const ids = Object.keys(CODEX_SCENES);
+    body = head(sc, ids.length) + ids.map((id) => {
+      const on = list(got.scenes, id);
+      return `<div class="row"><div class="label"><b>${on ? esc(SCENE_LABEL[id] || id) : "？？？"}</b><small>${on ? esc(CODEX_SCENES[id]) : "还没去过"}</small></div><span class="chip">${on ? "已解锁" : "？"}</span></div>`;
+    }).join("");
+  } else {
+    const ends = DATA.achievements.endings;
+    body = head(endGot, ends.length) + ends.map(([id, name, lyric]) => {
+      const on = !!(readProfile().endings || {})[id];
+      return `<div class="row"><div class="label"><b>${on ? esc(name) : "？？？"}</b><small>${on ? esc(ENDING_DESC[id] || lyric || "") : "还没有走到这里"}</small></div><span class="chip">${on ? "已解锁" : id.replace("_", "-")}</span></div>`;
+    }).join("");
+  }
+
+  return `
+    ${topbar("图鉴", "menu")}
+    <div class="card">
+      ${tabbar}
+      ${body}
+    </div>
+    <p class="hint">人物、场景都要在游戏里真正遇见或走到才会解锁；没遇到之前只显示问号。特殊事件挂在对应的人下面，走那条线、满足了条件才会亮。</p>
+    <p class="hint">A / B / C / D / E 是五条并列的人物线，没有主线之分：选谁、走哪条，都由你在第 6 章那个岔口之后的选择决定。</p>`;
+};
+
+/* =========================================================================
    12. 事件
    ========================================================================= */
 const ACTS = {};
@@ -5095,6 +5274,8 @@ ACTS.continue = () => {
 
 ACTS.new = () => { App.newGame = null; go("newgame"); };
 ACTS.achievements = () => { App.achFilter = App.achFilter || "all"; go("achievements"); };
+ACTS.codex = () => { App.codexTab = App.codexTab || "people"; go("codex"); };
+ACTS["codex-tab"] = (el) => { App.codexTab = el.dataset.value; render(); };
 ACTS["ach-filter"] = (el) => { App.achFilter = el.dataset.value; render(); };
 ACTS.saves = (el) => {
   App.saveMode = el.dataset.mode || "read";
@@ -8598,7 +8779,7 @@ STORY.se_09 = {"text":["（早上，卫生间的水龙头有点松，开到一�
 STORY.c8_C4 = {"text":["（雨下得很急，走廊两头都在往下滴水。）","（我站在屋檐下，等雨小一点。）","周雨桐：（从后面过来）躲雨？","我：嗯。","（她把耳机分了一只给我。）","周雨桐：别说话。听。","（耳机里不是雨声，是一首歌，鼓点很轻，像有人拿手指敲桌子。）","周雨桐：你呼吸太浅了。跟我来。","（她吸了一口气，很慢，吸了四拍，又吐了四拍。）","（我跟着做，第二遍就没那么难了。）","周雨桐：唱歌先学呼吸。","（雨小了。她把耳机收回去，收了一半，又停住。）","周雨桐：耳机你留着。明天还我。"]};
 STORY.c11_C4 = {"text":["（十一月，校庆排练。舞蹈房借给合唱队用。）","（暖气没开，练一会儿就热。）","周雨桐：你站那儿别动，帮我按着这个。","（她递给我一支录音笔。）","（她唱的是《晴天》，唱到「故事的小黄花」停了，重来。）","周雨桐：不行，气不够。","（第三遍，她把整首唱完，唱到最后一句的时候，声音有点抖。）","周雨桐：（关了录音）你也唱。","我：我不会。","周雨桐：谁一开始就会。","（我唱了一句，跑了调。她没笑，听完了。）","周雨桐：再来。这次别看地。","（她用手指着镜子里的我。）"]};
 
-window.__JIayun = { ADDS, STAGE, STAGE_NAME, VERSION, VERSIONS, VER_RULE, ROUTE_TITLES, routeOfRun, OUT_LINES, outLine, CALLBACKS, callbackLines, DIFF_LINES, CHAPTER_VARIANTS, chapterTitle, chapterNote, SCORE_PROTECT, SCORE_LOW, SCORE_BASE, SCORE_SPAN, INNER, innerTrait, innerMult, isPublicScene, PUBLIC_SCENES, DIFF_TABLE, DIFF_NAME, DIFF_FULL, diffOf, NODE_DATE, dateOfNode, playerName, SCENE_ROUTES, routesForScene, DATA, Store, Storage, App, go, render, applySettings, resolveTheme, makeRun, readSave, writeSave, updateSaveMeta, deleteSave, readFavs, toggleFav, isFav, favText, SCREENS, ACTS, INPUT_ACTS, NODES, MODEL, START_NODE, STATE_INIT, ROUTE_RULES, EVENTS, INTERLUDES, ENDING_RULES, PHASE, STORY, ENDING_TEXT, ENDING_DESC, endSummary, CHAPTERS, SCENE_LABEL, REPLY, TW_MS, totalLines, lineIndex, atEndOfNode, curLines, unlock, readProfile,
+window.__JIayun = { ADDS, STAGE, STAGE_NAME, VERSION, VERSIONS, VER_RULE, ROUTE_TITLES, routeOfRun, OUT_LINES, outLine, CALLBACKS, callbackLines, DIFF_LINES, CHAPTER_VARIANTS, chapterTitle, chapterNote, SCORE_PROTECT, SCORE_LOW, SCORE_BASE, SCORE_SPAN, INNER, innerTrait, innerMult, isPublicScene, PUBLIC_SCENES, DIFF_TABLE, DIFF_NAME, DIFF_FULL, diffOf, NODE_DATE, dateOfNode, playerName, SCENE_ROUTES, routesForScene, DATA, Store, Storage, App, go, render, applySettings, resolveTheme, makeRun, readSave, writeSave, updateSaveMeta, deleteSave, readFavs, toggleFav, isFav, favText, SCREENS, ACTS, INPUT_ACTS, NODES, MODEL, START_NODE, STATE_INIT, ROUTE_RULES, EVENTS, INTERLUDES, ENDING_RULES, PHASE, CODEX_PEOPLE, CODEX_EVENTS, CODEX_SCENES, codexRead, codexMark, STORY, ENDING_TEXT, ENDING_DESC, endSummary, CHAPTERS, SCENE_LABEL, REPLY, TW_MS, totalLines, lineIndex, atEndOfNode, curLines, unlock, readProfile,
   NPC_LIST, npcDef, npcName, npcKnown, learnNames, endingCount, dispText, CHAPTER_DATE, CHAPTER_FIRST, FLAG_LIST, FLAG_LABEL, flagLabel, varRange, cheatPersist,
   AUTO_WAIT, autoArmed, scheduleAuto, cancelAuto,
   CHANGELOG, VERSION, DEV_TABS, FORCE_ENDINGS, ENDING_COND, endingCond, recordEnding, unlockedIds,
