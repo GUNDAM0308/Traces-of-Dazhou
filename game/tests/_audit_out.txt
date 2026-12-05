@@ -1,0 +1,51 @@
+== 1. apply 缩放：五个人的 +4 ==
+easy    A:5/5  B:5/5  C:5/5  D:5/5  E:5/5
+normal  A:4/4  B:4/4  C:4/4  D:4/4  E:4/4
+hard    A:3/4  B:4/3  C:3/3  D:3/3  E:2/5
+insane  A:2/3  B:3/2  C:2/2  D:2/2  E:2/3
+== 2. sus / reb ==
+easy    sus=0 reb=0
+normal  sus=10 reb=10
+hard    sus=15 reb=13
+insane  sus=20 reb=16
+== 3. exposure ==
+easy    sus72/reb69 ->  | reb70 -> 
+normal  sus72/reb69 -> 07_A | reb70 -> 08
+hard    sus72/reb69 -> 07_A | reb70 -> 08
+insane  sus72/reb69 -> 08 | reb70 -> 08
+== 4. 第 10 章末提前判 ==
+normal  next -> c11_01 ended: false key: -
+hard    next -> c11_01 ended: false key: -
+insane  next -> c11_01 ended: false key: -
+== 5. 第 9 章被记录（进两次） ==
+normal  sus 0 -> 0 flag: -
+hard    sus 0 -> 25 flag: set
+insane  sus 0 -> 30 flag: set
+== 6. 里层：宿舍 +4（B） ==
+normal  +4 -> 4 | aff=40 canConfess=true 门槛=38
+hard    +4 -> 4 | aff=40 canConfess=true 门槛=38
+== 7. 05/06 ==
+两人各一次 conf2 t2 -> [object Object] targets=2
+一人两次 conf2 t1 -> [object Object] targets=1
+三人 conf3 -> [object Object] targets=3
+== 8. 困难/梦魇是否有专属正文 ==
+正文提到难度的节点: 无
+INNER: ABCDE
+innerMult 调用次数: 2
+innerTrait 调用次数: 1
+== 9. ENDING_RULES.final ==
+ 0 06 | [["conf",">=",3],["derived.confessTargets",">=",2]]
+ 1 05 | [["conf",">=",2],["derived.confessTargets",">=",2]]
+ 2 02_{route} | [["conf",">=",2],["derived.confessTargets",">=",2]]
+ 3 01_{route} | [["conf",">=",1],["derived.love",">=","LOVE_THRESHOLD"]]
+ 4 02_{route} | [["conf",">=",1]]
+ 5 03_{route} | [["conf","==",0],["derived.love",">=","LOVE_THRESHOLD"]]
+ 6 04_1 | [["conf","==",0],["derived.warmthMax",">=",6]]
+ 7 04_2 | []
+== 10. warmthMax 是否只跟主线 ==
+routeD, A.w2 D.w7，经过 nextOf 后 warmthMax = 0 next= 
+== 11. 现场：难度档位读取 ==
+easy    {"sus":0,"aff":1.3,"lockFat":0,"cut":0,"rec9":0,"inner":false,"susThr":999}
+normal  {"sus":1,"aff":1,"lockFat":0,"cut":11,"rec9":0,"inner":false,"susThr":70}
+hard    {"sus":1.5,"aff":0.75,"lockFat":70,"cut":10,"rec9":25,"inner":true,"susThr":70}
+insane  {"sus":2,"aff":0.6,"lockFat":60,"cut":10,"rec9":30,"inner":true,"susThr":55}

@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-accent="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>场景示意图 · 仲夏之后</title>
+<style>
+  :root {
+  
+  --bg:#15130f; --panel:#1d1a14; --line:#3a342a; --ink:#e8e2d4; --ink-dim:#a89e8b;
+  }
+  html[data-theme="light"] {  --bg:#f4efe3; --panel:#fbf7ee; --line:#d8cfbb; --ink:#2a2620; --ink-dim:#6b6355; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 "Noto Serif SC",serif; padding:28px 22px 60px; }
+  h1 { font-size:20px; letter-spacing:.14em; margin:0 0 4px; }
+  .lead { color:var(--ink-dim); font-size:12px; letter-spacing:.08em; margin-bottom:24px; }
+  .grp { margin:0 0 32px; }
+  .grp h2 { font-size:13px; letter-spacing:.22em; color:var(--ink-dim); font-weight:400; margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .grp h2 span { color:var(--ink-dim); font-size:11px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+  .card { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--panel); }
+  .art { position:relative; aspect-ratio:3/2; overflow:hidden; }
+  .art svg.plate { position:absolute; inset:0; width:100%; height:100%; }
+  .tall .art { aspect-ratio:390/500; }
+  figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:7px 10px; font-size:12px; border-top:1px solid var(--line); }
+  figcaption b { font-weight:400; letter-spacing:.06em; }
+  code { font:10px/1 ui-monospace,monospace; color:var(--ink-dim); }
+</style>
+</head>
+<body>
+<h1>场景示意图 · 仲夏之后</h1>
+<p class="lead">共 <b id="count">0</b> 张：13 章用到的 18 个场景 + 其余 30 个 + 封面。全部由几何图块拼成（非图片），随主题与主题色变色。</p>
+<div id="app"></div>
+<script>
+const T = {
+  sky: (x, y, w, h, op = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#pgSky)" opacity="${op}"/>`,
+  band: (x, y, w, h, c, op = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-${c})" opacity="${op}"/>`,
+  quad: (pts, c, op = 1, stroke) => `<polygon points="${pts.map(p => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ")}" fill="var(--pl-${c})" opacity="${op}"${stroke ? ` stroke="var(--pl-line)" stroke-width="${stroke}"` : ""}/>`,
+  ln: (x1, y1, x2, y2, c = "line", op = .8, sw = .4) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--pl-${c})" stroke-width="${sw}" opacity="${op}"/>`,
+  dot: (cx, cy, r, c = "glow", op = .6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--pl-${c})" opacity="${op}"/>`,
+  ring: (cx, cy, r, c = "line", op = .7, sw = .5, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx || r}" ry="${r}" fill="none" stroke="var(--pl-${c})" stroke-width="${sw}" opacity="${op}"/>`,
+  moon: (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${(r * 2.2).toFixed(2)}" fill="var(--pl-glow)" opacity=".14"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--pl-glow)" opacity=".7"/>`,
+
+  /* 窗：外框 + 竖棂 + 横棂 */
+  windows: (x, y, w, h, cols = 3, rows = 2) => {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-glass)" opacity=".8"/>`;
+    for (let i = 1; i < cols; i++) s += `<rect x="${(x + (w / cols) * i).toFixed(2)}" y="${y}" width=".45" height="${h}" fill="var(--pl-line)" opacity=".75"/>`;
+    for (let j = 1; j < rows; j++) s += `<rect x="${x}" y="${(y + (h / rows) * j).toFixed(2)}" width="${w}" height=".35" fill="var(--pl-line)" opacity=".75"/>`;
+    return `<g>${s}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--pl-line)" stroke-width=".55" opacity=".9"/></g>`;
+  },
+  /* 楼体：竖排小窗 */
+  facade: (x, y, w, h, cols, rows, tone = "far") => {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-${tone})"/>`;
+    const cw = w / cols, rh = h / rows;
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      if ((i + j) % 4 === 3) continue;
+      s += `<rect x="${(x + i * cw + cw * .3).toFixed(2)}" y="${(y + j * rh + rh * .28).toFixed(2)}" width="${(cw * .4).toFixed(2)}" height="${(rh * .32).toFixed(2)}" fill="var(--pl-glass)" opacity=".62"/>`;
+    }
+    return s;
+  },
+  /* 室内地板：横向接缝，由近到远变密 */
+  floor: (x, y, w, h, n = 6) => {
+    let s = "";
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, yy = y + h * Math.pow(t, .7);
+      s += `<rect x="${x}" y="${yy.toFixed(2)}" width="${w}" height="${(h / n / 2.6).toFixed(2)}" fill="var(--pl-line)" opacity="${(0.09 + t * 0.13).toFixed(2)}"/>`;
+    }
+    return s;
+  },
+  /* 课桌/餐桌：桌面 + 桌下阴影 */
+  desks: (x, y, w, h, rows = 3, cols = 4) => {
+    let s = "";
+    for (let r = 0; r < rows; r++) {
+      const yy = y + (h / rows) * r, sw = w / cols, hh = (h / rows) * .4 * (1 - r * .1);
+      for (let c = 0; c < cols; c++) {
+        const xx = x + sw * c + sw * .12;
+        s += `<rect x="${xx.toFixed(2)}" y="${yy.toFixed(2)}" width="${(sw * .74).toFixed(2)}" height="${hh.toFixed(2)}" rx=".4" fill="var(--pl-near)" opacity=".88"/>`;
+        s += `<rect x="${(xx + sw * .06).toFixed(2)}" y="${(yy + hh).toFixed(2)}" width="${(sw * .6).toFixed(2)}" height="${(hh * .5).toFixed(2)}" fill="var(--pl-near)" opacity=".4"/>`;
+      }
+    }
+    return s;
+  },
+  board: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".5" fill="var(--pl-board)"/><rect x="${x + 1}" y="${y + h - 1.3}" width="${w - 2}" height=".8" fill="var(--pl-line)" opacity=".5"/>`,
+  tree: (cx, cy, r, op = 1) => `<g opacity="${op}"><rect x="${(cx - .45).toFixed(2)}" y="${cy}" width=".9" height="${(r * 1.4).toFixed(2)}" fill="var(--pl-near)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--pl-green)" opacity=".8"/><circle cx="${(cx - r * .46).toFixed(2)}" cy="${(cy - r * .28).toFixed(2)}" r="${(r * .62).toFixed(2)}" fill="var(--pl-green)" opacity=".62"/></g>`,
+  fence: (x, y, w, h, n = 10) => {
+    let s = `<rect x="${x}" y="${y + h * .3}" width="${w}" height=".4" fill="var(--pl-line)" opacity=".6"/><rect x="${x}" y="${y + h * .74}" width="${w}" height=".4" fill="var(--pl-line)" opacity=".6"/>`;
+    for (let i = 0; i <= n; i++) s += `<rect x="${(x + (w / n) * i).toFixed(2)}" y="${y}" width=".3" height="${h}" fill="var(--pl-line)" opacity=".7"/>`;
+    return s;
+  },
+  /* 球场：底色 + 边线 + 中圈（横向看台视角，正对边线） */
+  court: (x, y, w, h, c = "ground") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-${c})"/><rect x="${x + 3}" y="${y + h * .14}" width="${w - 6}" height="${h * .68}" fill="none" stroke="var(--pl-line)" stroke-width=".55" opacity=".65"/>`,
+  hoop: (x, y, flip = false, sc = 1) => {
+    const d = flip ? -1 : 1, bw = 3.1 * sc, bh = 1.9 * sc, ph = 7.4 * sc, rim = x + d * 1.05 * sc;
+    let net = "";
+    for (let i = 0; i < 4; i++) net += `<line x1="${(rim - .8 * sc + i * .5 * sc).toFixed(2)}" y1="${(y + 2.9 * sc).toFixed(2)}" x2="${(rim - .5 * sc + i * .34 * sc).toFixed(2)}" y2="${(y + 4.1 * sc).toFixed(2)}" stroke="var(--pl-line)" stroke-width="${(.24 * sc).toFixed(2)}" opacity=".55"/>`;
+    return `<rect x="${(x - .26 * sc).toFixed(2)}" y="${(y + bh).toFixed(2)}" width="${(.52 * sc).toFixed(2)}" height="${(ph - bh).toFixed(2)}" fill="var(--pl-near)"/>` +
+      `<rect x="${(flip ? x - bw : x).toFixed(2)}" y="${y}" width="${bw.toFixed(2)}" height="${bh.toFixed(2)}" fill="var(--pl-wall)" opacity=".95" stroke="var(--pl-line)" stroke-width="${(.22 * sc).toFixed(2)}"/>` +
+      `<rect x="${(flip ? x - bw * .46 : x + bw * .16).toFixed(2)}" y="${(y + bh * .44).toFixed(2)}" width="${(bw * .3).toFixed(2)}" height="${(bh * .3).toFixed(2)}" fill="none" stroke="var(--pl-line)" stroke-width="${(.22 * sc).toFixed(2)}"/>` +
+      `<ellipse cx="${rim.toFixed(2)}" cy="${(y + 2.9 * sc).toFixed(2)}" rx="${(.95 * sc).toFixed(2)}" ry="${(.42 * sc).toFixed(2)}" fill="none" stroke="var(--pl-line)" stroke-width="${(.3 * sc).toFixed(2)}"/>` + net;
+  },
+  /* 塑胶跑道：n 条透视跑道 */
+  trackLanes: (x, y, w, h, n = 5) => {
+    let s = "";
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n;
+      const fx0 = x + w * (.24 + .52 * t0), fx1 = x + w * (.24 + .52 * t1);
+      const nx0 = x + w * t0, nx1 = x + w * t1;
+      s += `<polygon points="${fx0.toFixed(2)},${y} ${fx1.toFixed(2)},${y} ${nx1.toFixed(2)},${(y + h).toFixed(2)} ${nx0.toFixed(2)},${(y + h).toFixed(2)}" fill="var(--pl-clay)" opacity="${(0.5 + i * 0.06).toFixed(2)}"/>`;
+      s += `<line x1="${fx1.toFixed(2)}" y1="${y}" x2="${nx1.toFixed(2)}" y2="${(y + h).toFixed(2)}" stroke="var(--pl-line)" stroke-width=".35" opacity=".5"/>`;
+    }
+    return s;
+  },
+  /* 弧线：折线近似（PNG 光栅器也能画） */
+  arc: (cx, cy, rx, ry, a0, a1, n = 18, c = "wall", op = .5, sw = .3) => {
+    let s = "", px = 0, py = 0;
+    for (let i = 0; i <= n; i++) {
+      const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+      if (i) s += `<line x1="${px.toFixed(2)}" y1="${py.toFixed(2)}" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}" stroke="var(--pl-${c})" stroke-width="${sw}" opacity="${op}"/>`;
+      px = x; py = y;
+    }
+    return s;
+  },
+  /* 一整块球场：蓝底、两端红禁区、白线、三分弧、两个篮架 */
+  courtBank: (x0, x1, top, bot) => {
+    const w = x1 - x0, kw = w * .16, mid = x0 + w / 2, base = bot - 3;
+    let s = `<polygon points="${x0},${top} ${x1},${top} ${x1},${bot} ${x0},${bot}" fill="var(--pl-court)" opacity=".78"/>`;
+    s += `<polygon points="${x0},${top} ${x0 + kw},${top} ${x0 + kw * .9},${base} ${x0},${base}" fill="var(--pl-court)" opacity=".98"/>`;
+    s += `<polygon points="${x1 - kw},${top} ${x1},${top} ${x1},${base} ${x1 - kw * .9},${base}" fill="var(--pl-court)" opacity=".98"/>`;
+    s += `<line x1="${x0}" y1="${top}" x2="${x1}" y2="${top}" stroke="var(--pl-wall)" stroke-width=".4" opacity=".55"/>`;
+    s += `<line x1="${x0}" y1="${bot}" x2="${x1}" y2="${bot}" stroke="var(--pl-wall)" stroke-width=".4" opacity=".55"/>`;
+    s += `<line x1="${x0}" y1="${top}" x2="${x0}" y2="${bot}" stroke="var(--pl-wall)" stroke-width=".4" opacity=".55"/>`;
+    s += `<line x1="${x1}" y1="${top}" x2="${x1}" y2="${bot}" stroke="var(--pl-wall)" stroke-width=".4" opacity=".55"/>`;
+    s += `<line x1="${mid}" y1="${top}" x2="${mid}" y2="${bot}" stroke="var(--pl-wall)" stroke-width=".4" opacity=".5"/>`;
+    s += `<ellipse cx="${mid}" cy="${(top + bot) / 2}" rx="${(w * .09).toFixed(2)}" ry="3" fill="none" stroke="var(--pl-wall)" stroke-width=".34" opacity=".45"/>`;
+    s += `<line x1="${x0 + kw + 2}" y1="${top + 1}" x2="${x0 + kw + 2}" y2="${bot - 1}" stroke="var(--pl-wall)" stroke-width=".34" opacity=".4"/>`;
+    s += `<line x1="${x1 - kw - 2}" y1="${top + 1}" x2="${x1 - kw - 2}" y2="${bot - 1}" stroke="var(--pl-wall)" stroke-width=".34" opacity=".4"/>`;
+    s += T.hoop(x0 + 1.6, top + 5.6, false, .9);
+    s += T.hoop(x1 - 1.6, top + 5.6, true, .9);
+    return s;
+  },
+  /* 走廊：一点透视（灭点 50,30），墙/天花/地面共四张梯形 */
+  corridor: (vp = 30) => {
+    /* 一点透视：灭点在 (50, vp)。四片梯形（天花／左墙／右墙／地面）+ 尽头的窗，
+       窗棂、门、地面的分缝都按同一套斜率收，近大远小才对得上。 */
+    const fx0 = 41, fx1 = 59, ft = vp - 8, fb = vp + 8;   // 尽头墙的矩形
+    const L = (s) => 0 + fx0 * s;                          // 左墙在深度 s 处的 x
+    const R = (s) => 100 - (100 - fx1) * s;                // 右墙
+    const TY = (s) => -10 + (ft + 10) * s;                  // 天花
+    const F = (s) => 70 - (70 - fb) * s;                   // 地面
+    const q = (pts, fill, op) => `<polygon points="${pts.map(p => p.map(n => n.toFixed(2)).join(",")).join(" ")}" fill="var(--pl-${fill})" opacity="${op}"/>`;
+    let s = "";
+    s += q([[0, 0], [100, 0], [fx1, ft], [fx0, ft]], "dark", .42);        // 天花
+    s += q([[0, 0], [fx0, ft], [fx0, fb], [0, 60]], "far", .92);          // 左墙（受光）
+    s += q([[100, 0], [fx1, ft], [fx1, fb], [100, 60]], "far", .58);    // 右墙（背光）
+    s += q([[0, 60], [100, 60], [fx1, fb], [fx0, fb]], "far", .38);   // 地面
+    s += `<rect x="${fx0}" y="${ft}" width="${fx1 - fx0}" height="${fb - ft}" fill="var(--pl-far)" opacity=".96"/>`; // 尽头墙
+    /* 尽头那扇窗 */
+    s += `<rect x="${fx0 + 2.4}" y="${ft + 2.2}" width="${fx1 - fx0 - 4.8}" height="${fb - ft - 4.4}" fill="var(--pl-glass)" opacity=".7"/>`;
+    s += `<line x1="50" y1="${ft + 2.2}" x2="50" y2="${fb - 2.2}" stroke="var(--pl-line)" stroke-width=".32" opacity=".55"/>`;
+    s += `<line x1="${fx0 + 2.4}" y1="${(ft + fb) / 2}" x2="${fx1 - 2.4}" y2="${(ft + fb) / 2}" stroke="var(--pl-line)" stroke-width=".32" opacity=".55"/>`;
+    /* 左墙：两扇窗 + 一扇门；透视靠 L(s)/T(s)/F(s) 三个函数保证 */
+    const sideWin = (s0, s1, side, op) => {
+      const X = side === "l" ? L : R;
+      const top0 = TY(s0) + (F(s0) - TY(s0)) * .18, top1 = TY(s1) + (F(s1) - TY(s1)) * .18;
+      const bot0 = TY(s0) + (F(s0) - TY(s0)) * .58, bot1 = TY(s1) + (F(s1) - TY(s1)) * .58;
+      let o = q([[X(s0), top0], [X(s1), top1], [X(s1), bot1], [X(s0), bot0]], "glass", op);
+      const x0 = X(s0), x1 = X(s1);
+      o += `<line x1="${x0.toFixed(2)}" y1="${top0.toFixed(2)}" x2="${x0.toFixed(2)}" y2="${bot0.toFixed(2)}" stroke="var(--pl-line)" stroke-width=".3" opacity=".5"/>`;
+      o += `<line x1="${x1.toFixed(2)}" y1="${top1.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${bot1.toFixed(2)}" stroke="var(--pl-line)" stroke-width=".3" opacity=".5"/>`;
+      o += `<line x1="${x0.toFixed(2)}" y1="${((top0 + bot0) / 2).toFixed(2)}" x2="${x1.toFixed(2)}" y2="${((top1 + bot1) / 2).toFixed(2)}" stroke="var(--pl-line)" stroke-width=".26" opacity=".45"/>`;
+      return o;
+    };
+    s += sideWin(.42, .58, "l", .6);
+    s += sideWin(.66, .78, "l", .5);
+    s += sideWin(.48, .6, "r", .45);
+    s += sideWin(.72, .82, "r", .38);
+    /* 门：靠墙根的一片梯形，顶部略低 */
+    const door = (s0, s1, side) => {
+      const X = side === "l" ? L : R;
+      return q([[X(s0), TY(s0) + (F(s0) - TY(s0)) * .28], [X(s1), TY(s1) + (F(s1) - TY(s1)) * .28],
+        [X(s1), F(s1)], [X(s0), F(s0)]], "near", .85);
+    };
+    s += door(.40, .47, "r");
+    s += door(.86, .94, "l");
+    /* 地面分缝：横向两条 + 纵向两条，全部收向灭点 */
+    s += `<line x1="0" y1="${F(.5).toFixed(2)}" x2="100" y2="${F(.5).toFixed(2)}" stroke="var(--pl-line)" stroke-width=".26" opacity=".3"/>`;
+    s += `<line x1="0" y1="${F(.8).toFixed(2)}" x2="100" y2="${F(.8).toFixed(2)}" stroke="var(--pl-line)" stroke-width=".26" opacity=".24"/>`;
+    s += `<line x1="${L(.1).toFixed(2)}" y1="${F(.1).toFixed(2)}" x2="50" y2="${fb}" stroke="var(--pl-line)" stroke-width=".24" opacity=".22"/>`;
+    s += `<line x1="${R(.1).toFixed(2)}" y1="${F(.1).toFixed(2)}" x2="50" y2="${fb}" stroke="var(--pl-line)" stroke-width=".24" opacity=".22"/>`;
+    /* 天花上两盏灯，越远越小 */
+    s += `<rect x="46.6" y="${(TY(.3) + 1.2).toFixed(2)}" width="6.8" height="1.5" fill="var(--pl-glow)" opacity=".42"/>`;
+    s += `<rect x="47.8" y="${(TY(.62) + .8).toFixed(2)}" width="4.4" height="1" fill="var(--pl-glow)" opacity=".34"/>`;
+    return s;
+  },
+  /* 石拱桥：桥面拱 + 栏杆柱 */
+  bridge: (x, y, w, sc = 1) => {
+    const pt = (t) => [x + w * t, y - Math.sin(Math.PI * t) * 5 * sc];
+    let deck = "", rail = "", posts = "";
+    for (let i = 0; i < 12; i++) {
+      const [x1, y1] = pt(i / 12), [x2, y2] = pt((i + 1) / 12);
+      deck += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="var(--pl-near)" stroke-width="${(1.8 * sc).toFixed(2)}"/>`;
+      rail += `<line x1="${x1.toFixed(2)}" y1="${(y1 - 3.4 * sc).toFixed(2)}" x2="${x2.toFixed(2)}" y2="${(y2 - 3.4 * sc).toFixed(2)}" stroke="var(--pl-line)" stroke-width="${(.32 * sc).toFixed(2)}" opacity=".75"/>`;
+    }
+    for (let i = 0; i <= 6; i++) {
+      const [cx, cy] = pt(i / 6);
+      posts += `<rect x="${cx.toFixed(2)}" y="${(cy - 3.3 * sc).toFixed(2)}" width="${(.3 * sc).toFixed(2)}" height="${(3.2 * sc).toFixed(2)}" fill="var(--pl-far)" opacity=".95"/>`;
+    }
+    return deck + rail + posts;
+  },
+  /* 元九亭：石台、红柱、栏杆、双层翘檐、宝顶 */
+  pavilion: (cx, base, sc = 1) => {
+    const w = 26 * sc, h = 8 * sc, plat = 1.6 * sc;
+    const L = cx - w / 2, R = cx + w / 2;
+    const roofY = base - h - 9 * sc;
+    let s = `<rect x="${(L - 2 * sc).toFixed(2)}" y="${(base - plat).toFixed(2)}" width="${(w + 4 * sc).toFixed(2)}" height="${plat.toFixed(2)}" fill="var(--pl-far)" opacity=".9"/>`;
+    for (let i = 0; i < 4; i++) {
+      const x = L + 1.6 * sc + i * (w - 3.2 * sc) / 3;
+      s += `<rect x="${(x - .5 * sc).toFixed(2)}" y="${(base - plat - h).toFixed(2)}" width="${(1 * sc).toFixed(2)}" height="${h.toFixed(2)}" fill="var(--pl-key)" opacity=".95"/>`;
+    }
+    s += `<rect x="${(L + .6 * sc).toFixed(2)}" y="${(base - plat - 2.6 * sc).toFixed(2)}" width="${(w - 1.2 * sc).toFixed(2)}" height="${(.6 * sc).toFixed(2)}" fill="var(--pl-key)" opacity=".8"/>`;
+    for (let i = 0; i < 9; i++) {
+      const x = L + 1.4 * sc + i * (w - 2.8 * sc) / 8;
+      s += `<rect x="${(x - .18 * sc).toFixed(2)}" y="${(base - plat - 3.4 * sc).toFixed(2)}" width="${(.36 * sc).toFixed(2)}" height="${(2.8 * sc).toFixed(2)}" fill="var(--pl-key)" opacity=".55"/>`;
+    }
+    s += `<polygon points="${(L - 4 * sc).toFixed(2)},${(base - plat - h + .6 * sc).toFixed(2)} ${(cx - w * .22).toFixed(2)},${roofY.toFixed(2)} ${(cx + w * .22).toFixed(2)},${roofY.toFixed(2)} ${(R + 4 * sc).toFixed(2)},${(base - plat - h + .6 * sc).toFixed(2)}" fill="var(--pl-board)" opacity=".95"/>`;
+    s += `<polygon points="${(L - 6 * sc).toFixed(2)},${(base - plat - h + .2 * sc).toFixed(2)} ${(L - 4 * sc).toFixed(2)},${(base - plat - h - 2.2 * sc).toFixed(2)} ${(cx - w * .18).toFixed(2)},${(roofY + 1.4 * sc).toFixed(2)} ${(cx - w * .24).toFixed(2)},${(roofY + 2.4 * sc).toFixed(2)}" fill="var(--pl-board)" opacity=".9"/>`;
+    s += `<polygon points="${(R + 6 * sc).toFixed(2)},${(base - plat - h + .2 * sc).toFixed(2)} ${(R + 4 * sc).toFixed(2)},${(base - plat - h - 2.2 * sc).toFixed(2)} ${(cx + w * .18).toFixed(2)},${(roofY + 1.4 * sc).toFixed(2)} ${(cx + w * .24).toFixed(2)},${(roofY + 2.4 * sc).toFixed(2)}" fill="var(--pl-board)" opacity=".9"/>`;
+    s += `<rect x="${(cx - w * .3).toFixed(2)}" y="${(roofY - 3.4 * sc).toFixed(2)}" width="${(w * .6).toFixed(2)}" height="${(1.2 * sc).toFixed(2)}" fill="var(--pl-board)" opacity=".9"/>`;
+    s += `<polygon points="${(cx - w * .32).toFixed(2)},${(roofY - 3.4 * sc).toFixed(2)} ${cx},${(roofY - 6.4 * sc).toFixed(2)} ${(cx + w * .32).toFixed(2)},${(roofY - 3.4 * sc).toFixed(2)}" fill="var(--pl-board)" opacity=".95"/>`;
+    s += `<line x1="${(L - 3.4 * sc).toFixed(2)}" y1="${(base - plat - h - 1.8 * sc).toFixed(2)}" x2="${(R + 3.4 * sc).toFixed(2)}" y2="${(base - plat - h - 1.8 * sc).toFixed(2)}" stroke="var(--pl-wall)" stroke-width="${(.5 * sc).toFixed(2)}" opacity=".42"/>`;
+    s += `<line x1="${(L - 4 * sc).toFixed(2)}" y1="${(base - plat - h + .6 * sc).toFixed(2)}" x2="${(R + 4 * sc).toFixed(2)}" y2="${(base - plat - h + .6 * sc).toFixed(2)}" stroke="var(--pl-wall)" stroke-width="${(.34 * sc).toFixed(2)}" opacity=".5"/>`;
+    s += `<line x1="${(cx - w * .3).toFixed(2)}" y1="${(roofY - 3.2 * sc).toFixed(2)}" x2="${(cx + w * .3).toFixed(2)}" y2="${(roofY - 3.2 * sc).toFixed(2)}" stroke="var(--pl-key)" stroke-width="${(.4 * sc).toFixed(2)}" opacity=".7"/>`;
+    s += `<circle cx="${cx}" cy="${(roofY - 7 * sc).toFixed(2)}" r="${(.8 * sc).toFixed(2)}" fill="var(--pl-glow)" opacity=".85"/>`;
+    return s;
+  },
+  /* 三角旗串：栏杆上挂的小旗 */
+  pennants: (x, y, n = 12, step = 8) => {
+    const cols = ["key", "court", "glow", "green", "clay"];
+    let s = "";
+    for (let i = 0; i < n; i++) {
+      const cx = x + i * step, c = cols[i % cols.length];
+      s += `<polygon points="${cx},${y} ${(cx + 2.4).toFixed(2)},${y} ${(cx + 1.2).toFixed(2)},${(y + 2.6).toFixed(2)}" fill="var(--pl-${c})" opacity=".9"/>`;
+    }
+    return s;
+  },
+  /* 旗杆：细杆 + 小旗 */
+  flagpole: (x, y, h = 14, c = "key") => `<rect x="${x}" y="${(y - h).toFixed(2)}" width=".28" height="${h}" fill="var(--pl-line)" opacity=".8"/><polygon points="${x},${(y - h).toFixed(2)} ${(x + 4.4).toFixed(2)},${(y - h + 1.2).toFixed(2)} ${x},${(y - h + 2.4).toFixed(2)}" fill="var(--pl-${c})" opacity=".9"/>`,
+  /* 乒乓球台：蓝面白线 */
+  pongTable: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".4" fill="var(--pl-court)" opacity=".85"/><rect x="${(x + w * .45).toFixed(2)}" y="${y}" width=".4" height="${h}" fill="var(--pl-wall)" opacity=".7"/><rect x="${(x + .6).toFixed(2)}" y="${(y + .5).toFixed(2)}" width="${(w - 1.2).toFixed(2)}" height="${(h - 1).toFixed(2)}" fill="none" stroke="var(--pl-wall)" stroke-width=".28" opacity=".55"/>`,
+  /* 看台 */
+  stand: (x, y, w, h, n = 4) => {
+    let s = "";
+    for (let i = 0; i < n; i++) {
+      const k = i / n;
+      s += `<rect x="${(x + w * .1 * k).toFixed(2)}" y="${(y + h * k * .8).toFixed(2)}" width="${(w * (1 - .2 * k)).toFixed(2)}" height="${(h / n * .8).toFixed(2)}" fill="var(--pl-far)" opacity="${(0.35 + i * 0.1).toFixed(2)}"/>`;
+    }
+    return s;
+  },
+  /* 校门：门柱 + 拱顶 + 侧墙 */
+  gate: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-far)"/>` +
+    `<path d="M${(x + w * .2).toFixed(2)} ${(y + h).toFixed(2)} v${(-h * .46).toFixed(2)} a${(w * .3).toFixed(2)} ${(h * .46).toFixed(2)} 0 0 1 ${(w * .6).toFixed(2)} 0 v${(h * .46).toFixed(2)} z" fill="var(--pl-near)" opacity=".9"/>` +
+    `<rect x="${(x + w * .2).toFixed(2)}" y="${(y + h * .7).toFixed(2)}" width="${(w * .6).toFixed(2)}" height=".6" fill="var(--pl-line)" opacity=".5"/>`,
+  /* 台阶：一级一级往里收 */
+  stairs: (x, y, w, h, n = 6) => {
+    let s = "";
+    for (let i = 0; i < n; i++) {
+      const k = i / n;
+      s += `<rect x="${(x + w * .5 * k).toFixed(2)}" y="${(y + h * k * .5).toFixed(2)}" width="${(w * (1 - k)).toFixed(2)}" height="${(h / n * .62).toFixed(2)}" fill="var(--pl-near)" opacity="${(0.42 + i * 0.07).toFixed(2)}"/>`;
+    }
+    return s;
+  },
+  water: (x, y, w, h) => {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-water)" opacity=".88"/>`;
+    for (let i = 0; i < 5; i++) {
+      const yy = y + h * (.16 + i * .18);
+      s += `<path d="M${x} ${yy.toFixed(2)} q${(w * .1).toFixed(2)} ${(h * .05).toFixed(2)} ${(w * .2).toFixed(2)} 0 t${(w * .2).toFixed(2)} 0 t${(w * .2).toFixed(2)} 0 t${(w * .2).toFixed(2)} 0 t${(w * .2).toFixed(2)} 0" fill="none" stroke="var(--pl-line)" stroke-width=".35" opacity=".38"/>`;
+    }
+    return s;
+  },
+  seats: (x, y, w, h, rows = 4, cols = 5) => {
+    let s = "";
+    for (let r = 0; r < rows; r++) {
+      const yy = y + (h / rows) * r, k = 1 - r * .12;
+      for (let c = 0; c < cols; c++) s += `<rect x="${(x + (w / cols) * c + .8).toFixed(2)}" y="${yy.toFixed(2)}" width="${(w / cols - 1.6).toFixed(2)}" height="${((h / rows) * .74 * k).toFixed(2)}" rx=".9" fill="var(--pl-near)" opacity="${(0.5 + r * 0.1).toFixed(2)}"/>`;
+    }
+    return s;
+  },
+  lamp: (x, y, len = 8) => `<rect x="${x}" y="${y}" width=".35" height="${len}" fill="var(--pl-line)" opacity=".65"/><circle cx="${x + .18}" cy="${y - .3}" r="2.4" fill="var(--pl-glow)" opacity=".22"/><circle cx="${x + .18}" cy="${y - .3}" r=".7" fill="var(--pl-glow)" opacity=".85"/>`,
+  rail: (x, y, w, h = 2.6) => `<rect x="${x}" y="${y}" width="${w}" height=".4" fill="var(--pl-line)" opacity=".75"/><rect x="${x}" y="${y + h}" width="${w}" height=".35" fill="var(--pl-line)" opacity=".55"/>`,
+  shelf: (x, y, w, h, n = 4) => {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-near)" opacity=".55"/>`;
+    for (let i = 1; i < n; i++) s += `<rect x="${x}" y="${(y + (h / n) * i).toFixed(2)}" width="${w}" height=".4" fill="var(--pl-line)" opacity=".8"/>`;
+    for (let i = 0; i < n; i++) {
+      const yy = y + (h / n) * i + .4;
+      const bw = w * (.55 + (i % 3) * .1);
+      s += `<rect x="${(x + w * .1).toFixed(2)}" y="${yy.toFixed(2)}" width="${bw.toFixed(2)}" height="${(h / n * .55).toFixed(2)}" fill="var(--pl-far)" opacity=".7"/>`;
+    }
+    return s;
+  },
+  table: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".6" fill="var(--pl-near)" opacity=".85"/><rect x="${x}" y="${(y + h).toFixed(2)}" width="${w}" height="${(h * .5).toFixed(2)}" fill="var(--pl-near)" opacity=".35"/>`,
+  bed: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${(h * .55).toFixed(2)}" rx=".8" fill="var(--pl-near)" opacity=".85"/><rect x="${x}" y="${(y - h * .18).toFixed(2)}" width="${w}" height="${(h * .22).toFixed(2)}" fill="var(--pl-wall)" opacity=".9"/><rect x="${(x + w * .06).toFixed(2)}" y="${(y - h * .12).toFixed(2)}" width="${(w * .3).toFixed(2)}" height="${(h * .14).toFixed(2)}" rx=".6" fill="var(--pl-glass)" opacity=".7"/>`,
+  sofa: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${(h * .62).toFixed(2)}" rx=".8" fill="var(--pl-near)" opacity=".8"/><rect x="${x}" y="${(y - h * .22).toFixed(2)}" width="${(w * .14).toFixed(2)}" height="${(h * .7).toFixed(2)}" rx=".6" fill="var(--pl-near)" opacity=".6"/><rect x="${(x + w * .86).toFixed(2)}" y="${(y - h * .22).toFixed(2)}" width="${(w * .14).toFixed(2)}" height="${(h * .7).toFixed(2)}" rx=".6" fill="var(--pl-near)" opacity=".6"/>`,
+  counter: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-near)" opacity=".8"/><rect x="${x}" y="${y}" width="${w}" height=".6" fill="var(--pl-line)" opacity=".7"/><rect x="${x + 2}" y="${(y + h * .3).toFixed(2)}" width="${(w - 4).toFixed(2)}" height="${(h * .34).toFixed(2)}" fill="var(--pl-glass)" opacity=".45"/>`,
+  mountain: (x, y, w, h, c = "far", op = .9) => `<path d="M${x} ${y + h} L${(x + w * .22).toFixed(2)} ${(y + h * .28).toFixed(2)} L${(x + w * .34).toFixed(2)} ${(y + h * .52).toFixed(2)} L${(x + w * .52).toFixed(2)} ${y} L${(x + w * .72).toFixed(2)} ${(y + h * .5).toFixed(2)} L${(x + w * .86).toFixed(2)} ${(y + h * .32).toFixed(2)} L${x + w} ${y + h} Z" fill="var(--pl-${c})" opacity="${op}"/>`,
+  stage: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-dark)" opacity=".9"/><rect x="${x}" y="${y}" width="${w}" height=".7" fill="var(--pl-glow)" opacity=".5"/>`,
+  screen: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".4" fill="var(--pl-glow)" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".4" fill="none" stroke="var(--pl-line)" stroke-width=".4" opacity=".5"/>`,
+  curtain: (x, y, w, h) => {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--pl-near)" opacity=".45"/>`;
+    for (let i = 0; i < 6; i++) s += `<rect x="${(x + (w / 6) * i).toFixed(2)}" y="${y}" width="${(w / 12).toFixed(2)}" height="${h}" fill="var(--pl-line)" opacity=".2"/>`;
+    return s;
+  }
+};
+
+/* 每个场景 = 一组图块；顺序即叠放顺序。地平线统一在 y≈32–36，远景在上、近物在下 */
+const PLATES = {
+  cover: [T.sky(0, 0, 100, 60), T.moon(78, 13, 4.5), T.mountain(52, 22, 48, 14, "far", .55),
+    T.band(0, 38, 100, 22, "ground"), T.facade(4, 24, 20, 16, 4, 4, "far"), T.facade(76, 22, 20, 18, 4, 5, "far"),
+    T.tree(16, 30, 5.5), T.tree(86, 28, 6.5), T.tree(64, 33, 3.2, .85),
+    T.stairs(50, 33, 20, 20, 7), T.water(0, 55, 100, 5), T.rail(44, 32, 32)],
+
+  /* ---------- 校园 22 ---------- */
+  scene_campus_classroom: [T.band(0, 0, 100, 34, "wall"), T.windows(60, 5, 34, 17, 4, 2), T.board(7, 7, 35, 15),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 7), T.desks(4, 34, 92, 26, 3, 4)],
+  /* 走廊：一点透视，两侧墙向远处收，地面与天花汇到灭点 */
+  scene_campus_corridor: [
+    T.corridor()
+  ],
+  scene_campus_windowsill: [T.sky(0, 0, 100, 60), T.moon(72, 13, 4), T.mountain(40, 20, 60, 16, "far", .45),
+    T.band(0, 44, 100, 16, "ground"), T.windows(22, 4, 56, 34, 3, 2), T.rail(22, 38, 56, 3),
+    T.tree(8, 36, 6), T.tree(94, 34, 6.5), T.band(0, 42, 100, 2.2, "line", .25)],
+
+  /* 食堂：窗口 + 打饭台 + 餐桌 */
+  scene_campus_canteen_1_f1: [T.band(0, 0, 100, 34, "wall"), T.windows(4, 6, 26, 14, 3, 2), T.counter(34, 12, 60, 14),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6), T.desks(4, 40, 42, 18, 2, 3), T.desks(54, 40, 42, 18, 2, 3)],
+  scene_campus_canteen_1_f2: [T.band(0, 0, 100, 34, "wall"), T.windows(2, 5, 30, 15, 3, 2), T.windows(68, 5, 30, 15, 3, 2),
+    T.counter(28, 13, 44, 13), T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6),
+    T.desks(6, 40, 40, 18, 2, 3), T.desks(54, 40, 40, 18, 2, 3)],
+  scene_campus_canteen_1_f3: [T.band(0, 0, 100, 34, "wall"), T.windows(24, 4, 52, 16, 5, 2), T.band(6, 24, 88, 1, "line", .3),
+    T.counter(10, 13, 34, 12), T.counter(56, 13, 34, 12), T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6),
+    T.desks(10, 42, 34, 16, 2, 2), T.desks(56, 42, 34, 16, 2, 2)],
+  scene_campus_canteen_2_f1: [T.band(0, 0, 100, 34, "wall"), T.windows(6, 6, 22, 14, 2, 2), T.counter(36, 11, 56, 15),
+    T.rail(36, 26, 56, 1.6), T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6), T.desks(4, 40, 92, 18, 2, 5)],
+  scene_campus_canteen_2_f2: [T.band(0, 0, 100, 34, "wall"), T.windows(30, 5, 40, 15, 4, 2), T.counter(8, 12, 30, 13), T.counter(62, 12, 30, 13),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6), T.desks(6, 41, 26, 16, 2, 2), T.desks(40, 41, 24, 16, 2, 2), T.desks(70, 41, 24, 16, 2, 2)],
+  scene_campus_canteen_outside: [T.sky(0, 0, 100, 30), T.mountain(60, 18, 40, 12, "far", .4), T.band(0, 26, 100, 34, "ground"),
+    T.band(0, 24, 100, 3, "near", .8), T.desks(6, 36, 40, 18, 2, 3), T.desks(54, 36, 40, 18, 2, 3),
+    T.tree(92, 24, 6), T.tree(4, 26, 5), T.lamp(30, 20, 7)],
+
+  scene_campus_basketball_court: [
+    T.sky(0, 0, 100, 24),
+    T.mountain(0, 13, 44, 13, "far", .45), T.mountain(52, 11, 48, 15, "far", .35),
+    T.facade(0, 8, 19, 16, 5, 5, "wall"), T.facade(77, 7, 23, 17, 6, 5, "wall"),
+    T.band(80, 9, 13, 2.4, "key", .85), T.band(80.5, 9.5, 12, .45, "glow", .5),
+    T.band(0, 24, 100, 36, "concrete"),
+    T.courtBank(0, 45, 26, 45),
+    T.courtBank(55.6, 100, 26, 45),
+    T.quad([[45, 26], [55.6, 26], [55.6, 45], [45, 45]], "green", .7),
+    T.pongTable(3, 47.6, 12, 4), T.pongTable(21, 47.6, 12, 4), T.pongTable(39, 47.6, 12, 4),
+    T.pongTable(57, 47.6, 12, 4), T.pongTable(75, 47.6, 12, 4), T.pongTable(91, 47.6, 8, 4),
+    T.fence(0, 52.4, 100, 4, 22), T.pennants(1.5, 51.8, 17, 5.8),
+    T.flagpole(47.6, 52.4, 13, "key"), T.flagpole(52.4, 52.4, 12, "wall"),
+    T.band(0, 56.6, 100, 3.4, "clay", .85),
+    T.tree(9, 24, 2), T.tree(30, 23.6, 1.8), T.tree(70, 23.6, 1.8), T.tree(91, 24, 2)
+  ],
+  scene_campus_football_field: [T.sky(0, 0, 100, 24), T.mountain(50, 14, 50, 12, "far", .35), T.band(0, 24, 100, 36, "green", .85),
+    T.ln(2, 30, 98, 30, "line", .35), T.ln(2, 44, 98, 44, "line", .3), T.ln(2, 55, 98, 55, "line", .25),
+    T.ring(50, 42, 6, "line", .45, .45, 8), T.ln(50, 24, 50, 60, "line", .25),
+    T.quad([[2, 26], [12, 26], [12, 34], [2, 34]], "wall", .25), T.quad([[98, 26], [88, 26], [88, 34], [98, 34]], "wall", .25),
+    T.fence(0, 22, 100, 6, 14), T.tree(8, 20, 5), T.tree(92, 21, 5.5)],
+  scene_campus_track: [
+    T.sky(0, 0, 100, 26), T.mountain(36, 14, 64, 14, "far", .32),
+    T.band(0, 26, 100, 34, "ground"),
+    T.band(0, 27, 100, 8, "green", .8),
+    T.band(0, 35, 100, 25, "clay", .5),
+    T.trackLanes(-20, 35, 140, 25, 5),
+    T.fence(0, 24, 100, 4, 18), T.tree(5, 23, 4.2), T.tree(95, 22, 4.2)
+  ],
+  scene_campus_pingpong: [T.band(0, 0, 100, 34, "wall"), T.windows(70, 6, 26, 12, 3, 1), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 6), T.band(8, 30, 34, 3, "near", .9), T.band(8, 33, 34, 9, "near", .45),
+    T.band(56, 30, 34, 3, "near", .9), T.band(56, 33, 34, 9, "near", .45),
+    T.ln(25, 30, 25, 28, "line", .8, .5), T.ln(73, 30, 73, 28, "line", .8, .5)],
+  scene_campus_badminton: [T.sky(0, 0, 100, 26), T.band(0, 26, 100, 34, "ground"), T.court(4, 28, 92, 30),
+    T.ln(4, 36, 96, 36, "line", .4), T.ln(50, 28, 50, 58, "line", .35), T.fence(0, 24, 100, 6, 12), T.tree(92, 22, 5)],
+  scene_campus_art_gym_f2: [T.band(0, 0, 100, 36, "wall"), T.windows(8, 4, 84, 13, 6, 1), T.band(0, 36, 100, 24, "ground"),
+    T.floor(0, 38, 100, 22, 6), T.rail(0, 50, 100, 3), T.seats(10, 44, 80, 12, 2, 6), T.band(0, 46, 100, .5, "line", .2)],
+
+  scene_campus_gate_east: [T.sky(0, 0, 100, 30), T.mountain(50, 16, 50, 14, "far", .35), T.band(0, 30, 100, 30, "ground"),
+    T.gate(28, 12, 44, 30), T.fence(0, 26, 28, 8, 6), T.fence(72, 26, 28, 8, 6),
+    T.tree(10, 26, 6), T.tree(90, 24, 7), T.lamp(20, 18, 8)],
+  scene_campus_gate_west: [T.sky(0, 0, 100, 30), T.mountain(46, 16, 54, 14, "far", .35), T.band(0, 30, 100, 30, "ground"),
+    T.gate(26, 11, 40, 26), T.fence(66, 24, 34, 9, 8), T.tree(6, 24, 7), T.lamp(18, 16, 8), T.band(0, 26, 22, 5, "far", .55)],
+
+  scene_campus_dorm: [
+    T.band(0, 0, 100, 34, "wall"), T.windows(66, 4, 28, 15, 3, 2),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6),
+    T.band(6, 33, 2, 14, "near", .9), T.band(33, 33, 2, 14, "near", .9), T.band(6, 33, 29, 1.6, "near", .95),
+    T.bed(8, 31, 26, 9), T.bed(8, 17, 26, 9),
+    T.band(29, 20, .9, 12, "line", .5), T.band(29, 24, .9, .5, "line", .6),
+    T.band(45, 22, 22, 3, "near", .75), T.band(45, 25, 22, 7, "near", .35),
+    T.band(72, 20, 22, 3, "near", .7), T.band(72, 23, 22, 9, "near", .3),
+    T.shelf(48, 10, 14, 10, 3), T.dot(58, 30, 1.6, "glow", .5)
+  ],
+  scene_campus_grove: [T.sky(0, 0, 100, 40), T.band(0, 38, 100, 22, "ground"), T.band(46, 36, 10, 24, "clay", .5),
+    T.tree(12, 30, 8), T.tree(30, 26, 9), T.tree(50, 24, 7), T.tree(70, 27, 9.5), T.tree(88, 30, 7),
+    T.band(28, 40, 12, 2, "near", .8), T.lamp(60, 34, 7)],
+  scene_campus_yuanjiu_pavilion: [
+    T.sky(0, 0, 100, 34),
+    T.band(0, 13, 100, 28, "glow", .16),
+    T.band(0, 33.4, 100, 7.4, "green", .42),
+    T.band(0, 36.6, 100, 4.2, "green", .28),
+    T.dot(76, 17, 3.2, "glow", .85), T.dot(76, 17, 7.4, "glow", .16),
+    T.facade(26, 5, 18, 13, 4, 4, "far"),
+    T.tree(6, 33, 8), T.tree(18, 29, 6), T.tree(88, 29, 7), T.tree(97, 33, 7),
+    T.tree(44, 25, 4), T.tree(60, 24, 3.2), T.tree(70, 26, 3),
+    T.band(0, 40.2, 100, 1.8, "far", .9),
+    T.ln(12, 40.4, 12, 41.8, "line", .3, .25), T.ln(32, 40.4, 32, 41.8, "line", .3, .25),
+    T.ln(52, 40.4, 52, 41.8, "line", .3, .25), T.ln(72, 40.4, 72, 41.8, "line", .3, .25),
+    T.ln(92, 40.4, 92, 41.8, "line", .3, .25),
+    T.band(0, 41.8, 100, 18.2, "water", .95),
+    T.ln(0, 45, 100, 44.4, "glow", .16, .5), T.ln(0, 52, 100, 51, "glow", .12, .5),
+    T.ln(30, 48, 48, 48.4, "wall", .12, .3), T.ln(58, 55, 78, 55.4, "wall", .1, .3),
+    T.pavilion(34, 40.4, 1),
+    T.bridge(58, 40.2, 30, 1),
+    T.tree(2, 47, 6), T.tree(99, 48, 6)
+  ],
+  scene_campus_lecture_hall: [T.band(0, 0, 100, 34, "wall"), T.board(24, 5, 52, 17), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 5), T.seats(6, 34, 88, 24, 3, 8)],
+  scene_campus_office: [T.band(0, 0, 100, 34, "wall"), T.windows(72, 5, 24, 13, 2, 2), T.shelf(4, 8, 18, 20, 4),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6), T.desks(28, 30, 30, 12, 2, 2), T.desks(64, 32, 26, 12, 2, 2)],
+
+  /* ---------- 家 4 ---------- */
+  scene_home_1: [T.band(0, 0, 100, 34, "wall"), T.windows(66, 6, 26, 14, 2, 2), T.curtain(62, 4, 8, 18),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6), T.bed(8, 28, 44, 18),
+    T.band(30, 44, 14, 2, "near", .7), T.lamp(88, 26, 8), T.band(58, 24, 6, 2, "near", .7), T.band(58, 26, 6, 7, "near", .3)],
+  scene_home_2: [T.band(0, 0, 100, 34, "wall"), T.windows(58, 6, 34, 13, 3, 1), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 6), T.table(26, 34, 48, 8), T.band(34, 44, 6, 10, "near", .5), T.band(58, 44, 6, 10, "near", .5),
+    T.band(40, 26, 3, 2, "glow", .3), T.band(30, 28, 4, 6, "near", .5), T.band(66, 28, 4, 6, "near", .5)],
+  scene_home_3: [T.band(0, 0, 100, 34, "wall"), T.windows(6, 6, 30, 14, 3, 2), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 6), T.sofa(10, 34, 40, 14), T.band(60, 26, 26, 16, "near", .5),
+    T.band(64, 30, 18, 8, "glass", .5), T.tree(88, 34, 4.5, .8), T.band(54, 26, 2, 10, "near", .5)],
+  scene_home_4: [T.band(0, 0, 100, 34, "far", .7), T.band(0, 34, 100, 26, "ground"),
+    T.ln(0, 17, 100, 17, "line", .25), T.ln(0, 34, 100, 34, "line", .25), T.ln(33, 0, 33, 34, "line", .18), T.ln(66, 0, 66, 34, "line", .18),
+    T.band(70, 20, 22, 10, "glass", .7), T.band(10, 28, 22, 5, "near", .8), T.band(16, 22, 10, 6, "glass", .55), T.dot(21, 24, 1.4, "line", .5)],
+
+  /* ---------- 城市 8 ---------- */
+  scene_city_1: [T.sky(0, 0, 100, 26), T.facade(0, 4, 26, 28, 4, 6, "far"), T.facade(74, 2, 26, 30, 4, 7, "far"),
+    T.band(0, 28, 100, 32, "ground"), T.band(20, 28, 60, 22, "dark", .35),
+    T.ln(20, 40, 80, 40, "line", .3), T.ln(26, 46, 74, 46, "line", .25),
+    T.band(0, 32, 100, 3, "near", .5), T.lamp(18, 16, 12), T.lamp(82, 16, 12), T.tree(90, 24, 4)],
+  scene_city_2: [T.band(0, 0, 100, 34, "wall"), T.windows(64, 5, 32, 15, 3, 2), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 6), T.table(16, 32, 26, 8), T.table(56, 32, 26, 8),
+    T.band(12, 24, 4, 8, "near", .45), T.band(58, 24, 4, 8, "near", .45), T.lamp(50, 8, 10), T.band(46, 20, 8, 1.5, "glow", .4)],
+  scene_city_shenghua_plaza: [T.sky(0, 0, 100, 30), T.facade(2, 6, 22, 26, 4, 6, "far"), T.facade(76, 4, 22, 28, 4, 6, "far"),
+    T.band(0, 30, 100, 30, "ground"), T.ring(50, 40, 10, "line", .3, .5, 14), T.ring(50, 40, 6, "water", .8, 3, 9),
+    T.band(0, 30, 100, 1.5, "line", .25), T.lamp(24, 20, 10), T.lamp(76, 20, 10), T.tree(90, 26, 5), T.tree(8, 26, 5)],
+  scene_city_tianyi_plaza: [T.sky(0, 0, 100, 30), T.facade(8, 8, 26, 24, 5, 5, "far"), T.facade(62, 6, 30, 26, 5, 6, "far"),
+    T.band(0, 30, 100, 30, "ground"), T.stairs(30, 34, 40, 18, 5), T.band(0, 30, 100, 1.6, "line", .22),
+    T.tree(4, 28, 6), T.tree(96, 26, 6), T.lamp(20, 22, 9), T.lamp(80, 22, 9)],
+  scene_city_fenghuang_mountain: [T.sky(0, 0, 100, 60), T.mountain(0, 14, 60, 26, "far", .55), T.mountain(34, 22, 52, 22, "far", .8),
+    T.mountain(56, 30, 44, 18, "near", .55), T.band(0, 44, 100, 16, "green", .5),
+    T.quad([[46, 60], [50, 44], [54, 60]], "clay", .55), T.tree(16, 40, 4, .8), T.tree(78, 38, 3.6, .8)],
+  scene_city_center_plaza: [T.sky(0, 0, 100, 28), T.facade(10, 2, 30, 30, 5, 8, "far"), T.facade(56, 6, 26, 26, 5, 6, "far"),
+    T.band(0, 28, 100, 32, "ground"), T.ring(50, 42, 9, "line", .3, .5, 13), T.ln(0, 34, 100, 34, "line", .2),
+    T.band(38, 18, 3, 10, "near", .8), T.dot(39.5, 17, 2, "glow", .45), T.lamp(16, 18, 10), T.lamp(84, 18, 10)],
+  scene_city_heyue_mall: [T.band(0, 0, 100, 20, "wall"), T.windows(10, 2, 80, 12, 6, 1), T.band(0, 20, 100, 40, "ground"),
+    T.quad([[0, 20], [100, 20], [76, 30], [24, 30]], "near", .35),
+    T.band(4, 22, 20, 18, "far", .6), T.band(76, 22, 20, 18, "far", .6),
+    T.quad([[30, 30], [46, 30], [46, 60], [26, 60]], "near", .3), T.quad([[54, 30], [70, 30], [74, 60], [54, 60]], "near", .3),
+    T.band(30, 28, 40, 2.4, "near", .55), T.band(30, 50, 40, 2.4, "near", .45), T.floor(0, 30, 100, 30, 5)],
+  scene_city_luofu_plaza: [T.sky(0, 0, 100, 28), T.facade(4, 8, 24, 24, 4, 6, "far"), T.facade(70, 6, 26, 26, 5, 6, "far"),
+    T.band(0, 28, 100, 32, "ground"), T.stage(26, 20, 48, 10), T.band(26, 30, 48, 1.4, "line", .4),
+    T.band(0, 28, 100, 1.4, "line", .2), T.lamp(14, 18, 10), T.lamp(86, 18, 10), T.tree(94, 24, 5)],
+
+  /* ---------- 特殊 14 ---------- */
+  scene_special_library: [T.band(0, 0, 100, 34, "wall"), T.windows(76, 5, 20, 12, 2, 2), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 6), T.shelf(4, 10, 26, 24, 5), T.shelf(34, 10, 26, 24, 5), T.shelf(64, 10, 26, 24, 5),
+    T.table(20, 38, 60, 8), T.band(28, 46, 5, 10, "near", .4), T.band(66, 46, 5, 10, "near", .4)],
+  scene_special_art_room: [T.band(0, 0, 100, 34, "wall"), T.windows(70, 4, 26, 14, 3, 1), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 6), T.band(6, 8, 22, 16, "near", .4),
+    T.band(10, 26, 2, 12, "near", .6), T.band(22, 26, 2, 12, "near", .6), T.band(8, 24, 18, 2, "wall", .9),
+    T.band(36, 30, 2, 14, "near", .6), T.band(52, 30, 2, 14, "near", .6), T.band(34, 28, 20, 2, "wall", .9),
+    T.band(64, 34, 26, 3, "near", .7), T.band(68, 37, 18, 8, "near", .3)],
+  scene_special_calligraphy: [T.band(0, 0, 100, 34, "wall"), T.band(10, 6, 18, 18, "wall", .95), T.band(40, 4, 16, 20, "wall", .95),
+    T.ln(12, 10, 26, 10, "line", .2), T.ln(12, 14, 26, 14, "line", .2), T.ln(12, 18, 26, 18, "line", .2),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6),
+    T.table(10, 36, 34, 8), T.table(56, 36, 34, 8), T.band(24, 32, 6, 4, "wall", .9), T.band(70, 32, 6, 4, "wall", .9)],
+  scene_special_tie_dye: [T.band(0, 0, 100, 34, "wall"), T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6),
+    T.band(8, 4, 6, 24, "glass", .7), T.band(20, 6, 6, 20, "clay", .7), T.band(32, 3, 6, 26, "glass", .6),
+    T.band(44, 7, 6, 18, "clay", .6), T.band(56, 4, 6, 24, "glass", .65),
+    T.band(68, 34, 24, 10, "near", .6), T.dot(78, 30, 4, "water", .5), T.dot(90, 31, 3.4, "water", .45)],
+  scene_special_music_room: [T.band(0, 0, 100, 34, "wall"), T.windows(72, 5, 24, 13, 2, 1), T.band(0, 34, 100, 26, "ground"),
+    T.floor(0, 36, 100, 24, 6), T.band(10, 28, 34, 10, "near", .85), T.band(10, 26, 34, 2, "near", .95),
+    T.band(14, 24, 26, 2, "line", .5), T.band(56, 32, 16, 2, "near", .8), T.band(62, 34, 2, 8, "near", .6), T.band(70, 34, 2, 8, "near", .6)],
+  scene_special_dance_room: [T.band(0, 0, 100, 36, "glass", .55), T.band(0, 0, 100, 36, "wall", .25),
+    T.band(0, 36, 100, 24, "ground"), T.floor(0, 38, 100, 22, 6), T.rail(4, 24, 92, 3),
+    T.band(4, 22, 92, 1.6, "line", .6), T.band(4, 16, 92, .8, "line", .35)],
+  scene_special_club_lit: [T.band(0, 0, 100, 34, "wall"), T.windows(66, 6, 26, 12, 2, 1), T.shelf(6, 10, 30, 20, 4),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6), T.table(44, 34, 44, 8), T.band(50, 42, 5, 10, "near", .4), T.band(78, 42, 5, 10, "near", .4)],
+  scene_special_club_art: [T.band(0, 0, 100, 34, "wall"), T.band(8, 6, 20, 16, "wall", .95), T.band(36, 4, 16, 18, "wall", .95),
+    T.band(60, 7, 24, 15, "wall", .95), T.ln(10, 12, 26, 12, "line", .15), T.ln(38, 10, 50, 10, "line", .15), T.ln(62, 13, 82, 13, "line", .15),
+    T.band(0, 34, 100, 26, "ground"), T.floor(0, 36, 100, 24, 6), T.table(24, 38, 50, 8)],
+  scene_special_club_photo: [T.band(0, 0, 100, 34, "dark"), T.dot(22, 16, 14, "glow", .3), T.dot(22, 16, 5, "glow", .6),
+    T.ln(6, 26, 94, 26, "line", .5, .3), T.band(12, 26, 8, 6, "wall", .9), T.band(30, 26, 8, 6, "wall", .9), T.band(48, 26, 8, 6, "wall", .9), T.band(66, 26, 8, 6, "wall", .9),
+    T.band(0, 40, 100, 20, "ground"), T.band(14, 42, 30, 3, "near", .8), T.band(62, 42, 24, 3, "near", .8)],
+  scene_special_balcony: [T.sky(0, 0, 100, 44), T.moon(80, 10, 3.6), T.mountain(44, 22, 56, 14, "far", .4),
+    T.facade(2, 18, 16, 20, 3, 5, "far"), T.facade(84, 16, 16, 22, 3, 5, "far"),
+    T.band(0, 44, 100, 16, "ground"), T.rail(0, 38, 100, 4), T.band(0, 37, 100, .8, "line", .6),
+    T.band(10, 46, 8, 6, "near", .5), T.band(24, 47, 6, 5, "near", .4)],
+  scene_special_beach: [T.sky(0, 0, 100, 26), T.moon(74, 9, 4), T.water(0, 26, 100, 22),
+    T.band(0, 46, 100, 14, "clay", .55), T.band(0, 44, 100, 3, "line", .25), T.ln(0, 30, 100, 30, "line", .2),
+    T.tree(10, 44, 3.4, .7), T.band(78, 40, 10, 1.6, "near", .7), T.band(80, 41, 1.6, 5, "near", .6)],
+  scene_special_cinema: [T.band(0, 0, 100, 60, "dark"), T.screen(18, 8, 64, 26),
+    T.band(0, 40, 100, 20, "near", .25), T.seats(2, 40, 96, 18, 3, 7), T.seats(2, 30, 96, 10, 1, 6),
+    T.band(16, 8, 68, 1.2, "glow", .25), T.ln(14, 6, 22, 36, "line", .2), T.ln(86, 6, 78, 36, "line", .2)],
+  scene_special_mall: [T.band(0, 0, 100, 22, "wall"), T.windows(6, 2, 88, 14, 6, 1), T.band(0, 40, 100, 20, "ground"),
+    T.quad([[0, 22], [100, 22], [74, 34], [26, 34]], "near", .3),
+    T.band(2, 24, 22, 16, "far", .65), T.band(76, 24, 22, 16, "far", .65),
+    T.band(32, 34, 36, 2.4, "near", .5), T.band(32, 48, 36, 2.4, "near", .4), T.table(24, 40, 52, 6),
+    T.floor(0, 34, 100, 26, 5)],
+  scene_special_concert: [T.band(0, 0, 100, 60, "dark"), T.stage(6, 14, 88, 22),
+    T.dot(20, 8, 10, "glow", .28), T.dot(50, 5, 12, "glow", .22), T.dot(80, 8, 10, "glow", .28),
+    T.band(10, 12, 4, 12, "near", .6), T.band(86, 12, 4, 12, "near", .6),
+    T.band(34, 16, 32, 2, "glow", .5), T.band(0, 40, 100, 20, "near", .3),
+    T.dot(14, 44, 3, "near", .7), T.dot(28, 47, 3, "near", .65), T.dot(42, 44, 3, "near", .7), T.dot(58, 46, 3, "near", .65), T.dot(72, 44, 3, "near", .7), T.dot(86, 47, 3, "near", .65)]
+};
+
+const PLATE_KEYS = Object.keys(PLATES);
+function plateKey(scene) {
+  if (scene && PLATES[scene]) return scene;
+  return "scene_campus_classroom";
+}
+/* 一个场景背景 = 一张按视口裁切的 SVG */
+function plateSvg(key) {
+  const k = PLATE_KEYS.includes(key) ? key : "cover";
+  const body = (PLATES[k] || []).join("");
+  return `<svg class="plate" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="pgSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--pl-sky-a)"/><stop offset="1" stop-color="var(--pl-sky-b)"/>
+      </linearGradient>
+    </defs>${body}</svg>`;
+}
+
+
+const SCENE_LABEL = {
+  scene_campus_classroom: "勤勉楼·教室",
+  scene_campus_corridor: "勤勉楼·走廊",
+  scene_campus_windowsill: "勤勉楼·窗台",
+  scene_campus_canteen_1_f1: "一食堂·一层",
+  scene_campus_canteen_1_f2: "一食堂·二层",
+  scene_campus_canteen_1_f3: "一食堂·三层",
+  scene_campus_canteen_2_f1: "二食堂·一层",
+  scene_campus_canteen_2_f2: "二食堂·二层",
+  scene_campus_canteen_outside: "食堂外",
+  scene_campus_football_field: "操场·足球场",
+  scene_campus_track: "操场·跑道",
+  scene_campus_basketball_court: "篮球场",
+  scene_campus_pingpong: "乒乓球室",
+  scene_campus_badminton: "羽毛球场",
+  scene_campus_art_gym_f2: "艺体馆·二楼",
+  scene_campus_gate_east: "校门·东校门",
+  scene_campus_gate_west: "校门·西校门",
+  scene_campus_dorm: "宿舍·橘南1-5",
+  scene_campus_grove: "小树林",
+  scene_campus_yuanjiu_pavilion: "元九亭",
+  scene_campus_lecture_hall: "阶梯教室",
+  scene_campus_office: "办公室",
+  scene_home_1: "家·卧室",
+  scene_home_2: "家·饭桌",
+  scene_home_3: "家·客厅",
+  scene_home_4: "家·卫生间",
+  scene_city_1: "城·街道",
+  scene_city_2: "城·餐厅",
+  scene_city_shenghua_plaza: "升华广场",
+  scene_city_tianyi_plaza: "天益广场",
+  scene_city_fenghuang_mountain: "凤凰山",
+  scene_city_center_plaza: "中心广场",
+  scene_city_heyue_mall: "和悦广场",
+  scene_city_luofu_plaza: "罗浮广场",
+  scene_special_library: "图书馆",
+  scene_special_art_room: "美术室",
+  scene_special_calligraphy: "书法室",
+  scene_special_tie_dye: "扎染室",
+  scene_special_music_room: "音乐教室",
+  scene_special_dance_room: "舞蹈房",
+  scene_special_club_lit: "文学社",
+  scene_special_club_art: "书画社",
+  scene_special_club_photo: "摄影社",
+  scene_special_balcony: "阳台",
+  scene_special_beach: "海滩",
+  scene_special_cinema: "电影院",
+  scene_special_mall: "商场",
+  scene_special_concert: "演唱会",
+};
+const GROUPS = [["校园","campus"],["家","home"],["城市","city"],["特殊","special"]];
+const ORDER = Object.keys(SCENE_LABEL);
+const groupOf = {};
+for (const [g, prefix] of GROUPS) for (const id of ORDER) if (id.includes("_" + prefix.slice(0, 4)) || id.startsWith("scene_" + prefix)) groupOf[id] = g;
+
+function card(id, w, h) {
+  return `<figure class="card">
+    <div class="art" style="--ar:${w}/${h}">${plateSvg(id)}</div>
+    <figcaption><b>${SCENE_LABEL[id] || id}</b><code>${id}</code></figcaption>
+  </figure>`;
+}
+
+const app = document.getElementById("app");
+let out = `<section class="grp"><h2>封面</h2><div class="grid">${card("cover", 3, 2)}</div></section>`;
+for (const [g] of GROUPS) {
+  const ids = ORDER.filter(id => (g === "校园" ? id.startsWith("scene_campus") : g === "家" ? id.startsWith("scene_home") : g === "城市" ? id.startsWith("scene_city") : id.startsWith("scene_special")));
+  if (!ids.length) continue;
+  out += `<section class="grp"><h2>${g} <span>${ids.length}</span></h2><div class="grid">${ids.map(id => card(id, 3, 2)).join("")}</div></section>`;
+}
+out += `<section class="grp"><h2>竖屏裁切预览（手机 390×844 下实际看到的部分）</h2><div class="grid tall">${["scene_campus_classroom","scene_campus_corridor","scene_campus_basketball_court","scene_special_cinema"].map(id => card(id, 390, 500)).join("")}</div></section>`;
+app.innerHTML = out;
+document.getElementById("count").textContent = ORDER.length + 1;
+</script>
+</body>
+</html>

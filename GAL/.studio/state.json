@@ -1,0 +1,14 @@
+{
+  "activeChapterId": "bcca0d93-1410-4329-aa69-71e3dca2db03",
+  "activeFragmentId": "d0a44c0d-fa03-4ad9-acb4-e53ab397565b",
+  "openFragmentIds": [
+    "d0a44c0d-fa03-4ad9-acb4-e53ab397565b"
+  ],
+  "cursorBlockIndex": 0,
+  "cursorBlockIndexByFragment": {
+    "d0a44c0d-fa03-4ad9-acb4-e53ab397565b": 0
+  },
+  "expandedChapterIds": [],
+  "expandedChapterFolderIds": [],
+  "storyTreeViewMode": "basic"
+}

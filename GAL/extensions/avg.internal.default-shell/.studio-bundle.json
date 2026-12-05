@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "avg.internal.default-shell",
+  "version": "1.0.0",
+  "origin": "legacy",
+  "sourceId": "fs-v1:6bb58294cc1305636e042a67012574b2cb86e787ae00a3e382ead003b0a23f2e",
+  "syncedAt": "2026-12-05T01:02:18.485Z",
+  "sourceFingerprint": "stat-v1:549718ac80ed79d89c6faafaff5462a4346b724c44c64d7616424b91a091060e"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "bcca0d93-1410-4329-aa69-71e3dca2db03",
+  "name": "开始",
+  "fragments": [
+    {
+      "id": "d0a44c0d-fa03-4ad9-acb4-e53ab397565b",
+      "name": "main",
+      "blocks": [
+        {
+          "id": "b559432d-c3c3-4bfa-9906-39b404924b5f",
+          "type": "showExtensionUI",
+          "props": {
+            "disabled": false,
+            "target": "slot:internal.system.title",
+            "modal": true,
+            "layer": "topmost",
+            "seekBehavior": "skip-if-seeking",
+            "size": "",
+            "position": "",
+            "interactable": ""
+          }
+        }
+      ]
+    }
+  ]
+}

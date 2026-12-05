@@ -1,0 +1,10 @@
+# 本地版本快照（体积大，只留本机）
+game/backup/
+# 外部引擎与临时读物（不属于本作源码）
+void/
+.tmp_reading/
+# 常见噪声
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db

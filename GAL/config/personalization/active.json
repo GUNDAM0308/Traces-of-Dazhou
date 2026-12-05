@@ -1,0 +1,14 @@
+{
+  "shellTheme": {
+    "source": "preset",
+    "id": "classic"
+  },
+  "dialogueBox": {
+    "source": "preset",
+    "id": "classic"
+  },
+  "paragraph": {
+    "source": "preset",
+    "id": "cinematic"
+  }
+}
