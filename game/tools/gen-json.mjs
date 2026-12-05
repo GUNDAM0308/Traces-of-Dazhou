@@ -23,6 +23,26 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx);
 const J = ctx.__JIayun;
 
+/* 正文规模与路线节点数一律从 STORY / NODES 现算，别再写死（旧值 12782 字 / 807 行 / A66 / B21 早已过期） */
+const textStats = (() => {
+  let chars = 0;
+  let lines = 0;
+  for (const id of Object.keys(J.STORY)) {
+    const t = J.STORY[id];
+    if (!t || !Array.isArray(t.text)) continue;
+    lines += t.text.length;
+    for (const s of t.text) chars += String(s).length;
+  }
+  return { chars, lines };
+})();
+const isStubId = (id) => /^c\d+_[BCDE]\d$/.test(id);
+const routeIds = (suffix) =>
+  Object.keys(J.NODES).filter((id) => (suffix ? new RegExp("_" + suffix + "\\d+$").test(id) : !isStubId(id)));
+const routeStatus = (ids) => {
+  const missing = ids.filter((id) => !J.STORY[id] || !J.STORY[id].text || J.STORY[id].text.length < 4);
+  return missing.length ? `骨架：${missing.length} 个节点无正文` : "已有骨架正文";
+};
+
 const legacy = ["D:/戛云旧迹/json.txt", "D:/戛云旧迹/json.json"].find((p) => fs.existsSync(p));
 const old = JSON.parse(fs.readFileSync(legacy, "utf8"));
 const routeSuffix = (r) => (r === "A" ? "" : "_" + r);
@@ -144,8 +164,8 @@ const meta = {
     pov: "第一人称「我」",
     format: "对话体：一行一句，`名字：台词` 或 `（场景与动作）`",
     node_lines: [10, 18],
-    total_chars: 12782,
-    total_lines: 807,
+    total_chars: textStats.chars,
+    total_lines: textStats.lines,
     forbidden: ["数值写进台词", "旁白替人物总结", "网络梗", "未成年角色的身体描写"]
   }
 };
@@ -182,17 +202,24 @@ const systems = {
   ending_rules: { note: "中断与终局判定的顺序、条件、结局 key 都在这里；{route} 会替换成 A/B/C/D", phase: J.PHASE, interrupt: J.ENDING_RULES.interrupt, final: J.ENDING_RULES.final }
 };
 
-const routes = {
-  A: { who: "赵清和", nodes: 66, status: "正文完整", ending_prefix: "" },
-  B: { who: "凌见澪", nodes: 21, status: "只有 ID 骨架（stub）", ending_prefix: "_B", id_range: ["c7_B1", "c13_B3"] },
-  C: { who: "周雨桐", nodes: 21, status: "只有 ID 骨架（stub）", ending_prefix: "_C", id_range: ["c7_C1", "c13_C3"] },
-  D: { who: "陈小满", nodes: 21, status: "只有 ID 骨架（stub）", ending_prefix: "_D", id_range: ["c7_D1", "c13_D3"] },
-  E: { who: "祁野", nodes: 0, status: "未实现", ending_prefix: "_E" },
-  split: {
-    at: "c6_05",
-    rule: ["flag.route 已是 B/C/D → 直接进该线", "否则按 MODEL.routeOf：A 要 w≥3，B/C/D 要 w≥2 或 tr≥3，再取 aff 最高者", "都不满足 → A.w≥3 进 c7_01，否则跳过第 7 章到 c8_01"]
-  }
-};
+const routes = (() => {
+  const idsA = routeIds("");
+  const idsB = routeIds("B");
+  const idsC = routeIds("C");
+  const idsD = routeIds("D");
+  const idsE = routeIds("E");
+  return {
+    A: { who: "赵清和", nodes: idsA.length, status: "正文完整", ending_prefix: "" },
+    B: { who: "绫见澪", nodes: idsB.length, status: routeStatus(idsB), ending_prefix: "_B", id_range: ["c7_B1", "c13_B3"] },
+    C: { who: "周雨桐", nodes: idsC.length, status: routeStatus(idsC), ending_prefix: "_C", id_range: ["c7_C1", "c13_C3"] },
+    D: { who: "陈小满", nodes: idsD.length, status: routeStatus(idsD), ending_prefix: "_D", id_range: ["c7_D1", "c13_D3"] },
+    E: { who: "祁野", nodes: idsE.length, status: routeStatus(idsE), ending_prefix: "_E" },
+    split: {
+      at: "c6_05",
+      rule: ["flag.route 已是 B/C/D → 直接进该线", "否则按 MODEL.routeOf：A 要 w≥3，B/C/D 要 w≥2 或 tr≥3，再取 aff 最高者", "都不满足 → A.w≥3 进 c7_01，否则跳过第 7 章到 c8_01"]
+    }
+  };
+})();
 
 const out = {
   meta,
