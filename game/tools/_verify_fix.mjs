@@ -1,0 +1,28 @@
+﻿import fs from 'node:fs';
+import vm from 'node:vm';
+const html = fs.readFileSync('D:/戛云旧迹/game/index.html', 'utf8');
+const code = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const q = () => ({ style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ''; } }, classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, setAttribute() {}, getAttribute() { return null; }, appendChild() {}, remove() {}, addEventListener() {}, dataset: {}, children: [], querySelector() { return q(); }, querySelectorAll() { return []; } });
+const doc = { documentElement: q(), head: q(), body: q(), createElement: () => q(), querySelector: () => q(), querySelectorAll: () => [], addEventListener() {}, getElementById: () => q(), title: '', cookie: '' };
+const ctx = vm.createContext({ document: doc, window: null, localStorage: { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 }, matchMedia: () => ({ matches: false, addEventListener() {} }), requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, console, Date, Math, JSON });
+ctx.window = ctx;
+vm.runInContext(code, ctx, { filename: 'index.inline.js' });
+const J = ctx.__JIayun;
+const out = [];
+const ok = (label, cond, extra) => out.push(`${cond ? 'PASS' : 'FAIL'}  ${label}${extra !== undefined ? '  ' + JSON.stringify(extra) : ''}`);
+
+ok('E_ENTRY 可达（c5_07 上限 10）', J.DATA.ending_logic.thresholds.E_ENTRY === 10);
+J.Store.settings.hiddenLover = true;
+const r0 = J.makeRun({ playerName: '林', difficulty: 'normal', hiddenLover: true });
+r0.s['E.w'] = 1; r0.s['E.tr'] = 1;
+ok('routeOf 能返回 E', J.MODEL.routeOf(r0.s) === 'E', J.MODEL.routeOf(r0.s));
+const r1 = J.makeRun({ playerName: '林', difficulty: 'normal' });
+r1.s.sc = 660; r1.s.conf = 0; r1.s['A.w'] = 0; r1.s['A.tr'] = 0; r1.s.warmthMax = 0;
+ok('结局 09 可达', J.MODEL.endingKey(r1) === '09', J.MODEL.endingKey(r1));
+ok('成就总数 32', J.DATA.achievements.total === 32);
+const st = { version: 1, chapter: 2, s: { 'A.w': 3, sus: 10 }, seen: [] };
+ok('migrateState 已接入读档', html.includes('function migrateState(') && html.includes('raw.state = migrateState(raw.state)'));
+const store = fs.readFileSync('D:/戛云旧迹/game/data/project.json', 'utf8');
+ok('json 成就 32 且无缺失', store.includes('"total": 32') && store.includes('"missing_ids": []'));
+ok('json E_ENTRY=10', store.includes('"E_ENTRY": 10'));
+console.log(out.join('\n'));

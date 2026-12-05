@@ -1,4 +1,4 @@
-// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
+﻿// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
 // 与 ui.logic.test.mjs 共用同一套最小 DOM 桩，只跑内联脚本的纯逻辑层。
 import fs from "node:fs";
 import vm from "node:vm";
@@ -179,7 +179,7 @@ for (const [goal, map] of Object.entries(roads)) {
   const shown = ["麦恩莉", "黑色幽默", "开不了口", "普通朋友", "寂寞的季节", "最长的电影", "分裂", "结束……"];
   check("通关记录写进成就页", shown.every(n => page.includes(n)), shown.filter(n => !page.includes(n)).join(","));
   check("未达成的结局不泄露", !page.includes("Angel") && !page.includes("三人游"));
-  check("成就计数为 9/31（8 个结局 + 第一个选择）", page.includes("9 / 31"), (page.match(/(\d+) \/ 31/) || [])[1]);
+  check("成就计数为 9/32（8 个结局 + 第一个选择）", page.includes("9 / 32"), (page.match(/(\d+) \/ 32/) || [])[1]);
 }
 if (found["07_A"]) {
   const r = found["07_A"];
@@ -987,7 +987,7 @@ check("政教处三节点串成链", J.NODES.c11_dc1.next === "c11_dc2" && J.NOD
 check("成绩初始 646", J.STATE_INIT.sc === 646, J.STATE_INIT.sc);
 check("成绩区间 500–735", JSON.stringify(J.varRange("sc")) === "[500,735]", JSON.stringify(J.varRange && J.varRange("sc")));
 check("分科：理科 +8", J.NODES.c4_04.choices[0].fx.sc === 8, J.NODES.c4_04.choices[0].fx.sc);
-check("成绩保护阈值 700", J.SCORE_PROTECT === 700, J.SCORE_PROTECT);
+check("成绩保护阈值 660", J.SCORE_PROTECT === 660, J.SCORE_PROTECT);
 check("强制结局列全 26 个", J.FORCE_ENDINGS.length === 26 && J.FORCE_ENDINGS.includes("07_E"), J.FORCE_ENDINGS.join(","));
   check("五个基础项（04 拆两个、05/06/08）", ["04_1", "04_2", "05", "06", "08"].every(k => J.FORCE_ENDINGS.includes(k)));
 }

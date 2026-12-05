@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+const P = 'D:/戛云旧迹/game/index.html';
+let s = fs.readFileSync(P, 'utf8');
+const r09 = '    { id: "09", when: [["conf", "==", 0], ["sc", ">=", "SCORE_PROTECT"]], key: "09", note: "最好的安排：成绩够高，没谈过恋爱" },\n';
+if (!s.includes(r09)) throw new Error('MISS 09 line');
+s = s.replace(r09, '');
+const r42 = '    { id: "04_2", when: [], key: "04_2", note: "寂寞的季节" }';
+if (!s.includes(r42)) throw new Error('MISS 04_2 line');
+s = s.replace(r42, r09 + r42);
+fs.writeFileSync(P, s, 'utf8');
+console.log('moved 09 rule after 04_1');

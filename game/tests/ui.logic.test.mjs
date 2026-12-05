@@ -1,4 +1,4 @@
-// UI 与界面逻辑验收（重建版）：与 a-line.logic.test.mjs 共用同一套最小 DOM 桩。
+﻿// UI 与界面逻辑验收（重建版）：与 a-line.logic.test.mjs 共用同一套最小 DOM 桩。
 import fs from "node:fs";
 import vm from "node:vm";
 
@@ -167,7 +167,7 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
 {
   J.App.screen = "achievements";
   const h = J.SCREENS.achievements();
-  check("成就页显示总数 31", h.includes("31"));
+  check("成就页显示总数 32", h.includes("32"));
   check("未解锁结局不泄露名字", h.includes("？？？"));
   check("不是本作时导入被拒", !J.validateImport(JSON.stringify({ app: "other" })).ok);
 }

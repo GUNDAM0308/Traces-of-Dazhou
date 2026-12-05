@@ -195,7 +195,7 @@ const systems = {
   history: { stored: "每节点的正文快照（前 80 行）+ 当时的选择", ui: "历史页倒序" },
   favorites: { unit: "整段 / 单句", key: "nodeId 或 nodeId:句号", snapshot: "收藏时的原文" },
   cheat: { gate: "存档页总开关；游玩中只能关不能开", effects: "改当前进度或某个存档副本；开过的存档锁成就", dev_cheat: "开发者面板「作弊」页签不锁成就" },
-  achievements: { total: old.achievements.total, registered: old.achievements.non_ending.length + old.achievements.ending_achievements.length, missing_ids: [2], note: "缺 id 2 的名称与条件，未编造" },
+  achievements: { total: J.DATA.achievements.total, registered: J.DATA.achievements.other.length + J.DATA.achievements.endings.length, missing_ids: [], note: "32 项全部登记：6 个非结局 + 26 个结局" },
   devmode: { gate: "设置·关于 → 开发者模式", tabs: J.DEV_TABS, debug_switches: ["dbgFx", "dbgId", "dbgName"] },
   route_rules: { note: "离开某节点时先按变量改道，再走节点自身的 nextWhen；命中第一条即用", rules: J.ROUTE_RULES.map(r => ({ id: r.id, node: r.node, when: r.when, to: r.to, note: r.note })) },
   events: { note: "进入指定节点时结算一次，记在 flag.ev_<id>", list: J.EVENTS.map(e => ({ id: e.id, node: e.node, when: e.when, once: !!e.once, fx: e.fx || null, set: e.set || null, note: e.note })) },
@@ -244,18 +244,26 @@ const out = {
     exposed_source: old.endings.exposed_source,
     hidden_endings: old.endings.hidden_endings,
     e_ending_rule: old.endings.e_ending_rule,
-    text_status: { written: endingKeys, pending: ["01_B", "02_B", "03_B", "07_B", "01_C", "02_C", "03_C", "07_C", "01_D", "02_D", "03_D", "07_D", "05", "06"] }
+    text_status: (() => {
+      const all = J.FORCE_ENDINGS.slice();
+      const written = all.filter((k) => J.ENDING_TEXT[k] && (J.ENDING_TEXT[k].body || []).length >= 3);
+      return { written, pending: all.filter((k) => !written.includes(k)) };
+    })()
   },
   ending_logic: {
-    thresholds: old.ending_logic.thresholds,
+    thresholds: J.DATA.ending_logic.thresholds,
     order: [
       "第 11 章末 interrupt：exposed = sus ≥ 难度阈值 或 (parent_aware 且 par ≤ 难度阈值)；exposed 时 reb ≥ 难度阈值 → 08，否则 07_A（支线 07_B/C/D 同规则）",
-      "第 13 章末 final：conf ≥ 2 → 02_<线>（一期守卫，05/06 属二期）；conf === 1 → aff ≥ 60 ? 01_<线> : 02_<线>；conf === 0 → aff ≥ 60 ? 03_<线> : (warmthMax ≥ 6 ? 04_1 : 04_2)"
+      "第 13 章末 final：conf ≥ 3 且表白对象 ≥ 2 → 06；conf ≥ 2 且表白对象 ≥ 2 → 05；其余 conf ≥ 2 → 02_<线>；conf === 1 → aff ≥ 60 ? 01_<线> : 02_<线>；conf === 0 → aff ≥ 60 ? 03_<线> : (warmthMax ≥ 6 ? 04_1 : 04_2)；09 需要 conf 0 且 sc ≥ SCORE_PROTECT(660)"
     ],
     ending_08_note: old.ending_logic.ending_08_note
   },
   difficulty,
-  achievements: old.achievements,
+  achievements: {
+    total: J.DATA.achievements.total,
+    non_ending: J.DATA.achievements.other,
+    ending_achievements: J.DATA.achievements.endings.map((e) => ({ id: e[0], name: e[1], lyric: e[2] }))
+  },
   ui: {
     main_menu: ["继续游戏", "新的游戏", "成就", "收藏", "存档", "设置"],
     new_game: ["姓名", "生日", "难度 E/N/H/I", "隐藏对象"],
@@ -272,12 +280,9 @@ const out = {
     limitations: old.asset_spec.limitations
   },
   pending: [
-    "B/C/D 六十三个节点的正文与选项文案",
-    "01_B…07_D 与 05/06 的终局文本",
-    "E 线（祁野）的角色设计与剧情",
-    "第 4 章跨半年的逐月节点",
-    "成就 id 2 的名称与条件",
-    "浏览器实测 showDirectoryPicker 写文件"
+    "E 线（祁野）二期补厚：21 个节点现 1729 字，目标每节 350–400 字",
+    "A 线班级表（赵清和 1 班 / 3 班）与 C 线身份（美术 / 音乐）待作者定夺，见 查错报告.md",
+    "浏览器实测 showDirectoryPicker 写文件（导出目标文件夹）"
   ]
 };
 
