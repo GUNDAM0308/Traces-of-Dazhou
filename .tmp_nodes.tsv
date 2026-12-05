@@ -1,0 +1,163 @@
+﻿c1_01	1	scene_campus_classroom	he_jing,B,A,D	c1_02	d1>#stay;d2>#stay	nextWhen set:met_A,seat_B
+c1_02	1	scene_campus_classroom	B,D,A		1>c1_03;2>c1_03;3>c1_03	
+c1_03	1	scene_campus_classroom	he_jing,A		1>c1_04;2>c1_04;3>c1_04	
+c1_04	1	scene_campus_windowsill	A	c1_07		
+c1_05	1	scene_campus_corridor	liu_yiming	c1_06	d1>#stay;d2>#stay	fx:fat=5
+c1_06	1	scene_campus_classroom	B,A	c2_01		
+c1_07	1	scene_campus_football_field	bro_a,bro_b		1>#stay;2>#stay;3>#stay;4>c1_05	
+c2_01	2	scene_campus_basketball_court	he_jing,D,C		1>c2_02;2>c2_02;d1>#stay;d2>#stay;3>c2_02	nextWhen
+c2_02	2	scene_campus_corridor	A		1>c2_03;2>c2_03;3>c2_03	
+c2_03	2	scene_campus_canteen_outside	D		1>c2_04;2>c2_04;3>c2_04	
+c2_04	2	scene_campus_art_gym_f2	A,C,D		1>c2_05;2>c2_05;d1>#stay;d2>#stay;3>c2_05	
+c2_06	2	scene_campus_basketball_court	D,A	c3_01		
+c2_05	2	scene_campus_corridor	he_jing	c2_06		onEnter:@{when=System.Object[]; fx=}
+c3_01	3	scene_campus_corridor	liu_yiming,A	c3_02		nextWhen onEnter:@{when=System.Object[]; fx=} set:parent_meeting_1
+c3_02	3	scene_home_2	father,mother		1>c3_03;2>c3_03;d1>#stay;d2>#stay;3>c3_03	
+c3_03	3	scene_campus_windowsill	A		1>c3_04;2>c3_04;d1>#stay;d2>#stay;3>c3_04	
+c3_04	3	scene_campus_gate_west		c3_05		fx:fat=-10,sc=8
+c3_05	3	scene_campus_windowsill	A	c4_01		
+c4_01	4	scene_campus_gate_east	D,he_jing		1>c4_02;2>c4_03;3>c4_03;d1>#stay;d2>#stay;4>c4_02	nextWhen
+c4_02	4	scene_campus_office	he_jing		1>c4_03;2>c4_03;3>c4_03	
+c4_03	4	scene_special_art_room	A		1>c4_04;2>c4_04;d1>#stay;d2>#stay;3>c4_04	
+c4_04	4	scene_campus_classroom	A,B		1>c4_05;2>c4_05;3>c4_05	
+c4_05	4	scene_campus_dorm		c4_06		fx:sus=3,fat=5
+c4_06	4	scene_campus_corridor	bro_b,bro_a		1>#stay;2>#stay;3>#stay;4>c5_01	
+c5_01	5	scene_campus_corridor	B,A	c5_02	d1>#stay;d2>#stay	nextWhen onEnter:@{when=System.Object[]; fx=}
+c5_02	5	scene_campus_corridor	A,B		1>c5_03;2>c5_03;d1>#stay;d2>#stay;3>c5_03	
+c5_03	5	scene_campus_basketball_court	D,C,he_jing		1>c5_04;2>c5_04;3>c5_04	
+c5_04	5	scene_campus_corridor	A		1>c5_05;2>c5_05;3>c5_05	
+c5_05	5	scene_campus_classroom	he_jing	c5_06		fx:fat=3
+c5_06	5	scene_campus_yuanjiu_pavilion	A		1>c5_07;2>c5_07;3>c5_07	set:pavilion_seen
+bd_01	0	scene_campus_corridor	B,A,D	c1_02		nextWhen set:birthday_seen
+c6_01	6	scene_campus_corridor	he_jing,D	c6_02	d1>#stay;d2>#stay	nextWhen onEnter:@{when=System.Object[]; fx=}
+c6_02	6	scene_campus_basketball_court	D,A		1>c6_04;2>c6_03;d1>#stay;d2>#stay;3>c6_03	
+c6_03	6	scene_campus_art_gym_f2	A		1>c6_05;2>c6_05;3>c6_05	
+c6_04	6	scene_campus_football_field	D		1>c6_05;2>c6_05;3>c6_05	
+c6_05	6	scene_campus_corridor		[ROUTE]		
+c7_E1	7	scene_campus_classroom	E		1>c7_E2;2>c7_E2;3>c7_E3	
+c7_E2	7	scene_campus_corridor	E		1>c7_E3;2>c7_E3	
+c7_E3	7	scene_campus_grove			1>c8_E1;2>c8_E1	
+c8_E1	8	scene_campus_gate_east	E		1>c8_E2;2>c8_E2;3>c8_E2	
+c8_E2	8	scene_campus_gate_west	E		1>c8_E3;2>c8_E3;3>c8_E3	
+c8_E3	8	scene_campus_office	he_jing,E		1>c9_E1;2>c9_E1;3>c9_E1	
+c9_E1	9	scene_campus_office	he_jing		1>c9_E2;2>c9_E2;3>c9_E3	
+c9_E2	9	scene_campus_basketball_court	E		1>c9_E3;2>c9_E3	
+c9_E3	9	scene_city_1	E		1>c10_E1;2>c10_E1	
+c10_E1	10	scene_city_shenghua_plaza	E		1>c10_E2;2>c10_E2;3>c10_E3	
+c10_E2	10	scene_city_1	E		1>c10_E3;2>c10_E3;3>c10_E3	
+c10_E3	10	scene_home_2	mother		1>c11_E1;2>c11_E1;3>c11_E1	
+c11_E1	11	scene_campus_office	he_jing		1>c11_E2;2>c11_E2;3>c11_E2	
+c11_E2	11	scene_home_2	mother,father		1>c11_E3;2>c11_E3;3>c11_E3	
+c11_E3	11	scene_city_1	E		1>__interrupt__;2>__interrupt__;3>__interrupt__	
+c12_E1	12	scene_campus_classroom			1>c12_E2;2>c12_E2;3>c12_E2	
+c12_E2	12	scene_campus_gate_west	E		1>c12_E3;2>c12_E3;3>c12_E3	
+c12_E3	12	scene_campus_dorm			1>c13_E1;2>c13_E1;3>c13_E1	
+c13_E1	13	scene_city_1			1>c13_E2;2>c13_E2;3>c13_E2	
+c13_E2	13	scene_campus_gate_west	E		1>c13_E3;2>c13_E3;3>c13_E3	
+c13_E3	13	scene_city_1			1>__final__;2>__final__;3>__final__	
+c5_07	5	scene_campus_gate_east	E	c6_01	1>c6_01;2>c6_01;3>c6_01	when:derived.hidden == True
+c7_01	7	scene_campus_corridor	A		1>c7_02;2>c7_02;d1>#stay;d2>#stay;3>c7_04	nextWhen
+c7_02	7	scene_special_mall	A		1>c7_03;2>c7_03;3>c7_03	
+c7_03	7	scene_special_cinema	A	c7_04		
+c7_04	7	scene_city_1	liu_yiming		1>c7_05;2>c7_05;3>c7_05	
+c7_05	7	scene_campus_dorm		c8_01	1>c8_01;2>c8_01	
+c8_01	8	scene_campus_corridor	he_jing,A	c8_02	d1>#stay;d2>#stay	nextWhen set:a_leaving
+c8_02	8	scene_campus_classroom	A		1>c8_03;2>c8_03;3>c8_03	
+c8_03	8	scene_campus_gate_west	A		1>c8_04;2>c8_04;3>c8_04	
+c8_04	8	scene_campus_dorm		c9_01		nextWhen fx:sc=8,fat=10
+c9_01b	9	scene_campus_corridor	A	c9_02		
+c9_01	9	scene_campus_office	he_jing		1>c9_02;2>c9_02;3>c9_02	nextWhen
+c9_02	9	scene_campus_corridor	A		1>c9_03;2>c9_03;d1>#stay;d2>#stay;3>c9_03	
+c9_03	9	scene_home_2	mother,father	c9_04		onEnter:@{when=System.Object[]; fx=}
+c9_04	9	scene_campus_classroom		c10_01		fx:fat=10,sc=-6
+c10_01	10	scene_campus_classroom	he_jing	c10_02	d1>#stay;d2>#stay	nextWhen
+c10_02	10	scene_city_shenghua_plaza	A	c10_02b	1>c10_03;2>c10_03;3>c10_03	whenAny
+c10_02b	10	scene_city_1		c11_01		fx:fat=-5
+c10_03	10	scene_city_shenghua_plaza	A		1>c10_04;2>c10_04;3>c10_04	
+c10_04	10	scene_city_1		c11_01		nextWhen fx:sus=10,par=-5,reb=12 set:seen_newyear
+c11_01b	11	scene_campus_office	he_jing	c11_02		
+c11_01	11	scene_campus_office	he_jing	c11_02	d1>#stay;d2>#stay	nextWhen fx:sus=8,fat=5
+c11_02	11	scene_campus_office	he_jing		1>c11_03;2>c11_03;3>c11_03	
+c11_03	11	scene_home_2	mother		1>c11_04;2>c11_04;3>c11_04	
+c11_04	11	scene_campus_corridor	A		1>__interrupt__;2>__interrupt__;3>__interrupt__	
+c12_01	12	scene_home_1			1>c12_02;2>c12_02;3>c12_02	nextWhen
+c12_02	12	scene_campus_gate_west	A,he_jing		1>c12_03;2>c12_03;d1>#stay;d2>#stay;3>c12_03	
+c12_03	12	scene_campus_classroom			1>c12_04;2>c12_04;3>c12_04	
+c12_04	12	scene_campus_gate_west	A	c13_01		
+c13_01	13	scene_home_1	mother,father	c13_02		nextWhen
+c13_02	13	scene_home_2	mother		1>c13_03;2>c13_03;3>c13_03	
+c13_03	13	scene_city_1	A		1>c13_04;2>c13_04;3>c13_04	
+c13_04	13	scene_city_1	A		1>__final__;2>__final__;3>__final__	
+c7_B1	7	scene_special_music_room	B		1>c7_B2;2>c7_B2;3>c7_B3	
+c7_B2	7	scene_campus_corridor	B		1>c7_B3;2>c7_B3	
+c7_B3	7	scene_campus_grove			1>c8_B1;2>c8_B1	
+c8_B1	8	scene_campus_dorm	B		1>c8_B2;2>c8_B2;3>c8_B2	
+c8_B2	8	scene_campus_gate_west	B		1>c8_B3;2>c8_B3;3>c8_B3	
+c8_B3	8	scene_campus_office	he_jing,B	c8_B4	1>c9_B1;2>c9_B1;3>c9_B1	
+c9_B1	9	scene_campus_office	he_jing		1>c9_B2;2>c9_B2;3>c9_B2	
+c9_B2	9	scene_campus_corridor	B		1>c9_B3;2>c9_B3;3>c9_B3	
+c9_B3	9	scene_campus_dorm			1>c10_B1;2>c10_B1	
+c10_B1	10	scene_city_shenghua_plaza	B		1>c10_B2;2>c10_B2	
+c10_B2	10	scene_city_1	B		1>c10_B3;2>c10_B3;3>c10_B3	
+c10_B3	10	scene_home_2	mother		1>c11_B1;2>c11_B1	
+c11_B1	11	scene_campus_office	he_jing		1>c11_B2;2>c11_B2;3>c11_B2	
+c11_B2	11	scene_home_2	mother	c11_B4	1>c11_B3;2>c11_B3;3>c11_B3	
+c11_B3	11	scene_city_1	B		1>__interrupt__;2>__interrupt__;3>__interrupt__	
+c12_B1	12	scene_campus_classroom			1>c12_B2;2>c12_B2;3>c12_B2	
+c12_B2	12	scene_campus_gate_west	B		1>c12_B3;2>c12_B3;3>c12_B3	
+c12_B3	12	scene_campus_dorm		c12_B4	1>c13_B1;2>c13_B1;3>c13_B1	
+c13_B1	13	scene_city_1			1>c13_B2;2>c13_B2;3>c13_B2	
+c13_B2	13	scene_campus_gate_west	B		1>c13_B3;2>c13_B3;3>c13_B3	
+c13_B3	13	scene_city_1			1>__final__;2>__final__;3>__final__	
+c7_C1	7	scene_special_music_room	C		1>c7_C2;2>c7_C2;3>c7_C3	
+c7_C2	7	scene_campus_art_gym_f2	C		1>c7_C3;2>c7_C3	
+c7_C3	7	scene_city_shenghua_plaza		c7_C4	1>c8_C1;2>c8_C1	
+c8_C1	8	scene_campus_lecture_hall	C		1>c8_C2;2>c8_C2;3>c8_C2	
+c8_C2	8	scene_campus_gate_west	C		1>c8_C3;2>c8_C3;3>c8_C3	
+c8_C3	8	scene_special_club_photo	he_jing,C		1>c9_C1;2>c9_C1;3>c9_C1	
+c9_C1	9	scene_campus_office	he_jing		1>c9_C2;2>c9_C2;3>c9_C2	
+c9_C2	9	scene_special_balcony	C		1>c9_C3;2>c9_C3;3>c9_C3	
+c9_C3	9	scene_campus_classroom			1>c10_C1;2>c10_C1	
+c10_C1	10	scene_city_shenghua_plaza	C		1>c10_C2;2>c10_C2	
+c10_C2	10	scene_special_concert	C		1>c10_C3;2>c10_C3;3>c10_C3	
+c10_C3	10	scene_home_2	mother		1>c11_C1;2>c11_C1	
+c11_C1	11	scene_campus_office	he_jing		1>c11_C2;2>c11_C2;3>c11_C2	
+c11_C2	11	scene_home_2	mother		1>c11_C3;2>c11_C3;3>c11_C3	
+c11_C3	11	scene_city_1	C		1>__interrupt__;2>__interrupt__;3>__interrupt__	
+c12_C1	12	scene_campus_classroom			1>c12_C2;2>c12_C2;3>c12_C2	
+c12_C2	12	scene_campus_gate_west	C		1>c12_C3;2>c12_C3;3>c12_C3	
+c12_C3	12	scene_campus_dorm			1>c13_C1;2>c13_C1;3>c13_C1	
+c13_C1	13	scene_city_1			1>c13_C2;2>c13_C2;3>c13_C2	
+c13_C2	13	scene_campus_gate_west	C	c13_C4	1>c13_C3;2>c13_C3;3>c13_C3	
+c13_C3	13	scene_city_1			1>__final__;2>__final__;3>__final__	
+c7_D1	7	scene_campus_football_field	D		1>c7_D2;2>c7_D2;3>c7_D3	
+c7_D2	7	scene_city_luofu_plaza	D		1>c7_D3;2>c7_D3	
+c7_D3	7	scene_campus_pingpong			1>c8_D1;2>c8_D1	
+c8_D1	8	scene_campus_dorm	D		1>c8_D2;2>c8_D2;3>c8_D2	
+c8_D2	8	scene_campus_basketball_court	D		1>c8_D3;2>c8_D3;3>c8_D3	
+c8_D3	8	scene_campus_office	he_jing,D		1>c9_D1;2>c9_D1;3>c9_D1	
+c9_D1	9	scene_campus_office	he_jing		1>c9_D2;2>c9_D2;3>c9_D2	
+c9_D2	9	scene_campus_corridor	D		1>c9_D3;2>c9_D3;3>c9_D3	
+c9_D3	9	scene_campus_dorm		c9_D4	1>c10_D1;2>c10_D1	
+c10_D1	10	scene_city_shenghua_plaza	D		1>c10_D2;2>c10_D2	
+c10_D2	10	scene_city_luofu_plaza	D		1>c10_D3;2>c10_D3;3>c10_D3	
+c10_D3	10	scene_home_2	mother	c10_D4	1>c11_D1;2>c11_D1	
+c11_D1	11	scene_campus_office	he_jing		1>c11_D2;2>c11_D2;3>c11_D2	
+c11_D2	11	scene_home_2	mother		1>c11_D3;2>c11_D3;3>c11_D3	
+c11_D3	11	scene_city_1	D		1>__interrupt__;2>__interrupt__;3>__interrupt__	
+c12_D1	12	scene_campus_classroom			1>c12_D2;2>c12_D2;3>c12_D2	
+c12_D2	12	scene_campus_gate_east	D		1>c12_D3;2>c12_D3;3>c12_D3	
+c12_D3	12	scene_campus_dorm			1>c13_D1;2>c13_D1;3>c13_D1	
+c13_D1	13	scene_city_1			1>c13_D2;2>c13_D2;3>c13_D2	
+c13_D2	13	scene_campus_gate_east	D		1>c13_D3;2>c13_D3;3>c13_D3	
+c13_D3	13	scene_city_1			1>__final__;2>__final__;3>__final__	
+c8_B4	8	scene_special_concert	B	c9_B1		when:System.Object[] fx:B.w=2,B.tr=1 set:ev_theatre
+c11_B4	11	scene_campus_dorm	B	c11_B3		when:System.Object[] fx:B.w=1,B.tr=2,B.t=-1 set:ev_rooftop
+c12_B4	12	scene_special_music_room	B	c13_B1		when:System.Object[] fx:B.w=2,B.tr=1 set:ev_piano
+c9_D4	9	scene_campus_dorm	D	c10_D1		when:System.Object[] fx:D.w=2,D.tr=1 set:ev_gta
+c10_D4	10	scene_city_luofu_plaza	D	c11_D1		when:System.Object[] fx:D.w=2,D.tr=1 set:ev_comic
+c7_C4	7	scene_special_music_room	C	c8_C1		when:System.Object[] fx:C.w=2,C.tr=1 set:ev_rehearsal
+c13_C4	13	scene_special_concert	C	c13_C3		when:System.Object[] fx:C.w=2,C.tr=1 set:ev_concert
+c11_dc1	11	scene_campus_office	he_jing	c11_dc2		set:talked_11
+c11_dc2	11	scene_campus_discipline	he_jing		1>c12_01;2>c11_dc3	
+c11_dc3	11	scene_campus_discipline	he_jing		1>__interrupt__;2>__interrupt__	
