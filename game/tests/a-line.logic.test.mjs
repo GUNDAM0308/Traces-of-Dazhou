@@ -58,7 +58,7 @@ const newRun = () => {
 const ids = Object.keys(J.NODES);
 const REAL = ids.filter(id => !/^c\d+_[BCDE]\d$/.test(id));   // 有正文的 A 线节点（66 个）
 const STUB = ids.filter(id => /^c\d+_[BCDE]\d$/.test(id));    // B/C/D/E 四线（各 21 个）
-check("A 线节点数 72（含 c10_02b、c5_06、c5_07、bd_01、三个延长节点、两个章节变体、两个兄弟场景、三个政教处节点）", REAL.length === 72, REAL.length);
+check("A 线节点数 75（含 c11_00 三问）含 c10_02b、c5_06、c5_07、bd_01、三个延长节点、两个章节变体、两个兄弟场景、三个政教处节点）", REAL.length === 75, REAL.length);
 check("B/C/D/E 四线共 91 个、都有正文", STUB.length === 91 && STUB.every(id => (J.STORY[id]?.text || []).length >= 4) &&
   ["B", "C", "D", "E"].every(r => STUB.filter(id => id.includes("_" + r)).length === { B: 24, C: 23, D: 23, E: 21 }[r]),
   STUB.length + " / " + ["B", "C", "D"].map(r => STUB.filter(id => id.includes("_" + r)).length).join(","));
@@ -78,11 +78,11 @@ check("所有出口指向存在的节点", dangling.length === 0, dangling.join(
 const byCh = {};
 ids.forEach(id => { const ch = J.NODES[id].ch; (byCh[ch] = byCh[ch] || []).push(id); });
 check("13 章齐备（bd_01 的 ch:0 不计）", Object.keys(byCh).filter(k => k !== "0").length === 13, Object.keys(byCh).join(","));
-check("每章 4–22 节点（第 7–13 章含四条支线）", Object.entries(byCh).every(([c, a]) => c === "0" || (a.length >= 4 && a.length <= 22)),
+check("每章 4–26 节点（第 7–13 章含四条支线）", Object.entries(byCh).every(([c, a]) => c === "0" || (a.length >= 4 && a.length <= 26)),
   Object.entries(byCh).map(([c, a]) => `${c}:${a.length}`).join(" "));
 
 const reach = new Set();
-const queue = [J.START_NODE, "c7_01", "c7_B1", "c7_C1", "c7_D1", "c7_E1", "c12_01", "c12_B1", "c12_C1", "c12_D1", "c12_E1"];
+const queue = [J.START_NODE, "c11_00", "c7_01", "c7_B1", "c7_C1", "c7_D1", "c7_E1", "c12_01", "c12_B1", "c12_C1", "c12_D1", "c12_E1"];
 while (queue.length) {
   const id = queue.pop();
   if (reach.has(id) || !J.NODES[id]) continue;
@@ -179,7 +179,7 @@ for (const [goal, map] of Object.entries(roads)) {
   const shown = ["麦恩莉", "黑色幽默", "开不了口", "普通朋友", "寂寞的季节", "最长的电影", "分裂", "结束……"];
   check("通关记录写进成就页", shown.every(n => page.includes(n)), shown.filter(n => !page.includes(n)).join(","));
   check("未达成的结局不泄露", !page.includes("Angel") && !page.includes("三人游"));
-  check("成就计数为 8/31", page.includes("8 / 31"), (page.match(/(\d+) \/ 31/) || [])[1]);
+  check("成就计数为 9/31（8 个结局 + 第一个选择）", page.includes("9 / 31"), (page.match(/(\d+) \/ 31/) || [])[1]);
 }
 if (found["07_A"]) {
   const r = found["07_A"];
@@ -241,16 +241,16 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
 {
   const run = newRun();
   run.s["flag.parent_aware"] = true;
-  run.s.par = 30;
+  run.s.par = 40;
   run.s.sus = 0;
   run.nodeId = "c11_04";
   const out = J.MODEL.enter(run, "__interrupt__");
-  check("家长门触发 07", out.ended === "07_A", JSON.stringify(out));
+  check("家长门触发 07（par 40）", out.ended === "07_A", JSON.stringify(out));
   const run2 = newRun();
   run2.s["flag.parent_aware"] = true;
-  run2.s.par = 31;
+  run2.s.par = 41;
   J.MODEL.enter(run2, "__interrupt__");
-  check("par 31 不触发家长门", !run2.ended, run2.endingKey);
+  check("par 41 不触发家长门", !run2.ended, run2.endingKey);
 }
 {
   const run = newRun();
