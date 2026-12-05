@@ -1,4 +1,4 @@
-﻿// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
+// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
 // 与 ui.logic.test.mjs 共用同一套最小 DOM 桩，只跑内联脚本的纯逻辑层。
 import fs from "node:fs";
 import vm from "node:vm";
@@ -132,21 +132,21 @@ check("21 个此前空置的场景全部用上", (() => {
   J.MODEL.enter(run, J.START_NODE);
   run.s["flag.route"] = "C";
   run.s["C.w"] = 0; run.s["C.tr"] = 0; J.MODEL.commit(run.s);
-  J.MODEL.enter(run, "c9_C1");
-  check("C 线好感不够时特殊事件整段跳过", run.nodeId === "c9_C1", run.nodeId);
+  J.MODEL.enter(run, "c9_C3");
+  check("C 线好感不够时特殊事件整段跳过", run.nodeId === "c9_C3", run.nodeId);
   const run2 = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
   run2.noInterlude = false;
   J.MODEL.enter(run2, J.START_NODE);
   run2.s["flag.route"] = "C";
   run2.s["C.w"] = 30; run2.s["C.tr"] = 10; J.MODEL.commit(run2.s);
-  J.MODEL.enter(run2, "c9_C1");
+  J.MODEL.enter(run2, "c9_C3");
   check("C 线好感够时先播「雨里的和声」", run2.nodeId === "c8_C4", run2.nodeId);
   const run3 = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
   run3.noInterlude = false;
   J.MODEL.enter(run3, J.START_NODE);
   run3.s["flag.route"] = "C";
   run3.s["C.w"] = 30; run3.s["C.tr"] = 10; J.MODEL.commit(run3.s);
-  J.MODEL.enter(run3, "c12_C1");
+  J.MODEL.enter(run3, "c12_C2");
   check("C 线好感够时先播校庆合唱（c11_C4）", run3.nodeId === "c11_C4", run3.nodeId);
 }
 
