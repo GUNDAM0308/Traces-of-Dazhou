@@ -149,6 +149,14 @@ check("21 个此前空置的场景全部用上", (() => {
   J.MODEL.enter(run3, "c12_C2");
   check("C 线好感够时先播校庆合唱（c11_C4）", run3.nodeId === "c11_C4", run3.nodeId);
 }
+{
+  // 所有 when 都必须是 [["键","比较","值"], …] 的扁平三元组；
+  // 多套一层方括号会让 all() 判成 false，特殊事件静默失效。
+  const bad = Object.values(J.NODES)
+    .filter(n => n.when && !(Array.isArray(n.when) && n.when.every(c => Array.isArray(c) && c.length === 3 && typeof c[0] === "string" && typeof c[1] === "string")))
+    .map(n => n.id);
+  check("所有 when 条件都是扁平三元组", bad.length === 0, bad.join(","));
+}
 
 // ---- 1. 逐条路线 ----
 // map 记录玩家在每个选择点的选项 id；未记录的节点取第一个可见项。
