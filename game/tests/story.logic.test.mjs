@@ -58,6 +58,7 @@ check("dispText 能把 {mother}/{father} 换成默认名", () => {
 
 check("改名后正文跟着变", () => {
   const run = J.makeRun({ playerName: "林", difficulty: "normal" });
+  run.noInterlude = true;
   run.names = { mother: "妈" };
   const s = J.dispText("{mother}：吃饭。", run);
   if (!s.startsWith("妈：")) throw new Error("存档内改名没生效：" + s);

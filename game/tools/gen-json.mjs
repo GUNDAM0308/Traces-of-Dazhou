@@ -36,8 +36,9 @@ const textStats = (() => {
   return { chars, lines };
 })();
 const isStubId = (id) => /^c\d+_[BCDE]\d$/.test(id);
+const isInterludeId = (id) => /^se_/.test(id);
 const routeIds = (suffix) =>
-  Object.keys(J.NODES).filter((id) => (suffix ? new RegExp("_" + suffix + "\\d+$").test(id) : !isStubId(id)));
+  Object.keys(J.NODES).filter((id) => (suffix ? new RegExp("_" + suffix + "\\d+$").test(id) : !isStubId(id) && !isInterludeId(id)));
 const routeStatus = (ids) => {
   const missing = ids.filter((id) => !J.STORY[id] || !J.STORY[id].text || J.STORY[id].text.length < 4);
   return missing.length ? `骨架：${missing.length} 个节点无正文` : "已有骨架正文";
@@ -226,6 +227,12 @@ const routes = (() => {
     C: { who: "周雨桐", nodes: idsC.length, status: routeStatus(idsC), ending_prefix: "_C", id_range: ["c7_C1", "c13_C3"] },
     D: { who: "陈小满", nodes: idsD.length, status: routeStatus(idsD), ending_prefix: "_D", id_range: ["c7_D1", "c13_D3"] },
     E: { who: "祁野", nodes: idsE.length, status: routeStatus(idsE), ending_prefix: "_E" },
+    scene_events: {
+      total: (J.INTERLUDES || []).length,
+      scene_interludes: (J.INTERLUDES || []).filter((e) => /^se_/.test(e.node)).length,
+      attach: "INTERLUDES：进入 at 节点前先播 node 一段，播过记 flag.itl_<id>",
+      rule: ["21 段纯场景插曲（原 21 个空置场景）在任何线都会播一次", "C 线两条特殊事件按 derived.affC ≥ 45 / ≥ 48 触发"]
+    },
     split: {
       at: "c6_05",
       rule: ["flag.route 已是 B/C/D → 直接进该线", "否则按 MODEL.routeOf：A 要 w≥3，B/C/D 要 w≥2 或 tr≥3，再取 aff 最高者", "都不满足 → A.w≥3 进 c7_01，否则跳过第 7 章到 c8_01"]

@@ -55,6 +55,7 @@ function section(t) { void t; }
 const S = () => J.Store.settings;
 const freshRun = (patch) => {
   const r = J.makeRun(Object.assign({ playerName: "林", difficulty: "normal", cheat: false }, patch || {}));
+  r.noInterlude = true;
   J.MODEL.enter(r, J.START_NODE);
   return r;
 };
@@ -193,6 +194,7 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
 {
   const run = freshRun();
   J.App.run = run; J.App.screen = "game";
+  run.noInterlude = true;
   J.MODEL.enter(run, "c1_02");
   const node = J.NODES[run.nodeId];
   const total = J.totalLines(run);
@@ -207,6 +209,7 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
 {
   const run = freshRun();
   J.App.run = run; J.App.screen = "game";
+  run.noInterlude = true;
   J.MODEL.enter(run, "c1_02");
   J.MODEL.pick(run, 0);
   if (J.NODES[run.nodeId] && J.NODES[run.nodeId].choices) J.MODEL.pick(run, 0);

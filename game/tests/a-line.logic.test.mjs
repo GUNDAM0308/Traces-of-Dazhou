@@ -1,4 +1,4 @@
-// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
+﻿// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
 // 与 ui.logic.test.mjs 共用同一套最小 DOM 桩，只跑内联脚本的纯逻辑层。
 import fs from "node:fs";
 import vm from "node:vm";
@@ -50,17 +50,21 @@ const check = (name, cond, detail = "") => {
 
 const newRun = () => {
   const run = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
+  run.noInterlude = true;
+  run.noInterlude = true;  /* 逐节点断言时关掉场景插曲，插曲另有专门用例 */
   J.MODEL.enter(run, J.START_NODE);
   return run;
 };
 
 // ---- 0. 图结构 ----
 const ids = Object.keys(J.NODES);
-const REAL = ids.filter(id => !/^c\d+_[BCDE]\d$/.test(id));   // 有正文的 A 线节点（66 个）
-const STUB = ids.filter(id => /^c\d+_[BCDE]\d$/.test(id));    // B/C/D/E 四线（各 21 个）
+const SE = ids.filter(id => /^se_/.test(id));                 // 场景插曲（21 个空场景各一段）
+const REAL = ids.filter(id => !/^c\d+_[BCDE]\d$/.test(id) && !/^se_/.test(id));   // 有正文的 A 线节点
+const STUB = ids.filter(id => /^c\d+_[BCDE]\d$/.test(id));    // B/C/D/E 四线
+check("场景插曲 21 个（不留空场景）", SE.length === 21 && SE.every(id => (J.STORY[id]?.text || []).length >= 6), SE.length);
 check("A 线节点数 75（含 c11_00 三问）含 c10_02b、c5_06、c5_07、bd_01、三个延长节点、两个章节变体、两个兄弟场景、三个政教处节点）", REAL.length === 75, REAL.length);
-check("B/C/D/E 四线共 91 个、都有正文", STUB.length === 91 && STUB.every(id => (J.STORY[id]?.text || []).length >= 4) &&
-  ["B", "C", "D", "E"].every(r => STUB.filter(id => id.includes("_" + r)).length === { B: 24, C: 23, D: 23, E: 21 }[r]),
+check("B/C/D/E 四线共 93 个、都有正文", STUB.length === 93 && STUB.every(id => (J.STORY[id]?.text || []).length >= 4) &&
+  ["B", "C", "D", "E"].every(r => STUB.filter(id => id.includes("_" + r)).length === { B: 24, C: 25, D: 23, E: 21 }[r]),
   STUB.length + " / " + ["B", "C", "D"].map(r => STUB.filter(id => id.includes("_" + r)).length).join(","));
 const dangling = [];
 for (const [id, n] of Object.entries(J.NODES)) {
@@ -82,7 +86,8 @@ check("每章 4–26 节点（第 7–13 章含四条支线）", Object.entries(
   Object.entries(byCh).map(([c, a]) => `${c}:${a.length}`).join(" "));
 
 const reach = new Set();
-const queue = [J.START_NODE, "c11_00", "c7_01", "c7_B1", "c7_C1", "c7_D1", "c7_E1", "c12_01", "c12_B1", "c12_C1", "c12_D1", "c12_E1"];
+const queue = [J.START_NODE, "c11_00", "c7_01", "c7_B1", "c7_C1", "c7_D1", "c7_E1", "c12_01", "c12_B1", "c12_C1", "c12_D1", "c12_E1"]
+  .concat((J.INTERLUDES || []).map(e => e.node));  /* 插曲节点由 MODEL.enter 按 at 动态插入，图上没有静态入边 */
 while (queue.length) {
   const id = queue.pop();
   if (reach.has(id) || !J.NODES[id]) continue;
@@ -100,6 +105,50 @@ while (queue.length) {
 ["c11_dc1", "c11_dc2", "c11_dc3"].forEach(x => reach.add(x));
 check("图结构上无孤立节点", reach.size === ids.length,
   `${reach.size}/${ids.length} 缺 ${ids.filter(i => !reach.has(i)).join(",")}`);
+
+// ---- 0.5 场景插曲与 C 线特殊事件 ----
+check("插曲表 23 条（21 段场景 + C 线两个特殊事件），节点与场景都在册",
+  (J.INTERLUDES || []).length === 23 && J.INTERLUDES.every(e => J.STORY[e.node] && J.SCENE_LABEL[J.NODES[e.node].scene]),
+  (J.INTERLUDES || []).length);
+check("21 个此前空置的场景全部用上", (() => {
+  const usedScenes = new Set(J.INTERLUDES.filter(e => /^se_/.test(e.node)).map(e => J.NODES[e.node].scene));
+  return usedScenes.size === 21 && SE.every(id => usedScenes.has(J.NODES[id].scene));
+})(), SE.length);
+{
+  const run = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
+  run.noInterlude = false;
+  J.MODEL.enter(run, J.START_NODE);
+  run.s["flag.route"] = "A";
+  J.MODEL.enter(run, "c1_02");
+  check("进 c1_02 前先播一食堂一层的插曲", run.nodeId === "se_01", run.nodeId);
+  for (let i = 0; i < 40 && run.nodeId !== "c1_02"; i++) J.MODEL.advance(run);
+  check("插曲播完回到 c1_02", run.nodeId === "c1_02", run.nodeId);
+  J.MODEL.enter(run, "c1_02");
+  check("插曲只播一次（回头再进不再插）", run.nodeId === "c1_02", run.nodeId);
+}
+{
+  const run = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
+  run.noInterlude = false;
+  J.MODEL.enter(run, J.START_NODE);
+  run.s["flag.route"] = "C";
+  run.s["C.w"] = 0; run.s["C.tr"] = 0; J.MODEL.commit(run.s);
+  J.MODEL.enter(run, "c9_C1");
+  check("C 线好感不够时特殊事件整段跳过", run.nodeId === "c9_C1", run.nodeId);
+  const run2 = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
+  run2.noInterlude = false;
+  J.MODEL.enter(run2, J.START_NODE);
+  run2.s["flag.route"] = "C";
+  run2.s["C.w"] = 30; run2.s["C.tr"] = 10; J.MODEL.commit(run2.s);
+  J.MODEL.enter(run2, "c9_C1");
+  check("C 线好感够时先播「雨里的和声」", run2.nodeId === "c8_C4", run2.nodeId);
+  const run3 = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
+  run3.noInterlude = false;
+  J.MODEL.enter(run3, J.START_NODE);
+  run3.s["flag.route"] = "C";
+  run3.s["C.w"] = 30; run3.s["C.tr"] = 10; J.MODEL.commit(run3.s);
+  J.MODEL.enter(run3, "c12_C1");
+  check("C 线好感够时先播校庆合唱（c11_C4）", run3.nodeId === "c11_C4", run3.nodeId);
+}
 
 // ---- 1. 逐条路线 ----
 // map 记录玩家在每个选择点的选项 id；未记录的节点取第一个可见项。
@@ -406,6 +455,7 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
   J.Store.settings.playerName = "林一舟";
   check("生日在九月 → 落在第 1 章", J.dateOfNode({ id: "bd_01" }) === "9 月 3 日", J.dateOfNode({ id: "bd_01" }));
   const run = J.makeRun({ name: "林一舟", difficulty: "normal", cheat: false });
+  run.noInterlude = true;
   J.MODEL.enter(run, "c1_01");
   check("九月生日时第 1 章先进入 bd_01", J.MODEL.nextOf(run, J.NODES["c1_01"]) === "bd_01", J.MODEL.nextOf(run, J.NODES["c1_01"]));
   J.MODEL.advance(run);
@@ -415,6 +465,7 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
 
   J.Store.settings.playerBirthday = "2010-01-05";
   const run2 = J.makeRun({ name: "林一舟", difficulty: "normal", cheat: false });
+  run2.noInterlude = true;
   J.MODEL.enter(run2, "c1_01");
   check("一月生日不在第 1 章插剧情", J.MODEL.nextOf(run2, J.NODES["c1_01"]) === "c1_02", J.MODEL.nextOf(run2, J.NODES["c1_01"]));
 
@@ -429,6 +480,7 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
 {
   const mk = (diff) => {
     const r = J.makeRun({ playerName: "林一舟", difficulty: diff, cheat: false });
+  r.noInterlude = true;
     J.MODEL.enter(r, J.START_NODE);
     return r;
   };
@@ -530,6 +582,7 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
 {
   const mk = (diff) => {
     const r = J.makeRun({ playerName: "林一舟", difficulty: diff || "normal", cheat: false });
+  r.noInterlude = true;
     J.MODEL.enter(r, J.START_NODE);
     return r;
   };
@@ -999,6 +1052,7 @@ check("强制结局列全 26 个", J.FORCE_ENDINGS.length === 26 && J.FORCE_ENDI
   const confChoice = (J.NODES[confNode].choices || []).findIndex(c => c.fx && c.fx.conf);
   const runTo = (diff) => {
     const r = J.makeRun({ difficulty: diff });
+  r.noInterlude = true;
     r.s["B.w"] = 8; r.s["B.tr"] = 6;              // B 好感 74
     r.s["A.w"] = 7; r.s["A.tr"] = 4;              // A 好感 61，可表白
     J.MODEL.enter(r, confNode);
@@ -1015,16 +1069,19 @@ check("强制结局列全 26 个", J.FORCE_ENDINGS.length === 26 && J.FORCE_ENDI
   check("简单难度嫉妒涨得更慢", re.s.jeal < rn.s.jeal, re.s.jeal);
 
   const rj = J.makeRun({ cheat: false });
+  rj.noInterlude = true;
   rj.s.jeal = 35;
   J.MODEL.enter(rj, "c8_01");
   check("嫉妒到 30 会触发「她问起」", !!rj.s["flag.ev_rival_glance"], rj.s["flag.ev_rival_glance"]);
   check("反应落在当前攻略对象身上（隔阂 +1）", (rj.s["A.t"] || 0) >= 1, rj.s["A.t"]);
 
   const rt = J.makeRun({ cheat: false });
+  rt.noInterlude = true;
   rt.s.jeal = 50;
   check("A 线第 9 章篇名随嫉妒变化", J.chapterTitle(9, rt) === "租房合同·三个人", J.chapterTitle(9, rt));
 
   const rs = J.makeRun({ cheat: false });
+  rs.noInterlude = true;
   rs.s.jeal = 42;
   J.MODEL.end(rs, "03_A");
   check("总结页列出嫉妒", J.endSummary(rs).includes("嫉妒"), "");
@@ -1049,6 +1106,7 @@ check("强制结局列全 26 个", J.FORCE_ENDINGS.length === 26 && J.FORCE_ENDI
   check("普通对话分布够广", nodesWithTalk.size >= 15, nodesWithTalk.size);
   check("普通对话不设 flag、不设大数值", withSet.length === 0, withSet.slice(0, 3).join(",") || "ok");
   const runTalk = J.makeRun({ playerName: "林" });
+  runTalk.noInterlude = true;
   J.MODEL.enter(runTalk, "c1_01");
   const before = runTalk.nodeId;
   const d = J.MODEL.visible(J.NODES["c1_01"], runTalk).find(c => c.to === "#stay");
@@ -1060,7 +1118,8 @@ check("强制结局列全 26 个", J.FORCE_ENDINGS.length === 26 && J.FORCE_ENDI
 
 const failed = results.filter(r => !r.ok);
 
-  const mkx = d => { const r = J.makeRun({ playerName: "林", difficulty: d }); J.MODEL.enter(r, J.START_NODE); return r; };
+  const mkx = d => { const r = J.makeRun({ playerName: "林", difficulty: d });
+  r.noInterlude = true; J.MODEL.enter(r, J.START_NODE); return r; };
   /* 难度对 B/C/D/E 同样生效（此前只写死了 A） */
   for (const who of ["B", "C", "D", "E"]) {
     const r = mkx("hard");
