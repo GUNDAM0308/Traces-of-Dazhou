@@ -10,10 +10,10 @@
       "二十二级楼梯",
       "翠屏山下的我们"
     ],
-    "version": "rc.1.8",
+    "version": "rc.1.9",
     "version_scheme": "阶段.主版本.构建号；构建号 = changelog 条目数；阶段常量 STAGE",
     "stage": "rc",
-    "changelog_entries": 80,
+    "changelog_entries": 81,
     "spec_version": "5.0",
     "timeline": "2026-2029",
     "main_campus": "翠屏校区",
@@ -1821,13 +1821,15 @@
     "A": {
       "who": "赵清和",
       "nodes": 75,
+      "chars": 45235,
       "status": "正文完整",
-      "ending_prefix": ""
+      "ending_prefix": "_A"
     },
     "B": {
       "who": "绫见澪",
       "nodes": 24,
-      "status": "已有骨架正文",
+      "chars": 9370,
+      "status": "正文完整",
       "ending_prefix": "_B",
       "id_range": [
         "c7_B1",
@@ -1837,7 +1839,8 @@
     "C": {
       "who": "周雨桐",
       "nodes": 25,
-      "status": "已有骨架正文",
+      "chars": 7676,
+      "status": "正文完整",
       "ending_prefix": "_C",
       "id_range": [
         "c7_C1",
@@ -1847,7 +1850,8 @@
     "D": {
       "who": "陈小满",
       "nodes": 23,
-      "status": "已有骨架正文",
+      "chars": 7490,
+      "status": "正文完整",
       "ending_prefix": "_D",
       "id_range": [
         "c7_D1",
@@ -1857,9 +1861,11 @@
     "E": {
       "who": "祁野",
       "nodes": 21,
-      "status": "已有骨架正文",
+      "chars": 1793,
+      "status": "正文完整",
       "ending_prefix": "_E"
     },
+    "note": "A / B / C / D / E 是五条并列的人物线，没有主线／支线之分；第 1–6 章共用，第 6 章末按选择分线",
     "scene_events": {
       "total": 23,
       "scene_interludes": 21,

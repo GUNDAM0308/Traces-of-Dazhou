@@ -4,7 +4,7 @@
 
 单文件、可离线运行的视觉小说 / 互动叙事游戏。全部剧情、系统、场景绘制都写在一个 `index.html` 里，双击就能玩，不需要安装、不需要联网。
 
-**当前版本：`rc.1.8`（候选版）** · 13 章 · 7 万字 · 5 条人物线 · 25 个结局 · 四档难度
+**当前版本：`rc.1.9`（候选版）** · 13 章 · 7 万字 · 5 条人物线 · 25 个结局 · 四档难度
 
 ---
 
@@ -13,7 +13,7 @@
 | 方式 | 做法 |
 |---|---|
 | 直接玩 | 下载本仓库，双击 `game/index.html` |
-| 下载发行版 | 到 [Releases](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases) 取 `v.rc.1.8` 的 `index.html` 或整包 zip |
+| 下载发行版 | 到 [Releases](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases) 取 `v.rc.1.9` 的 `index.html` 或整包 zip |
 | 想改剧情 | 见下方「开发」——`game/index.html` 是唯一真源 |
 | 想看历史版本 | [历史版本归档发布页](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases/tag/archive) 里有 61 个版本的 `index.html` |
 
@@ -101,7 +101,7 @@ node tests/ui.logic.test.mjs        # 63  项：设置、存档、成就、回�
 ### 发布
 
 ```bash
-git tag rc.1.8 && git push origin rc.1.8
+git tag rc.1.9 && git push origin rc.1.9
 ```
 
 推 `rc.*` 或 `v*` 标签会触发 `.github/workflows/release.yml`：打包 `dist/Traces-of-Dazhou-<tag>.zip`（游戏 + README + 玩家版设定 + 数据），发布 Release，并顺手刷新 `archive` 归档页。

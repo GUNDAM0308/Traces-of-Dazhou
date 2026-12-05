@@ -41,8 +41,13 @@ const routeIds = (suffix) =>
   Object.keys(J.NODES).filter((id) => (suffix ? new RegExp("_" + suffix + "\\d+$").test(id) : !isStubId(id) && !isInterludeId(id)));
 const routeStatus = (ids) => {
   const missing = ids.filter((id) => !J.STORY[id] || !J.STORY[id].text || J.STORY[id].text.length < 4);
-  return missing.length ? `骨架：${missing.length} 个节点无正文` : "已有骨架正文";
+  return missing.length ? `骨架：${missing.length} 个节点无正文` : "正文完整";
 };
+const routeChars = (ids) =>
+  ids.reduce((sum, id) => {
+    const t = J.STORY[id];
+    return sum + (t && Array.isArray(t.text) ? t.text.join("").length : 0);
+  }, 0);
 
 const legacy = ["D:/戛云旧迹/json.txt", "D:/戛云旧迹/json.json"].find((p) => fs.existsSync(p));
 const old = JSON.parse(fs.readFileSync(legacy, "utf8"));
@@ -229,11 +234,12 @@ const routes = (() => {
   const idsD = routeIds("D");
   const idsE = routeIds("E");
   return {
-    A: { who: "赵清和", nodes: idsA.length, status: "正文完整", ending_prefix: "" },
-    B: { who: "绫见澪", nodes: idsB.length, status: routeStatus(idsB), ending_prefix: "_B", id_range: ["c7_B1", "c13_B3"] },
-    C: { who: "周雨桐", nodes: idsC.length, status: routeStatus(idsC), ending_prefix: "_C", id_range: ["c7_C1", "c13_C3"] },
-    D: { who: "陈小满", nodes: idsD.length, status: routeStatus(idsD), ending_prefix: "_D", id_range: ["c7_D1", "c13_D3"] },
-    E: { who: "祁野", nodes: idsE.length, status: routeStatus(idsE), ending_prefix: "_E" },
+    A: { who: "赵清和", nodes: idsA.length, chars: routeChars(idsA), status: routeStatus(idsA), ending_prefix: "_A" },
+    B: { who: "绫见澪", nodes: idsB.length, chars: routeChars(idsB), status: routeStatus(idsB), ending_prefix: "_B", id_range: ["c7_B1", "c13_B3"] },
+    C: { who: "周雨桐", nodes: idsC.length, chars: routeChars(idsC), status: routeStatus(idsC), ending_prefix: "_C", id_range: ["c7_C1", "c13_C3"] },
+    D: { who: "陈小满", nodes: idsD.length, chars: routeChars(idsD), status: routeStatus(idsD), ending_prefix: "_D", id_range: ["c7_D1", "c13_D3"] },
+    E: { who: "祁野", nodes: idsE.length, chars: routeChars(idsE), status: routeStatus(idsE), ending_prefix: "_E" },
+    note: "A / B / C / D / E 是五条并列的人物线，没有主线／支线之分；第 1–6 章共用，第 6 章末按选择分线",
     scene_events: {
       total: (J.INTERLUDES || []).length,
       scene_interludes: (J.INTERLUDES || []).filter((e) => /^se_/.test(e.node)).length,
