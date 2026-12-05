@@ -61,10 +61,22 @@ for (let ch = 1; ch <= 13; ch++) {
   });
 }
 
+/* 这几条节点的入口是代码里的条件跳转，不在 next / nextWhen / choices 里；
+   标出来，免得把 JSON 当唯一数据源的读者判成死节点 */
+const CODE_ENTRY = {
+  c11_00: "enter(c11_01) 拦截：已看节点 ≥3 且第 4–10 章一个都没走过时插入（跳章补正）",
+  c11_00b: "由 c11_00 的 next 进入",
+  c11_00c: "由 c11_00b 的 next 进入",
+  c11_dc1: "enter(c11_01) 拦截：exposeKind = discipline 且未记过时改道（政教处分流）",
+  c11_dc2: "由 c11_dc1 的 next 进入",
+  c11_dc3: "由 c11_dc2 的 next 进入"
+};
+
 const nodes = {};
 for (const id of Object.keys(J.NODES)) {
   const n = J.NODES[id];
   const o = { chapter: n.ch, scene: n.scene, at: n.at || [] };
+  if (CODE_ENTRY[id]) { o.entry = "code"; o.entry_note = CODE_ENTRY[id]; }
   if (n.stub) o.stub = true;
   if (n.next) o.next = n.next;
   if (n.nextWhen) o.nextWhen = n.nextWhen;
@@ -232,7 +244,6 @@ const out = {
   others: old.others,
   world: old.world,
   scenes,
-  npc_zones: old.npc_zones,
   variables,
   routes,
   chapters,

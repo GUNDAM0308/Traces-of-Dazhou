@@ -1,4 +1,4 @@
-﻿// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
+// A 线逻辑验收：节点图完整性 + 七个结局的路线 + 门控/一次性/判定边界/存档往返。
 // 与 ui.logic.test.mjs 共用同一套最小 DOM 桩，只跑内联脚本的纯逻辑层。
 import fs from "node:fs";
 import vm from "node:vm";
@@ -671,7 +671,7 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
   check("D 好感够时第 6 章分流到 D 线", J.MODEL.nextOf(d, J.NODES["c6_05"]) === "c7_D1");
   const t7 = newRun();
   t7.s["flag.route"] = "B";
-  check("个人线不显示章节名", J.chapterTitle(7, t7) === "" && J.chapterTitle(9, t7) === "" && J.chapterTitle(6, t7) !== "");
+  check("个人线按线路显示篇名", J.chapterTitle(7, t7) === J.ROUTE_TITLES[7].B[0] && J.chapterTitle(9, t7) === J.ROUTE_TITLES[9].B[0] && J.chapterTitle(6, t7) !== "");
 }
 
 
@@ -1022,7 +1022,7 @@ check("强制结局列全 26 个", J.FORCE_ENDINGS.length === 26 && J.FORCE_ENDI
 
   const rt = J.makeRun({ cheat: false });
   rt.s.jeal = 50;
-  check("嫉妒高也不再改个人线篇名", J.chapterTitle(9, rt) === "", J.chapterTitle(9, rt));
+  check("A 线第 9 章篇名随嫉妒变化", J.chapterTitle(9, rt) === "租房合同·三个人", J.chapterTitle(9, rt));
 
   const rs = J.makeRun({ cheat: false });
   rs.s.jeal = 42;

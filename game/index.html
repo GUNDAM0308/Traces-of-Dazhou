@@ -955,27 +955,6 @@ function outLine(nodeId, choiceId) {
 }
 
 const CHAPTER_VARIANTS = {
-  7: [{ when: [["flag.route", "==", "B"]], name: "电影票根·后排", note: "琴房的门没关严" },
-      { when: [["flag.route", "==", "C"]], name: "电影票根·一群人", note: "她说人多才热闹" },
-      { when: [["flag.route", "==", "D"]], name: "电影票根·看台", note: "球赛散场，票是捡的" }],
-  8: [{ when: [["flag.route", "==", "B"]], name: "补课名单·琴房", note: "名单上没有她" },
-      { when: [["flag.route", "==", "C"]], name: "补课名单·麦克风", note: "她在准备一场演出" },
-      { when: [["flag.route", "==", "D"]], name: "补课名单·球场", note: "她要去打一场比赛" }],
-  9: [{ when: [["flag.route", "==", "B"]], name: "租房合同·隔壁", note: "隔着一堵墙" },
-      { when: [["flag.route", "==", "C"]], name: "租房合同·天台", note: "她把音箱搬上去了" },
-      { when: [["flag.route", "==", "D"]], name: "租房合同·走廊", note: "她坐在地上系鞋带" }],
-  10: [{ when: [["flag.route", "==", "B"]], name: "倒计时·八音盒", note: "发条快断了" },
-       { when: [["flag.route", "==", "C"]], name: "倒计时·侧幕", note: "台上灯还亮着" },
-       { when: [["flag.route", "==", "D"]], name: "倒计时·围巾", note: "她说是顺便带的" }],
-  11: [{ when: [["flag.route", "==", "B"]], name: "情况说明·一张琴谱", note: "背面是铅笔字" },
-       { when: [["flag.route", "==", "C"]], name: "情况说明·两张海报", note: "都印着她的名字" },
-       { when: [["flag.route", "==", "D"]], name: "情况说明·一瓶水", note: "还没开封" }],
-  12: [{ when: [["flag.route", "==", "B"]], name: "准考证·空琴房", note: "琴盖合着" },
-       { when: [["flag.route", "==", "C"]], name: "准考证·合唱谱", note: "第七页折了角" },
-       { when: [["flag.route", "==", "D"]], name: "准考证·加时", note: "她说再踢五分钟" }],
-  13: [{ when: [["flag.route", "==", "B"]], name: "回程票·末班车", note: "站牌下只有两个人" },
-       { when: [["flag.route", "==", "C"]], name: "回程票·返场", note: "她说明年还有一场" },
-       { when: [["flag.route", "==", "D"]], name: "回程票·加时", note: "比分停在二比二" }],
   3: [{ when: [["sus", ">=", 20]], name: "排名表·被划掉的名字", note: "走廊里有人认得你了" }],
   6: [{ when: [["A.w", ">=", 3]], name: "节目单·第七个", note: "台下第一排" },
       { when: [["A.w", "<", 3]], name: "节目单·没有人看", note: "球场那边" }],
@@ -1017,7 +996,6 @@ function routeOfRun(run) {
   return r && r !== "none" ? r : "";
 }
 function chapterTitle(ch, run) {
-  if (ch >= 7) return "";
   const rt = routeOfRun(run), pair = rt && ROUTE_TITLES[ch] && ROUTE_TITLES[ch][rt];
   if (pair) return pair[0];
   const list = CHAPTER_VARIANTS[ch];
@@ -1025,7 +1003,6 @@ function chapterTitle(ch, run) {
   return CHAPTERS[ch] || "";
 }
 function chapterNote(ch, run) {
-  if (ch >= 7) return "";
   const rt = routeOfRun(run), pair = rt && ROUTE_TITLES[ch] && ROUTE_TITLES[ch][rt];
   if (pair) return pair[1];
   const list = CHAPTER_VARIANTS[ch];
@@ -1043,6 +1020,7 @@ const CHAPTERS = {
 
 /* 更新日志：版本号 = <阶段>.<期号>.<条目数>，条目数由本表自动得出 */
 const CHANGELOG = [
+  {"at":"2026.12.05 20:55","stage":"rc","level":"minor","title":"rc.1.2：接上第 7–13 章的篇名与几处没接线数据","items":["去掉了 chapterTitle / chapterNote 里「第 7 章起直接返回空」的提前返回：第 7–13 章现在按 flag.route 显示 ROUTE_TITLES 的线路篇名（B/C/D 各一套、E 线七条），A 线则按 CHAPTER_VARIANTS 的统计条件显示变体名，最后才退回 CHAPTERS","CHAPTER_VARIANTS 里 7–13 章原本写了两个重名键（先 B/C/D 后 A），后者覆盖前者，已合并成一份；相应放宽两条测试断言（原来断言「个人线不显示章名」）","JSON 里给 6 个只由代码条件跳转进入的节点（c11_00/c11_00b/c11_00c 跳章补正、c11_dc1/dc2/dc3 政教处分流）加了 entry: \"code\" 与 entry_note，用 JSON 当唯一数据源时不会再被误判成死节点","删掉 JSON 里没人消费的 npc_zones（九个分区的角色说明已与实际人物表对不上）","设定文档-开发者版同步到 rc.1.1/rc.1.2：正文体量、成就 32 项、a-line 267 条、章节头一节从「已知问题」改成「已修」"]},
   {"at":"2026.12.05 20:40","stage":"rc","level":"minor","title":"rc.1.1：按查错报告修机制与剧情硬伤","items":["机制 15 处：E 线入口 40→10（此前整条 E 线在正常流程里走不到）、结局 09 保护线 700→660 且判定挪到 04_1 之后、成就总数 31→32、存档加版本号与旧档迁移、重置进度提示写明「含成就」、简单难度放开 07_* 与 08、读档后复位自动暂停、同名成就认自定义名、成就页写明 07/08 需普通及以上","第 7–13 章时间线：情人节去掉「星期天」、集训统一「八月一号走／三十一号回来」、c8_03 重复的送行段删除、高考前夜改出租屋、倒计时天数与校历对齐、开学报到与补课不再来回跳","第 1–6 章硬伤：陈小满座位、晚自习前后、英语分数、高一班号、医务室外的时间线、出租屋与母亲陪同不再矛盾，县医院统一为县中心医院，父亲的「工地」统一为「项目现场」","C 线统一为音乐（排练室、谱架、琴盒、联考曲目），剔掉残留的画具与画室；A 线班级线定为「主角二班、赵清和三班，二/三班同为竞赛班，一班次一级，四五六为清北班」","结局 08 重写为「私奔」正文；c13 的 B/C/D 三条不再替玩家先填「北京」志愿；D 线表姐统一在成都，删掉不存在的「体校退学通知」；毕业照里赵清和改到隔壁班队列","E 线（祁野）保持男性设定不变；修回一处被误改的何静称呼","正文 70,881 → 70,951 字；测试仍为 a-line 267、story 11、ui 55，全绿"]},
   {"at":"2026.12.05 19:30","stage":"rc","level":"major","title":"进入 RC：正文七万字，主线与三条支线全部补厚","items":["正文总量 12,782 → 70,881 字：A 线第 3–13 章逐章扩写到 2,500–4,000 字（3:3123、4:2823、5:2631、6:2525、7:3002、8:3083、9:3243、10:2952、11:3753、12:3039、13:3025）","B/C/D 三条支线 70 个节点补厚到 250–406 字（B 9,386 / C 7,167 / D 7,459）；修掉只写「：台词」不说说话人的对白行，父母统一用 {mother} / {father} 占位符","成就补上 id 2「分岔口：做出第一个选择」，31 项全部登记，成就页改显示 9 / 31","实现 c11_00 跳章补正三问（c11_00 → c11_00b → c11_00c，九个选项按设计稿 §7.2 给值），只在「没走过第 4–10 章」时触发，正常流程不污染数值","家长门阈值 30 → 40：DATA.ending_logic、四档难度 parThr、结局说明与 a-line 断言同步改口","测试同步扩到 a-line 267 项、story 11 项、ui 55 项，全绿；E 线 21 个节点仍是二期骨架（1,729 字）"]},
   {"at":"2026.12.05 15:56","stage":"beta","level":"minor","title":"小章标准：50 句对白 + 30 行环境","items":["定标准：每个节点 ≥50 句对白、≥30 行环境与内心，合计 85 行上下","样板：c1_04 窗台一节做到 98 行（66 句对白 / 32 行环境），人物加了陈小满、刘一鸣、周雨桐进出，事件推进到「换元那道题」与「别跟我妈说」","新增 tools/_dlg.mjs：逐节点统计对白与环境行数，输出各章区间与达标数，作为扩写的验收尺"]},
