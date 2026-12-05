@@ -27,8 +27,8 @@
         10,
         18
       ],
-      "total_chars": 41637,
-      "total_lines": 2560,
+      "total_chars": 42731,
+      "total_lines": 2590,
       "forbidden": [
         "数值写进台词",
         "旁白替人物总结",
@@ -7712,7 +7712,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "Angel",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "Angel",
+                                                                                                                                          "key": "01",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "01",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "01",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -7965,7 +7973,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "黑色幽默",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "黑色幽默",
+                                                                                                                                          "key": "02",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "02",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "02",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -8218,7 +8234,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "开不了口",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "开不了口",
+                                                                                                                                          "key": "03",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "03",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "03",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -8471,7 +8495,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "最长的电影",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "最长的电影",
+                                                                                                                                          "key": "07",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "07",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "07",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -8726,7 +8758,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "麦恩莉",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "麦恩莉",
+                                                                                                                                          "key": "01_B",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "01_B",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "01_B",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -8782,10 +8822,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "01_B",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "01_B",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "01_B",
                                                                                               "text": true
@@ -8979,7 +9019,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "彩虹",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "彩虹",
+                                                                                                                                          "key": "02_B",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "02_B",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "02_B",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -9035,10 +9083,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "02_B",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "02_B",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "02_B",
                                                                                               "text": true
@@ -9232,7 +9280,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "水星记",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "水星记",
+                                                                                                                                          "key": "03_B",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "03_B",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "03_B",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -9288,10 +9344,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "03_B",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "03_B",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "03_B",
                                                                                               "text": true
@@ -9485,7 +9541,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "搁浅",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "搁浅",
+                                                                                                                                          "key": "07_B",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "07_B",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "07_B",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -9541,10 +9605,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "07_B",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "07_B",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "07_B",
                                                                                               "text": true
@@ -9740,7 +9804,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "特别的人",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "特别的人",
+                                                                                                                                          "key": "01_C",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "01_C",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "01_C",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -9796,10 +9868,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "01_C",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "01_C",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "01_C",
                                                                                               "text": true
@@ -9993,7 +10065,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "流沙",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "流沙",
+                                                                                                                                          "key": "02_C",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "02_C",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "02_C",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -10049,10 +10129,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "02_C",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "02_C",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "02_C",
                                                                                               "text": true
@@ -10246,7 +10326,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "晴天",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "晴天",
+                                                                                                                                          "key": "03_C",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "03_C",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "03_C",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -10302,10 +10390,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "03_C",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "03_C",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "03_C",
                                                                                               "text": true
@@ -10499,7 +10587,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "枫",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "枫",
+                                                                                                                                          "key": "07_C",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "07_C",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "07_C",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -10555,10 +10651,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "07_C",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "07_C",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "07_C",
                                                                                               "text": true
@@ -10754,7 +10850,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "交换余生",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "交换余生",
+                                                                                                                                          "key": "01_D",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "01_D",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "01_D",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -10810,10 +10914,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "01_D",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "01_D",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "01_D",
                                                                                               "text": true
@@ -11007,7 +11111,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "Melody",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "Melody",
+                                                                                                                                          "key": "02_D",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "02_D",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "02_D",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -11063,10 +11175,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "02_D",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "02_D",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "02_D",
                                                                                               "text": true
@@ -11260,7 +11372,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "蒲公英的约定",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "蒲公英的约定",
+                                                                                                                                          "key": "03_D",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "03_D",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "03_D",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -11316,10 +11436,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "03_D",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "03_D",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "03_D",
                                                                                               "text": true
@@ -11513,7 +11633,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "十七岁",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "十七岁",
+                                                                                                                                          "key": "07_D",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "07_D",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "07_D",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -11569,10 +11697,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "07_D",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "07_D",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "07_D",
                                                                                               "text": true
@@ -11768,7 +11896,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "不必解释的人",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "不必解释的人",
+                                                                                                                                          "key": "01_E",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "01_E",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "01_E",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -11824,10 +11960,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "01_E",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "01_E",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "01_E",
                                                                                               "text": true
@@ -12021,7 +12157,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "同一把伞",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "同一把伞",
+                                                                                                                                          "key": "02_E",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "02_E",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "02_E",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -12077,10 +12221,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "02_E",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "02_E",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "02_E",
                                                                                               "text": true
@@ -12274,7 +12418,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "并排的两个人",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "并排的两个人",
+                                                                                                                                          "key": "03_E",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "03_E",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "03_E",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -12330,10 +12482,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "03_E",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "03_E",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "03_E",
                                                                                               "text": true
@@ -12527,7 +12679,15 @@
                                                                                                                                 "name": {
                                                                                                                                   "name": {
                                                                                                                                     "name": {
-                                                                                                                                      "name": "那年六月",
+                                                                                                                                      "name": {
+                                                                                                                                        "name": {
+                                                                                                                                          "name": "那年六月",
+                                                                                                                                          "key": "07_E",
+                                                                                                                                          "text": false
+                                                                                                                                        },
+                                                                                                                                        "key": "07_E",
+                                                                                                                                        "text": false
+                                                                                                                                      },
                                                                                                                                       "key": "07_E",
                                                                                                                                       "text": false
                                                                                                                                     },
@@ -12583,10 +12743,10 @@
                                                                                                     "text": false
                                                                                                   },
                                                                                                   "key": "07_E",
-                                                                                                  "text": false
+                                                                                                  "text": true
                                                                                                 },
                                                                                                 "key": "07_E",
-                                                                                                "text": false
+                                                                                                "text": true
                                                                                               },
                                                                                               "key": "07_E",
                                                                                               "text": true
