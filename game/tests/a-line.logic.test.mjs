@@ -402,11 +402,11 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
   check("游戏屏渲染当前节点正文", gameHtml.includes(J.STORY.c1_02.text[0].slice(0, 12)), gameHtml.slice(0, 80));
   // galgame：选项在最后一句之后才出现
   check("未读完最后一句时选项不出现", !gameHtml.includes("先跟同桌说句话"));
-  g.line = 99;
+  g.line = 9999;   /* lineIndex 会夹到最后一行的下标 */
   const lastHtml = J.SCREENS.game();
   check("游戏屏渲染选项文案", lastHtml.includes("先跟同桌说句话"));
   check("读完最后一句后出现选项", lastHtml.includes('data-act="pick"'));
-  check("作弊时才显示句序号", /1 \/ \d+/.test(gameHtml) && /1 \/ (1[0-9]|[2-9][0-9])/.test(gameHtml));
+  check("作弊时才显示句序号", /1 \/ \d+/.test(gameHtml) && /1 \/ (1[0-9]|[2-9][0-9]|1[0-9][0-9])/.test(gameHtml));
 }
 
 // ---- 7. 字数与节奏 ----
