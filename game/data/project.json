@@ -10,10 +10,10 @@
       "二十二级楼梯",
       "翠屏山下的我们"
     ],
-    "version": "rc.2.0",
+    "version": "rc.2.1",
     "version_scheme": "阶段.主版本.构建号；构建号 = changelog 条目数；阶段常量 STAGE",
     "stage": "rc",
-    "changelog_entries": 127,
+    "changelog_entries": 128,
     "spec_version": "5.0",
     "timeline": "2026-2029",
     "main_campus": "翠屏校区",
@@ -1617,6 +1617,17 @@
         "D",
         "E"
       ]
+    },
+    {
+      "id": "scene_special_emirates",
+      "label": "北伦敦·酋长球场",
+      "routes": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
     }
   ],
   "variables": {
@@ -1787,6 +1798,7 @@
         "confessed_C": "向周雨桐表白过",
         "confessed_D": "向陈小满表白过",
         "confessed_E": "向祁野表白过",
+        "has_confessed": "向某个人表白过",
         "kept_E": "留着赵清和的东西（E）",
         "date_yes": "答应了那场约",
         "gave_flower": "送过花",
@@ -2539,7 +2551,7 @@
     },
     "c14_D1": {
       "chapter": 14,
-      "scene": "scene_city_1",
+      "scene": "scene_special_emirates",
       "at": [
         "D"
       ],
@@ -2547,7 +2559,7 @@
     },
     "c14_D2": {
       "chapter": 14,
-      "scene": "scene_campus_football_field",
+      "scene": "scene_special_emirates",
       "at": [
         "D"
       ],
@@ -2555,7 +2567,7 @@
     },
     "c14_D3": {
       "chapter": 14,
-      "scene": "scene_campus_football_field",
+      "scene": "scene_special_emirates",
       "at": [
         "D"
       ],

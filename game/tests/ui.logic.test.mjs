@@ -227,7 +227,7 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
 /* ---- 5b. 图鉴 ---- */
 {
   const L = (k) => Object.keys(J.CODEX_SCENES).length;
-  check("图鉴数据：8 个人物 / 49 个场景", J.CODEX_PEOPLE.length === 8 && L() === 49);
+  check("图鉴数据：8 个人物 / 50 个场景", J.CODEX_PEOPLE.length === 8 && L() === 50);
   check("图鉴场景与 SCENE_LABEL 一一对应", Object.keys(J.SCENE_LABEL).every(k => !!J.CODEX_SCENES[k]) && Object.keys(J.CODEX_SCENES).every(k => !!J.SCENE_LABEL[k]));
   const evs = Object.keys(J.CODEX_EVENTS);
   check("特殊事件挂在人物与节点上", evs.length >= 9 && evs.every(id => !!J.NODES[id] && J.CODEX_PEOPLE.some(p => p.key === J.CODEX_EVENTS[id].who)));

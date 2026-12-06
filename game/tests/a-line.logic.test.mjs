@@ -1298,5 +1298,27 @@ for (const it of J.INTERLUDES || []) {
   check(`插曲 ${it.id} 在 ${anchor} 触发`, run.nodeId === it.node, `${run.nodeId} want ${it.node}`);
 }
 
+// ---- 17. 尾声 D 的场景：北伦敦·酋长球场 ----
+check("北伦敦球场场景存在", J.SCENE_LABEL.scene_special_emirates === "北伦敦·酋长球场");
+check("D 线尾声三节都在酋长球场",
+  ["c14_D1", "c14_D2", "c14_D3"].every((id) => J.NODES[id] && J.NODES[id].scene === "scene_special_emirates"));
+
+// ---- 18. 「表白过」聚合标记：向 A–E 任何一人表白都能置位 ----
+{
+  const run = J.makeRun({ playerName: "我", difficulty: "normal", cheat: false });
+  run.noInterlude = true;
+  run.s["A.w"] = 20; run.s["A.tr"] = 15; run.s["A.t"] = 0;
+  J.MODEL.enter(run, "c8_03");
+  for (let k = 0; k < 400 && J.MODEL.visible(J.NODES[run.nodeId], run).length === 0 && !run.ended; k++) J.MODEL.advance(run);
+  const list = J.MODEL.visible(J.NODES[run.nodeId], run);
+  const idx = list.findIndex((c) => String(c.id) === "1");
+  if (idx >= 0) J.MODEL.pick(run, idx);
+  check("表白后 conf 增加", (run.s.conf || 0) === 1, String(run.s.conf));
+  check("表白后置 flag.confessed_A", run.s["flag.confessed_A"] === true);
+  check("表白后置聚合 flag.confessed 与 has_confessed",
+    run.s["flag.confessed"] === true && run.s["flag.has_confessed"] === true);
+  check("表白后 confessed 目标数 >= 1", J.MODEL.confessTargets(run.s) >= 1, String(J.MODEL.confessTargets(run.s)));
+}
+
 console.log(`\n${results.length - failed.length}/${results.length} passed`);
 process.exit(failed.length ? 1 : 0);
