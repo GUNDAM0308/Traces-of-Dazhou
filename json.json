@@ -10,10 +10,10 @@
       "二十二级楼梯",
       "翠屏山下的我们"
     ],
-    "version": "rc.1.20",
+    "version": "rc.1.21",
     "version_scheme": "阶段.主版本.构建号；构建号 = changelog 条目数；阶段常量 STAGE",
     "stage": "rc",
-    "changelog_entries": 92,
+    "changelog_entries": 93,
     "spec_version": "5.0",
     "timeline": "2026-2029",
     "main_campus": "翠屏校区",
@@ -27,8 +27,8 @@
         10,
         18
       ],
-      "total_chars": 116270,
-      "total_lines": 7519,
+      "total_chars": 122802,
+      "total_lines": 7994,
       "forbidden": [
         "数值写进台词",
         "旁白替人物总结",
@@ -1821,7 +1821,7 @@
     "A": {
       "who": "赵清和",
       "nodes": 75,
-      "chars": 74715,
+      "chars": 81247,
       "status": "正文完整",
       "ending_prefix": "_A"
     },
