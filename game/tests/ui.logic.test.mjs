@@ -197,6 +197,31 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   const he = J.SCREENS.codex();
   check("结局页 26 项且未达成不泄露", J.DATA.achievements.endings.length === 26 && he.includes("？？？"));
   J.App.codexTab = "people";
+
+  /* 一级列表 → 点进详情 */
+  J.App.codexSel = null;
+  const pr0 = J.readProfile();
+  pr0.codex = { people: {}, scenes: {}, events: {} };
+  J.Storage.write("jiayun_profile_v1", pr0);
+  const lockedList = J.SCREENS.codex();
+  check("没遇到的人不可点开", !lockedList.includes('data-kind="people"') && lockedList.includes('style="cursor:default"'));
+
+  J.codexMark("people", "E");
+  J.codexMark("scenes", "scene_special_cinema");
+  const openList = J.SCREENS.codex();
+  check("人物一级列表可点开", openList.includes('data-act="codex-open"') && openList.includes('data-kind="people"'));
+
+  J.App.codexSel = { kind: "people", id: "E" };
+  const dE = J.SCREENS.codex();
+  check("人物详情有性格/外貌/身世", dE.includes("性格") && dE.includes("外貌") && dE.includes("身世") && dE.includes("修车摊"));
+  check("人物详情带特殊事件小节", dE.includes("特殊事件") && dE.includes("？？？"));
+
+  J.App.codexTab = "scenes";
+  J.App.codexSel = { kind: "scenes", id: "scene_special_cinema" };
+  const dS = J.SCREENS.codex();
+  check("场景详情有图块底图与环境描写", dS.includes('class="plate"') && dS.includes("环境") && dS.includes("与剧情的关系"));
+  J.App.codexSel = null;
+  J.App.codexTab = "people";
 }
 
 /* ---- 6. 开发者面板 ---- */
