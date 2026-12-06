@@ -686,14 +686,31 @@ const DATA = {
     }
   },
   achievements: {
-    total: 32,
+    total: 49,
     other: [
-      { id: "1", name: "梦开始的地方", cond: "开始一周目" },
-      { id: "2", name: "分岔口", cond: "做出第一个选择" },
-      { id: "3", name: "结束……", cond: "第一次通关" },
-      { id: "4", name: "反方向的钟", cond: "二周目" },
-      { id: "5", name: "你的名字", cond: "与可攻略对象之一同名", hidden: true },
-      { id: "6", name: "同步率400%", cond: "与同名对象打出好结局" }
+      { id: "1", name: "梦开始的地方", cond: "开始一周目", cat: "progress" },
+      { id: "2", name: "分岔口", cond: "做出第一个选择", cat: "progress" },
+      { id: "3", name: "结束……", cond: "第一次通关", cat: "progress" },
+      { id: "4", name: "反方向的钟", cond: "二周目", cat: "progress" },
+      { id: "5", name: "你的名字", cond: "与可攻略对象之一同名", hidden: true, cat: "progress" },
+      { id: "6", name: "同步率400%", cond: "与同名对象打出好结局", cat: "progress" },
+      { id: "7", name: "两张同一格的日历", cond: "生日与任一对象同月同日", cat: "hidden" },
+      { id: "8", name: "隔壁那页", cond: "生日与任一对象同月", cat: "hidden" },
+      { id: "9", name: "隔代", cond: "生日与父母之一相同", cat: "hidden" },
+      { id: "10", name: "另一条路", cond: "二周目的路线与一周目不同", cat: "hidden" },
+      { id: "11", name: "没人叫过你的名字", cond: "全程怀疑度不超过 30", cat: "hidden" },
+      { id: "12", name: "六点五十八分的每一处", cond: "49 个场景都到过", cat: "hidden" },
+      { id: "13", name: "三年，两页纸", cond: "全程没主动发起对话", cat: "hidden" },
+      { id: "14", name: "多出来的那一个", cond: "五条线的人都遇见过", hidden: true, cat: "hidden" },
+      { id: "15", name: "睡不着", cond: "在梦魇难度走到结局", cat: "challenge" },
+      { id: "16", name: "六月的天亮之前", cond: "梦魇难度 + 任一好结局", cat: "challenge" },
+      { id: "17", name: "手写的", cond: "全程没开作弊通关", cat: "challenge" },
+      { id: "18", name: "一场一场地重来", cond: "手动存档 20 次", cat: "challenge" },
+      { id: "19", name: "翻到最后一页", cond: "打开过「关于」页", cat: "challenge" },
+      { id: "20", name: "白天和晚上", cond: "深色与浅色主题都用过", cat: "challenge" },
+      { id: "21", name: "带走一份", cond: "导出过一次存档", cat: "challenge" },
+      { id: "22", name: "记下来的", cond: "收藏 10 句台词", cat: "challenge" },
+      { id: "23", name: "退回去的那一步", cond: "完成过一次回溯", cat: "challenge" }
     ],
     endings: [
       ["01_A", "麦恩莉", "感谢你的出现／过去的往事就如烟"],
@@ -1035,6 +1052,12 @@ const CHAPTERS = {
 
 /* 更新日志：版本号 = <阶段>.<期号>.<条目数>，条目数由本表自动得出 */
 const CHANGELOG = [
+  { at: "2026.12.06 16:40", stage: "rc", level: "minor", title: "rc.1.18：17 项新成就、成就页分组（共 49 项）", items: [
+    "成就总数 32 → 49：埋点 4（两张同一格的日历 / 隔壁那页 / 隔代 / 另一条路）、行为 4（没人叫过你的名字 / 六点五十八分的每一处 / 三年，两页纸 / 多出来的那一个）、难度 4（睡不着 / 六月的天亮之前 / 手写的 / 一场一场地重来）、彩蛋 5（翻到最后一页 / 白天和晚上 / 带走一份 / 记下来的 / 退回去的那一步）",
+    "成就页按「结局 / 进度 / 隐秘 / 挑战」四组显示；隐藏成就在达成前仍只显示问号",
+    "跨周目统计写进 profile.stats（走过的路线、手动存档次数、回溯次数、用过的主题、是否导出过、是否开过关于页），旧档案读取时自动补齐",
+    "生日类成就在新周目开始时与父母、攻略对象的生日比对；「多出来的那一个」以在正文里遇见过为准",
+  ] },
   { at: "2026.12.06 10:30", stage: "rc", level: "minor", title: "rc.1.17：全本按新文风重写、对白拉长（正文 97,219 字）", items: ["A 线第 1–13 章叙事段按《环境描写文风》重写：动词优先、通感与拟人打底、几乎不用明喻，对白按人口吻拉长", "B/C/D/E 四条支线的 91 个节点从 150–250 字扩写到 300–500 字，去括号旁白、补环境与对白", "21 条场景插曲重写（3,961→5,010 字），第 10 章补齐到 7,712 字", "修陈小满与主角的青梅竹马矛盾：删掉高一开学的自我介绍与互问名字，补同楼上学的底子", "修游玩设置里角色名无法覆盖全局名的问题；图鉴人物名跟随改名", "新增《人物声腔》写作口径（A 傲娇 / B 三无 / C 热络 / D 直爽 / E 话少 / 何静尾音哈）"] },{"at":"2026.12.06 14:05","stage":"rc","level":"patch","title":"rc.1.16：49 个场景描写按作者下发的「环境描写文风」整批重写","items":["作者给出一份环境描写文风规格（现代白话打底、文言点染、每段一处跨界动词、拟人为底、几乎不用明喻、克制不抒情），已逐字落成 game/设计/环境描写文风.md","49 条场景图鉴的 env 全部按新笔法重写：每处各带一处跨界动词或拟人（斜光把粉笔灰泡成一层薄雾、声音在瓷砖上撞得零碎、冬天的风贴着地面走、琴声漏到走廊、一片一片在半空里张、灯还不肯灭……）","原先的两处明喻（「像下冰雹」「像一群人在半空中挥手」）按「几乎不用明喻」的规矩删掉，改成动作","图鉴场景页的 role（与剧情的关系）不动：那里交代的是事，不是景","文风规格末尾附「本作落地口径」：正文场景段暂不动，只在对白后的环境插入句上按「一处跨界动词」处理"]},{"at":"2026.12.06 13:15","stage":"rc","level":"patch","title":"rc.1.15：绫见澪的底色改成三无（安静、听话、几乎不表达）","items":["作者指出我记错了人：「她不只是性子与说话直」，底色该是绫波丽那种——安静、接近三无、很听话","性格段改成：很安静，听别人说话，别人说什么都点头；几乎不主动开口，脸上看不出什么；说话直接只是表层，问一句答一句，不绕","列表摘要改「话很少」","正文 B 线 9 处「她笑了一下」删到 4 处，且都带限定（很小、像没笑／不太像笑／这次像真的在笑／自己先笑了一下），其余换成「嘴角动了一下，很快就没了」「没什么表情，像在报一个数」「没有笑」","表达库记第 3 条（归类「逻辑结构」）：把「话短」误读成「性格直爽」，应先定她怎么回应世界，再谈说话方式"]},{"at":"2026.12.06 12:40","stage":"rc","level":"patch","title":"rc.1.14：B 线送行改成火车，站台票在正文里有落点","items":["作者口述「她偷偷把车站的站台票塞进你口袋」，但正文里她坐的是长途车——站台票只属于火车站，两者对不上","c13_B3 改成「她要坐中午那趟火车，我陪她到了车站门口」；她摘线头把手收回去时，我口袋里多了一张站台票（新增一行）","结局 01_B 的「坐长途车去了重庆」同步改「坐火车」"]},{"at":"2026.12.06 12:10","stage":"rc","level":"patch","title":"rc.1.13：绫见澪的图鉴按作者口述重写，结局 01_B 跟着改","items":["绫见澪的简介、性格、外貌、身世四段全按作者口述重写；她去重庆读音乐，学校定成西南大学（重庆唯一 211，音乐学院设音乐学与音乐表演）","补上「分科后在文科班」「她很小时就开始学小提琴」「走之前偷偷把车站的站台票塞进你口袋」三处细节","结局 01_B 原先写「她复读那年」「第二年九月她考到重庆」，与作者口述和 c13_B2「我八月底走。重庆」冲突，改成同年八月三十一号走、我提前一天到车站出口接站","这两条改动都记进表达库（第 1、2 条，归类「用词」）"]},{"at":"2026.12.06 11:45","stage":"rc","level":"patch","title":"rc.1.12：图鉴里的一处描述改成作者自己的说法（表达库第 1 条）","items":["绫见澪的性格一句，按作者原话改成「她说话比较直接。若是被问到私事，则是会先反问一句，再决定要不要回答。」——短促句改成有停顿的长句，补主语、「比较」，把「答不答」展开成「要不要回答」","这条改动已记进表达库（原文 / 作者说法 / 为什么改 / 归类「用词」/ 出处），以后同类短促句按这个语感写，不再自己发挥","其余图鉴文案不动"]},{"at":"2026.12.06 11:20","stage":"rc","level":"patch","title":"rc.1.11：图鉴文案过了一遍人味检查（套话清零）","items":["用 renwei 的机器检查跑了图鉴 8 个人物 + 49 个场景的 187 句、5,834 字：14 处套话清零，复跑退出码 0","套话「最后」8 处改成本来的说法（末句、后排、算完、投到天黑）；「在这个台阶上」改成「在台阶上」","三处破折号拆成句号或逗号（陈小满试训、何静做事、父亲用东西代替话）","两处四字词扎堆打散，绫见澪那段改成「说话直。被问到私事，先反问一句，再决定答不答」","正文 75,525 字没动：那边 2,001 处「冒号铺垫」几乎全是「名字：台词」的对白行，是结构性误报，机器层不该据此改"]},{"at":"2026.12.06 10:40","stage":"rc","level":"patch","title":"rc.1.10：图鉴改成两级——先看列表，点进去才是完整条目","items":["人物图鉴一级菜单只放名字、身份与一句简介；点进某个人，才是完整条目：简介 / 性格 / 外貌 / 身世，下面挂这个角色名下的特殊事件","场景图鉴同样两级：列表给名字与一句简介；详情页顶部用该场景的图块底图当背景，下面给环境描写与「与剧情的关系」","列表里没遇到的人、没去过的地点整行不可点（右端是「？」），详情页不显示任何正文","8 位人物与 49 个场景的条目文字全部重写成「简介 + 性格 + 外貌 + 身世」「简介 + 环境 + 与剧情的关系」的分段结构，内容与正文既有事实对齐","测试补 4 条：一级列表可点开、未解锁不可点开、人物详情含性格/外貌/身世、场景详情含图块底图与环境"]},{"at":"2026.12.06 10:10","stage":"rc","level":"patch","title":"rc.1.9：数据层把五条人物线并列，不再把 A 当唯一完整的线","items":["JSON 的 routes 里，A / B / C / D / E 现在都按实际正文算状态（五条都是「正文完整」），每条线都带自己的字数","A 线的结局前缀从空改成「_A」，与 B / C / D / E 对齐；routes 里新增一句说明：五条是并列的人物线，没有主线之分","结局图鉴与 by_route 的结局键统一成 01_A 这种写法，之前 A 线被写成 01 导致 text 恒为 false","rc.1.8 的更新日志里 E 线特殊事件数从 0 更正为 2"]},{"at":"2026.12.06 09:30","stage":"rc","level":"minor","title":"rc.1.8：新增图鉴（人物 / 场景 / 结局）","items":["主菜单加入「图鉴」入口，分人物、场景、结局三个页签，顶部各有一条解锁进度","人物图鉴 8 位（赵清和、绫见澪、周雨桐、陈小满、祁野、何静、父亲、母亲），每位一句身份加一段小传；攻略对象名下再挂该条线的特殊事件（A 线 3 件、B 线 3 件、C 线 4 件、D 线 2 件、E 线 2 件）","场景图鉴 49 处，每处一段描述，走进去才解锁","结局图鉴 26 项，解锁后才显示结局名与那段描述；未达成时只给编号","没遇到的人、没去过的场景、没走到的结局一律显示「？？？」，副行写「这段还没发生 / 还没去过 / 还没有走到这里」","解锁记录写在本机 profile 里，换世界不清空；人物在正文里开口、或在场景的在场名单里，都算遇见"]},{"at":"2026.12.05 22:30","stage":"rc","level":"minor","title":"rc.1.7：按三份审读报告修时间线、插曲回落与支线口径","items":["修第 8 章送行日期三套并存：去成都一个月、八月十一号回来、西校门口送行，并删掉重复的第二遍上车","高三住宿自相矛盾：宿舍场景统一改成六楼陪读租房","c13 志愿与去向：不再替玩家先填北京，修正达州到成都的方向、回程票与站台票","C 线（周雨桐）统一音乐生：清掉画板、铅灰、川美等美术残留，集训与联考时间线拉直，九月那次只记一笔、三月那次才是情况说明","D 线体校只保留一次反转（试训没去），表姐地点统一成都，删掉「给我弟交学费」与体校退学通知","E 线（祁野）保持男性设定，修掉五处离开日期打架，补上母亲在场","23 条场景插曲改按入口节点回落：多线路共用同一条插曲时不再把玩家弹进 A 线节点","中心广场、和悦广场两条插曲去掉角色限定；图书馆、海滩的时间措辞对齐章节日期","结局修正：04_2 去掉 A 线专属座位、07_D「没参加高考」改成没去报到、07_E 信与车钥匙、02_B 外公不再出场","节点日期表校正：王砚舟生日挪到 9.14（周一），俊采节统一 11.11，跨年零点之后改成一百五十七天"]},{"at":"2026.12.05 21:50","stage":"rc","level":"minor","title":"rc.1.6：中心广场写成主角周末待七个钟头的地方","items":["「中心广场」那段插曲补上主角的习惯：周末从下午两点走到晚上九点，七个钟头，绕着广场一圈一圈地走，谁也没跟谁说过话","母亲问过他一整个下午在那儿干什么，他说没干什么","跨年前那天改成「十二月三十一号下午」，与当天晚自习后去升华广场的正文不冲突","结尾加一句「我记得这个广场每一个出口。今天我一个也不想走。」"]},{"at":"2026.12.05 21:40","stage":"rc","level":"minor","title":"rc.1.5：修好从未触发过的 B/C/D 特殊事件条件","items":["c8_B4、c11_B4、c12_B4、c9_D4、c10_D4、c7_C4 六个特殊事件的 when 条件多套了一层方括号，all() 一直判成 false，这些事件从未真正触发过；现已改成扁平三元组，按好感门槛正常出现","测试新增一条守卫：所有节点的 when 必须是 [\"键\",\"比较\",\"值\"] 的扁平三元组，防止再套错","场景插曲与四条 C 线特殊事件不受影响"]},{"at":"2026.12.05 21:30","stage":"rc","level":"minor","title":"rc.1.4：系列插曲支持多落点，各条线都能遇到；C 线事件落点微调","items":["插曲的 at 改成可以是数组：同一条插曲挂在多条线的同一章入口上，谁先走到就在谁前面播，仍然只播一次","第 7–13 章的七段插曲（天益广场、凤凰山、图书馆、中心广场、和悦广场、海滩、卫生间）分别挂到 A/B/C/D/E 五条线同章的开头节点，走支线也能遇到，不再只有 A 线看得到","C 线「雨里的和声」落点从 c9_C1 移到 c9_C3、「校庆合唱」从 c12_C1 移到 c12_C2，避开同章插曲，播放顺序固定","测试改为在 c9_C3 / c12_C2 上验证 C 线特殊事件"]},{"at":"2026.12.05 21:10","stage":"rc","level":"minor","title":"rc.1.3：21 个空置场景做成系列插曲，C 线特殊事件补齐","items":["21 个此前一次也没用上的场景（五个食堂楼层、跑道、羽毛球馆、客厅、卫生间、餐厅、四个广场/山、图书馆、书法室、扎染室、舞蹈房、文学社、书画社、海滩）各写一段「场景插曲」，用 INTERLUDES 表挂在节点入口，进该节点前先播一次、播过就不再播","插曲带剧情：一食堂三层是陈小满请客、凤凰山是暑假快结束的那个下午、中心广场是跨年前的俗树、和悦广场是没买的球鞋、海滩是考完第二天的梦","C 线（周雨桐）特殊事件补齐为 4 条：新增「雨里的和声」（affC ≥ 45，屋檐下分一只耳机教呼吸）与「校庆合唱」（affC ≥ 48，舞蹈房排到第三遍），并把 c7_C4/c13_C4 的 when 结构修正（此前多套了一层括号，两条特殊事件实际从未触发）","总结页的「其他标记」与「特殊事件」都能读到这些新标记的中文名"]},
 
   {"at":"2026.12.05 20:55","stage":"rc","level":"minor","title":"rc.1.2：接上第 7–13 章的篇名与几处没接线数据","items":["去掉了 chapterTitle / chapterNote 里「第 7 章起直接返回空」的提前返回：第 7–13 章现在按 flag.route 显示 ROUTE_TITLES 的线路篇名（B/C/D 各一套、E 线七条），A 线则按 CHAPTER_VARIANTS 的统计条件显示变体名，最后才退回 CHAPTERS","CHAPTER_VARIANTS 里 7–13 章原本写了两个重名键（先 B/C/D 后 A），后者覆盖前者，已合并成一份；相应放宽两条测试断言（原来断言「个人线不显示章名」）","JSON 里给 6 个只由代码条件跳转进入的节点（c11_00/c11_00b/c11_00c 跳章补正、c11_dc1/dc2/dc3 政教处分流）加了 entry: \"code\" 与 entry_note，用 JSON 当唯一数据源时不会再被误判成死节点","删掉 JSON 里没人消费的 npc_zones（九个分区的角色说明已与实际人物表对不上）","设定文档-开发者版同步到 rc.1.1/rc.1.2：正文体量、成就 32 项、a-line 267 条、章节头一节从「已知问题」改成「已修」"]},
@@ -1761,6 +1784,8 @@ function codexMark(kind, id) {
   if (p.codex[kind][id]) return;
   p.codex[kind][id] = Date.now();
   Storage.write(KEYS.profile, p);
+  if (kind === "scenes" && Object.keys(p.codex.scenes).length >= Object.keys(SCENE_LABEL).length) unlock("12"); // 六点五十八分的每一处
+  if (kind === "people" && ["A", "B", "C", "D", "E"].every(k => p.codex.people[k])) unlock("14");            // 多出来的那一个
 }
 /* 进入节点时解锁图鉴：场景、在场的人、特殊事件。
    在场字段未必写全（对话里开口的人常常没进 at），所以再看正文里谁开了口。 */
@@ -2626,7 +2651,7 @@ function makeRun(opts) {
     seen: [],
     hist: [],
     used: {},
-    counters: { choices: 0, rewinds: 0, nodesSeen: 0 },
+    counters: { choices: 0, rewinds: 0, nodesSeen: 0, susMax: 0, talks: 0 },
     nodeId: null,
     chapter: 1,
     line: 0,
@@ -3017,6 +3042,8 @@ const MODEL = {
     run.counters.choices = h.choices;
     run.counters.nodesSeen = h.nodesSeen;
     run.counters.rewinds = (run.counters.rewinds || 0) + 1;
+    patchStats(s => { s.rewinds = (s.rewinds || 0) + 1; });
+    unlock("23");                                  // 退回去的那一步
     run.nodeId = h.nodeId;
     run.chapter = h.chapter;
     run.line = h.line || 0;
@@ -3044,6 +3071,11 @@ const MODEL = {
     if (run.counters.choices === 1 && !run.cheat) unlock("2"); // 分岔口：做出第一个选择
     const confBefore = run.s.conf || 0;
     this.apply(run.s, c.fx, run);
+    /* 成就用：这一局出现过的最高怀疑度；以及「主动开口」的次数（只数选项文案以问/说开头的） */
+    run.counters.susMax = Math.max(run.counters.susMax || 0, run.s.sus || 0);
+    if (/^(问|说|叫|搭话|开口|凑|喊)/.test(String(choiceLabel(run.nodeId, c) || ""))) {
+      run.counters.talks = (run.counters.talks || 0) + 1;
+    }
     this.flag(run.s, c.set);
     if ((run.s.conf || 0) > confBefore) {
       const side = /_(A|B|C|D|E)\d/.exec(run.nodeId);
@@ -3197,6 +3229,19 @@ function recordEnding(key, run) {
   unlock(key);
   // 同步率400%：与同名对象打出好结局
   if (run && String(key).startsWith("01") && nameMatchesLover(run.player && run.player.name)) unlock("6");
+  /* 跨局与难度类 */
+  const curRoute = MODEL.endingRoute(run.s);
+  const st = patchStats(s => {
+    const rs = Array.isArray(s.routes) ? s.routes : (s.routes = []);
+    if (rs[rs.length - 1] !== curRoute) rs.push(curRoute);
+  });
+  const rs = st.routes || [];
+  if (rs.length >= 2 && rs[rs.length - 1] !== rs[rs.length - 2]) unlock("10");   // 另一条路
+  if (run.difficulty === "insane") unlock("15");                                 // 睡不着
+  if (run.difficulty === "insane" && String(key).startsWith("01")) unlock("16");  // 六月的天亮之前
+  unlock("17");                                                                  // 手写的：作弊局上面已 return
+  if (!(run.counters && run.counters.talks)) unlock("13");                        // 三年，两页纸
+  if (((run.counters && run.counters.susMax) || run.s.sus || 0) <= 30) unlock("11"); // 没人叫过你的名字
 }
 
 /* 成就：以 id 为键存在 profile.achievements 里，值为解锁时间 */
@@ -3206,6 +3251,42 @@ function readProfile() {
 }
 function unlockedIds() {
   return Object.keys(readProfile().achievements || {});
+}
+/* 跨局统计：写进 profile.stats，不随存档走。
+   routes 记录每次通关的路线，用来判断「二周目换了条路」。 */
+function readStats() {
+  const p = readProfile();
+  const st = (p.stats && typeof p.stats === "object") ? p.stats : {};
+  return Object.assign({ routes: [], manualSaves: 0, rewinds: 0, themeUsed: {}, exported: false, aboutOpened: false }, st);
+}
+function patchStats(fn) {
+  const p = readProfile();
+  p.stats = (p.stats && typeof p.stats === "object") ? p.stats : {};
+  fn(p.stats);
+  Storage.write(KEYS.profile, p);
+  return p.stats;
+}
+/* 生日类成就：只比月日。玩家生日可能写成 2011-05-20 或 05-20。 */
+function birthdayMD(v) {
+  const m = /^(?:\d{4}-)?(\d{1,2})-(\d{1,2})$/.exec(String(v || "").trim());
+  return m ? { m: Number(m[1]), d: Number(m[2]) } : null;
+}
+function checkBirthdayAchievements() {
+  const run = App.run;
+  const raw = (run && run.player && run.player.birthday) || Store.settings.playerBirthday || "";
+  const me = birthdayMD(raw);
+  if (!me) return false;
+  const lovers = (DATA.lovers || []).map(l => birthdayMD(l.birthday)).filter(Boolean);
+  const fam = (DATA.families || []).map(f => birthdayMD(f.birthday)).filter(Boolean);
+  if (lovers.some(o => o.m === me.m && o.d === me.d)) unlock("7");        // 两张同一格的日历
+  else if (lovers.some(o => o.m === me.m)) unlock("8");                   // 隔壁那页
+  if (fam.some(o => o.m === me.m && o.d === me.d)) unlock("9");           // 隔代
+  return true;
+}
+/* 导出过存档：四处导出入口共用 */
+function markExported() {
+  patchStats(s => { s.exported = true; });
+  unlock("21");                                                            // 带走一份
 }
 function unlock(id) {
   if (!id) return false;
@@ -3334,7 +3415,12 @@ function writeSave(slot, kind) {
   const id = App.run.worldId || App.worldId || activeWorldId();
   if (!id) return false;
   App.run.updatedAt = Date.now();
-  return Storage.write(KEYS.save(id, slot), buildSave(App.run, kind, slot));
+  const ok = Storage.write(KEYS.save(id, slot), buildSave(App.run, kind, slot));
+  if (ok && kind === "manual") {
+    const st = patchStats(s => { s.manualSaves = (s.manualSaves || 0) + 1; });
+    if (st.manualSaves >= 20) unlock("18");      // 一场一场地重来
+  }
+  return ok;
 }
 /* 存档设置：只改这个槽的标注与规则开关；难度/作弊同时写回 state，
    读取该存档后生效的难度与作弊状态与这里保持一致。 */
@@ -5429,17 +5515,23 @@ SCREENS.achievements = function () {
       const on = got.has(id);
       return row(id.replace("_", "-"), on ? name : "？？？", "未解锁", on ? (lyric || "") : "", on);
     }).join("");
-  const others = A.other
-    .filter(a => show(got.has(a.id)))
-    .map(a => {
-      const on = got.has(a.id);
-      return row(String(a.id).padStart(2, "0"), !on && a.hidden ? "？？？" : a.name, a.cond, "", on);
+  const otherRow = (a) => {
+    const on = got.has(a.id);
+    return row(String(a.id).padStart(2, "0"), !on && a.hidden ? "？？？" : a.name, a.cond, "", on);
+  };
+  const byCat = (cat) => A.other.filter(a => (a.cat || "progress") === cat && show(got.has(a.id))).map(otherRow).join("");
+  const secOthers = ["progress", "hidden", "challenge"]
+    .map((cat) => {
+      const rows = byCat(cat);
+      if (!rows) return "";
+      const title = { progress: "进度 · PROGRESS", hidden: "隐秘 · HIDDEN", challenge: "挑战 · CHALLENGE" }[cat];
+      return `<div class="ach-sec">${title}</div>${rows}`;
     }).join("");
 
   const gotEndings = A.endings.filter(([id]) => got.has(id)).length;
   const gotOthers = A.other.filter(a => got.has(a.id)).length;
   const listed = A.endings.length + A.other.length;
-  const empty = !endings && !others;
+  const empty = !endings && !secOthers;
 
   return `
     ${topbar("成就", "menu")}
@@ -5457,7 +5549,7 @@ SCREENS.achievements = function () {
           `<button data-act="ach-filter" data-value="${k}" aria-pressed="${filter === k}">${t}</button>`).join("")}
       </div>
       ${endings ? `<div class="ach-sec">结局 · ENDINGS</div>${endings}` : ""}
-      ${others ? `<div class="ach-sec">其他 · OTHERS</div>${others}` : ""}
+      ${secOthers}
       ${empty ? `<p class="hint">这一栏还是空的。</p>` : ""}
       ${listed !== A.total ? `<p class="hint">成就表已登记 ${listed} 项，JSON 总数为 ${A.total} 项，缺的 1 项待补。</p>` : ""}
     </div>
@@ -5786,6 +5878,7 @@ ACTS["ng-start"] = () => {
     unlock("1");                       // 梦开始的地方：一周目
     if (hadEnding) unlock("4");        // 反方向的钟：二周目
     if (nameMatchesLover(d.playerName)) unlock("5"); // 你的名字
+    checkBirthdayAchievements();                     // 生日类（7 8 9）
   }
   writeSave(0, "auto");
   go("game");
@@ -6028,7 +6121,14 @@ ACTS["cheat-reset"] = () => {
   toast("已重置为开局状态");
 };
 
-ACTS.tab = (el) => { App.settingsTab = el.dataset.value; render(); };
+ACTS.tab = (el) => {
+  App.settingsTab = el.dataset.value;
+  if (App.settingsTab === "关于") {                          // 翻到最后一页
+    patchStats(s => { s.aboutOpened = true; });
+    unlock("19");
+  }
+  render();
+};
 ACTS["st-name"] = () => {};
 ACTS["st-birth"] = () => {};
 ACTS["st-lover"] = () => {};
@@ -6053,7 +6153,13 @@ ACTS["st-volume"] = () => {};
 ACTS["st-speed"] = (el) => { Store.save({ textSpeed: el.dataset.value }); render(); };
 ACTS["st-font"] = () => {};
 ACTS["st-motion"] = (el) => { Store.save({ reducedMotion: el.dataset.value }); render(); };
-ACTS["st-theme"] = (el) => { Store.save({ theme: el.dataset.value }); render(); };
+ACTS["st-theme"] = (el) => {
+  const th = el.dataset.value;
+  Store.save({ theme: th });
+  const st = patchStats(s => { s.themeUsed = s.themeUsed || {}; s.themeUsed[th] = true; });
+  if (st.themeUsed.dark && st.themeUsed.light) unlock("20");   // 白天和晚上
+  render();
+};
 ACTS["st-accent"] = (el) => { Store.save({ accent: el.dataset.value }); render(); };
 ACTS["reset-settings"] = () => {
   if (!confirm("重置全部设置？存档不会受影响。")) return;
@@ -6419,13 +6525,13 @@ function restoreFolder() {
 
 ACTS["pick-folder"] = () => { pickFolder(); };
 ACTS["clear-folder"] = () => { clearFolder(); };
-ACTS["quick-export"] = () => { quickExport(); };
-ACTS["export-all"] = () => { exportAll(); };
+ACTS["quick-export"] = () => { quickExport(); markExported(); };
+ACTS["export-all"] = () => { exportAll(); markExported(); };
 ACTS["export-all-copy"] = () => {
   const text = JSON.stringify(exportAllPayload(), null, 2);
   const done = (ok) => toast(ok ? "全部存档已复制到剪贴板" : "复制失败，请改用导出文件");
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(false));
+    navigator.clipboard.writeText(text).then(() => { markExported(); done(true); }).catch(() => done(false));
     return;
   }
   done(false);
@@ -6434,10 +6540,11 @@ ACTS["export-all-copy"] = () => {
 ACTS["export-file"] = () => {
   const data = exportPayload();
   downloadText(exportFileName(data), JSON.stringify(data, null, 2));
+  markExported();
   toast(`已导出存档文件（${data.slots.filter(Boolean).length} 个槽）`);
 };ACTS["export-copy"] = () => {
   const text = JSON.stringify(exportPayload(), null, 2);
-  const done = (ok) => toast(ok ? "存档已复制到剪贴板" : "复制失败，请改用导出文件");
+  const done = (ok) => { if (ok) markExported(); toast(ok ? "存档已复制到剪贴板" : "复制失败，请改用导出文件"); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(false));
     return;
@@ -7028,6 +7135,7 @@ function toggleFav(nodeId, i) {
     at: Date.now()
   });
   writeFavs(list);
+  if (list.length >= 10) unlock("22");            // 记下来的
   toast(i == null ? "这一段已收藏" : "这一句已收藏");
   return true;
 }
@@ -7333,6 +7441,7 @@ window.__JIayun = { ADDS, STAGE, STAGE_NAME, VERSION, VERSIONS, VER_RULE, ROUTE_
   NPC_LIST, npcDef, npcName, npcKnown, learnNames, endingCount, dispText, CHAPTER_DATE, CHAPTER_FIRST, FLAG_LIST, FLAG_LABEL, flagLabel, varRange, cheatPersist,
   AUTO_WAIT, autoArmed, scheduleAuto, cancelAuto,
   CHANGELOG, VERSION, DEV_TABS, FORCE_ENDINGS, ENDING_COND, endingCond, recordEnding, unlockedIds,
+  readStats, patchStats, birthdayMD, checkBirthdayAchievements, markExported,
   exportPayload, exportFileName, validateImport, applyImport, importBundleText, downloadText,
   exportAllPayload, quickPayload, allFileName, quickFileName, saveExport, exportAll, quickExport,
   pickFolder, clearFolder, restoreFolder, folderLabel, ALL_BUNDLE_KIND,

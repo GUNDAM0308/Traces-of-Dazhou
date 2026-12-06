@@ -10,10 +10,10 @@
       "二十二级楼梯",
       "翠屏山下的我们"
     ],
-    "version": "rc.1.17",
+    "version": "rc.1.18",
     "version_scheme": "阶段.主版本.构建号；构建号 = changelog 条目数；阶段常量 STAGE",
     "stage": "rc",
-    "changelog_entries": 89,
+    "changelog_entries": 90,
     "spec_version": "5.0",
     "timeline": "2026-2029",
     "main_campus": "翠屏校区",
@@ -213,8 +213,8 @@
       "dev_cheat": "开发者面板「作弊」页签不锁成就"
     },
     "achievements": {
-      "total": 32,
-      "registered": 32,
+      "total": 49,
+      "registered": 49,
       "missing_ids": [],
       "note": "32 项全部登记：6 个非结局 + 26 个结局"
     },
@@ -8251,38 +8251,147 @@
     }
   },
   "achievements": {
-    "total": 32,
+    "total": 49,
     "non_ending": [
       {
         "id": "1",
         "name": "梦开始的地方",
-        "cond": "开始一周目"
+        "cond": "开始一周目",
+        "cat": "progress"
       },
       {
         "id": "2",
         "name": "分岔口",
-        "cond": "做出第一个选择"
+        "cond": "做出第一个选择",
+        "cat": "progress"
       },
       {
         "id": "3",
         "name": "结束……",
-        "cond": "第一次通关"
+        "cond": "第一次通关",
+        "cat": "progress"
       },
       {
         "id": "4",
         "name": "反方向的钟",
-        "cond": "二周目"
+        "cond": "二周目",
+        "cat": "progress"
       },
       {
         "id": "5",
         "name": "你的名字",
         "cond": "与可攻略对象之一同名",
-        "hidden": true
+        "hidden": true,
+        "cat": "progress"
       },
       {
         "id": "6",
         "name": "同步率400%",
-        "cond": "与同名对象打出好结局"
+        "cond": "与同名对象打出好结局",
+        "cat": "progress"
+      },
+      {
+        "id": "7",
+        "name": "两张同一格的日历",
+        "cond": "生日与任一对象同月同日",
+        "cat": "hidden"
+      },
+      {
+        "id": "8",
+        "name": "隔壁那页",
+        "cond": "生日与任一对象同月",
+        "cat": "hidden"
+      },
+      {
+        "id": "9",
+        "name": "隔代",
+        "cond": "生日与父母之一相同",
+        "cat": "hidden"
+      },
+      {
+        "id": "10",
+        "name": "另一条路",
+        "cond": "二周目的路线与一周目不同",
+        "cat": "hidden"
+      },
+      {
+        "id": "11",
+        "name": "没人叫过你的名字",
+        "cond": "全程怀疑度不超过 30",
+        "cat": "hidden"
+      },
+      {
+        "id": "12",
+        "name": "六点五十八分的每一处",
+        "cond": "49 个场景都到过",
+        "cat": "hidden"
+      },
+      {
+        "id": "13",
+        "name": "三年，两页纸",
+        "cond": "全程没主动发起对话",
+        "cat": "hidden"
+      },
+      {
+        "id": "14",
+        "name": "多出来的那一个",
+        "cond": "五条线的人都遇见过",
+        "hidden": true,
+        "cat": "hidden"
+      },
+      {
+        "id": "15",
+        "name": "睡不着",
+        "cond": "在梦魇难度走到结局",
+        "cat": "challenge"
+      },
+      {
+        "id": "16",
+        "name": "六月的天亮之前",
+        "cond": "梦魇难度 + 任一好结局",
+        "cat": "challenge"
+      },
+      {
+        "id": "17",
+        "name": "手写的",
+        "cond": "全程没开作弊通关",
+        "cat": "challenge"
+      },
+      {
+        "id": "18",
+        "name": "一场一场地重来",
+        "cond": "手动存档 20 次",
+        "cat": "challenge"
+      },
+      {
+        "id": "19",
+        "name": "翻到最后一页",
+        "cond": "打开过「关于」页",
+        "cat": "challenge"
+      },
+      {
+        "id": "20",
+        "name": "白天和晚上",
+        "cond": "深色与浅色主题都用过",
+        "cat": "challenge"
+      },
+      {
+        "id": "21",
+        "name": "带走一份",
+        "cond": "导出过一次存档",
+        "cat": "challenge"
+      },
+      {
+        "id": "22",
+        "name": "记下来的",
+        "cond": "收藏 10 句台词",
+        "cat": "challenge"
+      },
+      {
+        "id": "23",
+        "name": "退回去的那一步",
+        "cond": "完成过一次回溯",
+        "cat": "challenge"
       }
     ],
     "ending_achievements": [

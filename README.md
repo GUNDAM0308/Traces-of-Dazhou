@@ -4,7 +4,7 @@
 
 单文件、可离线运行的视觉小说 / 互动叙事游戏。全部剧情、系统、场景绘制都写在一个 `index.html` 里，双击就能玩，不需要安装、不需要联网。
 
-**当前版本：`rc.1.17`（候选版）** · 13 章 · 7 万字 · 5 条人物线 · 25 个结局 · 四档难度
+**当前版本：`rc.1.18`（候选版）** · 13 章 · 7 万字 · 5 条人物线 · 25 个结局 · 四档难度
 
 ---
 
@@ -13,7 +13,7 @@
 | 方式 | 做法 |
 |---|---|
 | 直接玩 | 下载本仓库，双击 `game/index.html` |
-| 下载发行版 | 到 [Releases](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases) 取 `v.rc.1.17` 的 `index.html` 或整包 zip |
+| 下载发行版 | 到 [Releases](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases) 取 `v.rc.1.18` 的 `index.html` 或整包 zip |
 | 想改剧情 | 见下方「开发」——`game/index.html` 是唯一真源 |
 | 想看历史版本 | [历史版本归档发布页](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases/tag/archive) 里有 61 个版本的 `index.html` |
 
@@ -31,7 +31,7 @@
 | 支线 | B（绫见澪）/ C（周雨桐）/ D（陈小满）/ E（祁野，隐藏）四条线都有完整正文与 26 个结局里的对应分支；E 线篇幅仍偏薄 |
 | 结局 | 好结局、被拒绝、高好感未表白、低好感、被发现、私奔，以及隐藏的「三人游」「心乱飞」 |
 | 场景 | 49 个场景，全部用几何图块在代码里现画，没有一张外部图片 |
-| 成就 | 32 项（6 个进度成就 + 26 个结局成就） |
+| 成就 | 49 项（23 个进度／隐秘／挑战成就 + 26 个结局成就） |
 
 ---
 
@@ -96,12 +96,12 @@ node tests/story.logic.test.mjs     # 11  项：正文字数、说话人占位�
 node tests/ui.logic.test.mjs        # 63  项：设置、存档、成就、回溯、场景渲染
 ```
 
-三套测试在每批改动后都要全绿。测试里写死了不少契约（A 线 75 节点、B/C/D/E 各自的 stub 节点数、成就页「9 / 32」、家长门 40 的边界），改剧情时若动了这些结构要同步改测试。
+三套测试在每批改动后都要全绿。测试里写死了不少契约（A 线 75 节点、B/C/D/E 各自的 stub 节点数、成就页「9 / 49」、家长门 40 的边界），改剧情时若动了这些结构要同步改测试。
 
 ### 发布
 
 ```bash
-git tag rc.1.17 && git push origin rc.1.17
+git tag rc.1.18 && git push origin rc.1.18
 ```
 
 推 `rc.*` 或 `v*` 标签会触发 `.github/workflows/release.yml`：打包 `dist/Traces-of-Dazhou-<tag>.zip`（游戏 + README + 玩家版设定 + 数据），发布 Release，并顺手刷新 `archive` 归档页。

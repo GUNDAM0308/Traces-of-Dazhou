@@ -168,9 +168,50 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
 {
   J.App.screen = "achievements";
   const h = J.SCREENS.achievements();
-  check("成就页显示总数 32", h.includes("32"));
+  check("成就页显示总数 49", h.includes("49"));
   check("未解锁结局不泄露名字", h.includes("？？？"));
   check("不是本作时导入被拒", !J.validateImport(JSON.stringify({ app: "other" })).ok);
+}
+
+/* ---- 5c. 17 项新成就 ---- */
+{
+  const A = J.DATA.achievements;
+  check("成就总数 49，分类齐备", A.total === 49 && A.other.length === 23 &&
+    ["progress", "hidden", "challenge"].every(c => A.other.some(a => a.cat === c)));
+  const page = J.SCREENS.achievements();
+  check("成就页按四组显示", page.includes("结局 · ENDINGS") && page.includes("进度 · PROGRESS") &&
+    page.includes("隐秘 · HIDDEN") && page.includes("挑战 · CHALLENGE"));
+  check("新成就名字出现在成就页", ["两张同一格的日历", "隔壁那页", "隔代", "另一条路", "睡不着", "手写的", "带走一份", "记下来的", "退回去的那一步"].every(n => page.includes(n)));
+  check("隐藏成就未达成时只显示问号", page.includes("？？？"));
+
+  J.App.run = J.makeRun({ playerName: "林", playerBirthday: "2011-12-04", difficulty: "normal", hiddenLover: true, cheat: false });
+  J.checkBirthdayAchievements();
+  check("生日同月同日解锁「两张同一格的日历」", J.unlockedIds().includes("7"));
+  J.App.run.player.birthday = "2011-12-20";
+  J.checkBirthdayAchievements();
+  check("生日同月不同日解锁「隔壁那页」", J.unlockedIds().includes("8"));
+  J.App.run.player.birthday = "2011-06-05";
+  J.checkBirthdayAchievements();
+  check("与父亲同一天解锁「隔代」", J.unlockedIds().includes("9"));
+  const keepBirth = J.Store.settings.playerBirthday;
+  J.Store.settings.playerBirthday = "";
+  J.App.run.player.birthday = "";
+  check("没有生日时不乱解锁", J.checkBirthdayAchievements() === false);
+  J.Store.settings.playerBirthday = keepBirth;
+
+  J.patchStats(s => { s.themeUsed = { dark: true }; });
+  check("统计写进 profile.stats", J.readStats().themeUsed.dark === true);
+  J.markExported();
+  check("导出解锁「带走一份」", J.unlockedIds().includes("21"));
+
+  J.patchStats(s => { s.manualSaves = 19; });
+  J.App.run.worldId = "wtest"; J.App.worldId = "wtest"; J.App.run.nodeId = "c1_01";
+  J.writeSave(1, "manual");
+  check("手动存档满 20 次解锁「一场一场地重来」", J.unlockedIds().includes("18"));
+
+  for (let i = 0; i < 10; i++) J.toggleFav("c1_01", i);
+  check("收藏 10 句解锁「记下来的」", J.readFavs().length >= 10 && J.unlockedIds().includes("22"));
+  J.App.run = null;
 }
 
 /* ---- 5b. 图鉴 ---- */

@@ -236,7 +236,7 @@ for (const [goal, map] of Object.entries(roads)) {
   const shown = ["麦恩莉", "黑色幽默", "开不了口", "普通朋友", "寂寞的季节", "最长的电影", "分裂", "结束……"];
   check("通关记录写进成就页", shown.every(n => page.includes(n)), shown.filter(n => !page.includes(n)).join(","));
   check("未达成的结局不泄露", !page.includes("Angel") && !page.includes("三人游"));
-  check("成就计数为 9/32（8 个结局 + 第一个选择）", page.includes("9 / 32"), (page.match(/(\d+) \/ 32/) || [])[1]);
+  check("成就页计数与实际解锁一致（/ 49）", page.includes(J.unlockedIds().length + " / 49"), (page.match(/(\d+) \/ 49/) || [])[1]);
 }
 if (found["07_A"]) {
   const r = found["07_A"];
