@@ -1229,5 +1229,74 @@ check("回调接在正文之后、extra 之前", () => {
   assert(lines[lines.length - 2].includes("翻墙"), "回调不在 extra 之前");
 });
 
+// ---- 14. 五条线路可达性（贪心选好感最高的选项，一路走到结局） ----
+function greedyPlay(route) {
+  const run = newRun();
+  run.s["flag.route"] = route;
+  J.MODEL.enter(run, J.START_NODE);
+  for (let i = 0; i < 400 && !run.ended; i++) {
+    const list = J.MODEL.visible(J.NODES[run.nodeId], run);
+    if (!list.length) { J.MODEL.advance(run); continue; }
+    let best = 0, bestVal = -1e9;
+    list.forEach((c, idx) => {
+      const fx = c.fx || {};
+      const v = (fx[route + ".w"] || 0) * 2 + (fx[route + ".tr"] || 0) * 1.5;
+      if (v > bestVal) { bestVal = v; best = idx; }
+    });
+    J.MODEL.pick(run, best);
+  }
+  return run;
+}
+for (const r of ["A", "B", "C", "D", "E"]) {
+  const run = greedyPlay(r);
+  const routeRe = new RegExp("^c\\d+_" + (r === "A" ? "\\d" : r) + "\\d$");
+  const routeNodes = Object.keys(J.NODES).filter((id) => routeRe.test(id));
+  const seenRoute = routeNodes.filter((id) => (run.seen || []).some((s) => s.id === id));
+  check(`${r} 线可进入并有专属节点`, seenRoute.length > 0, `${run.endingKey} ${seenRoute.length}/${routeNodes.length}`);
+  check(`${r} 线能走到 ${r} 的结局`, run.ended === true && (run.endingKey || "") === "01_" + r, run.endingKey);
+}
+
+// ---- 15. 支线特殊事件：when 满足时前置节点能导向事件节点 ----
+const itlNodeSet = new Set((J.INTERLUDES || []).map((e) => e.node));
+function setWhen(run, when) {
+  for (const [k, op, v] of when || []) {
+    const num = Number(v);
+    const m = k.match(/^derived\.aff([A-E])$/);
+    if (m) { run.s[m[1] + ".w"] = num + 5; run.s[m[1] + ".tr"] = 5; }
+    else if (k.startsWith("flag.")) run.s[k] = true;
+    else if (op === ">=" || op === ">") run.s[k] = num + 5;
+    else if (op === "<=" || op === "<") run.s[k] = num - 5;
+    else if (op === "==") run.s[k] = num;
+  }
+}
+for (const [id, n] of Object.entries(J.NODES)) {
+  if (!n.when || !n.when.length || !/_[BCDE]\d$/.test(id)) continue;
+  if (itlNodeSet.has(id)) { check(`特殊事件 ${id} 由插曲入口触发`, true); continue; }
+  const preds = Object.keys(J.NODES).filter((k) => {
+    const m = J.NODES[k];
+    return m.next === id || (m.nextWhen || []).some((w) => w[1] === id) || (m.choices || []).some((c) => c.to === id);
+  });
+  let hit = false;
+  for (const p of preds) {
+    const r2 = newRun();
+    setWhen(r2, n.when);
+    r2.s["flag.route"] = id.match(/_([BCDE])\d$/)[1];
+    J.MODEL.enter(r2, p);
+    for (let k = 0; k < 30 && !r2.ended && r2.nodeId !== id; k++) J.MODEL.advance(r2);
+    if (r2.nodeId === id) { hit = true; break; }
+  }
+  check(`特殊事件 ${id} 可被前置节点导向`, hit, preds.join(","));
+}
+
+// ---- 16. 插曲：每个落点都能触发并回到主线 ----
+for (const it of J.INTERLUDES || []) {
+  const anchor = Array.isArray(it.at) ? it.at[0] : it.at;
+  const run = J.makeRun({ playerName: "林", difficulty: "normal", cheat: false });
+  setWhen(run, it.when);
+  if (it.when) run.s["flag.route"] = "C";
+  J.MODEL.enter(run, anchor);
+  check(`插曲 ${it.id} 在 ${anchor} 触发`, run.nodeId === it.node, `${run.nodeId} want ${it.node}`);
+}
+
 console.log(`\n${results.length - failed.length}/${results.length} passed`);
 process.exit(failed.length ? 1 : 0);
