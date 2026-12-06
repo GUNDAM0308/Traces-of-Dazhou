@@ -374,6 +374,18 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   J.Store.save({ names: {}, loverAName: "" });
 }
 
+/* ---- 11. 校徽：主菜单 / 关于页 ---- */
+{
+  J.App.screen = "menu";
+  const menu = J.SCREENS.menu();
+  check("主菜单显示校徽与校名", menu.includes('class="brand-school"') && menu.includes("四川省达州中学"));
+  check("校徽是内联两色位图", /src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}"/.test(menu));
+  J.App.settingsTab = "关于";
+  const set = J.SCREENS.settings();
+  check("关于页显示校徽与英文校名", set.includes('class="about-badge"') && set.includes("DAZHOU HIGH SCHOOL OF SICHUAN PROVINCE"));
+  J.App.settingsTab = "角色";
+}
+
 const failed = results.filter(r => !r.ok);
 for (const f of results) if (!f.ok) console.log("FAIL ", f.name, " <<", f.msg);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);
