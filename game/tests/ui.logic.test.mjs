@@ -188,7 +188,10 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   check("分组明细带返回", chal.includes('data-act="ach-back"'));
   J.App.achSel = "hidden";
   const hid = J.SCREENS.achievements();
-  check("隐藏成就未达成时只显示问号", hid.includes("？？？"));
+  check("隐藏成就未达成时不出现", !hid.includes("？？？") && !hid.includes("没人叫过你的名字"));
+  J.App.achSel = "endings";
+  const endsPage = J.SCREENS.achievements();
+  check("结局栏默认不出现 E 线条目", !endsPage.includes("01-E") && !endsPage.includes("07-E") && endsPage.includes("？？？"));
   J.App.achSel = null;
 
   J.App.run = J.makeRun({ playerName: "林", playerBirthday: "2011-12-04", difficulty: "normal", hiddenLover: true, cheat: false });
@@ -233,6 +236,7 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   const hp = J.SCREENS.codex();
   check("图鉴三个页签", hp.includes('data-act="codex-tab"') && hp.includes("人物") && hp.includes("场景") && hp.includes("结局"));
   check("没遇到的人只显示问号", hp.includes("？？？"));
+  check("E 未遇到时整行不出现", !hp.includes('data-id="E"'));
 
   J.codexMark("people", "E");
   check("遇到之后显示姓名与小传", J.SCREENS.codex().includes("祁野") && J.SCREENS.codex().includes("修车摊"));
@@ -244,6 +248,7 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   J.App.codexTab = "endings";
   const he = J.SCREENS.codex();
   check("结局页 26 项且未达成不泄露", J.DATA.achievements.endings.length === 26 && he.includes("？？？"));
+  check("结局页默认不出现 E 线条目", !he.includes("01-E") && !he.includes("07-E"));
   J.App.codexTab = "people";
 
   /* 一级列表 → 点进详情 */
