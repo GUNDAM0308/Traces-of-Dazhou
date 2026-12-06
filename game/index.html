@@ -4690,14 +4690,12 @@ function panelCharacter() {
             if (!list.length) return `<p class="hint">还没有认识别人。</p>`;
             return list.map(n => {
               const def = npcDef(n.id);
-              const own = namesRun && namesRun.names ? namesRun.names[n.id] : "";
-              const cur = namesRun
-                ? (own || "")
-                : ((Store.settings.names || {})[n.id] || (n.id === "A" ? Store.settings.loverAName : "") || "");
+              /* 显示「当前生效的名字」：本存档覆盖 > 全局设置 > 默认名。留空就回落到上一层。 */
+              const eff = npcName(n.id, namesRun);
               return `<div class="npc">
                 <label for="st-npc-${n.id}">${esc(def)}${n.cat ? `<small>${esc(n.cat)}</small>` : ""}</label>
                 <input id="st-npc-${n.id}" type="text" maxlength="12" autocomplete="off"
-                       value="${esc(cur === def ? "" : cur)}" placeholder="${esc(def)}"
+                       value="${esc(eff === def ? "" : eff)}" placeholder="${esc(def)}"
                        data-act="st-npc" data-npc="${esc(n.id)}">
               </div>`;
             }).join("");
@@ -5515,7 +5513,7 @@ function codexList(tab, got) {
       const open = seen ? `<button class="codex-item" data-act="codex-open" data-kind="people" data-id="${p.key}">` : `<div class="codex-item" style="cursor:default">`;
       const close = seen ? "</button>" : "</div>";
       return `${open}
-        <div class="label"><b>${seen ? esc(p.name) : "？？？"}</b><small>${seen ? esc(p.brief) : "这个人还没有在你面前出现过。"}</small><small style="color:var(--ink-faint)">${esc(meta)}</small></div>
+        <div class="label"><b>${seen ? esc(dispText(p.name)) : "？？？"}</b><small>${seen ? esc(p.brief) : "这个人还没有在你面前出现过。"}</small><small style="color:var(--ink-faint)">${esc(meta)}</small></div>
         <span class="chev">${seen ? "›" : "？"}</span>
       ${close}`;
     }).join("");
@@ -5564,7 +5562,7 @@ function codexDetail(tab, id, got) {
       ${codexBar("图鉴 · 人物", "codex-back")}
       <div class="card">
         <div class="codex-sec">${esc(p.role)}</div>
-        <h2 style="margin:0 0 12px;font-weight:600;letter-spacing:.04em">${esc(p.name)}</h2>
+        <h2 style="margin:0 0 12px;font-weight:600;letter-spacing:.04em">${esc(dispText(p.name))}</h2>
         <p class="codex-body">${esc(p.desc)}</p>
         <div class="codex-sec">性格</div>
         <p class="codex-body">${esc(p.mind)}</p>
@@ -6494,19 +6492,26 @@ const INPUT_ACTS = {
   "st-npc": (el) => {
     const id = el.dataset.npc;
     const v = el.value.trim().slice(0, 12);
-    /* 游玩中打开设置：只改这个存档里的名字 */
+    const def = npcDef(id);
+    const globalNames = Store.settings.names || {};
+    const globalName = (typeof globalNames[id] === "string" ? globalNames[id].trim() : "") ||
+      (id === "A" ? (Store.settings.loverAName || "").trim() : "");
+    /* 游玩中打开设置：改的是这个存档里的名字，优先级高于全局设置；
+       填回默认名或填回全局名 = 撤掉本存档的覆盖，让全局设置重新生效。 */
     if (App.settingsFromGame && App.run) {
       const run = App.run;
       run.names = Object.assign({}, run.names || {});
-      if (v && v !== npcDef(id)) run.names[id] = v; else delete run.names[id];
+      if (v) run.names[id] = v; else delete run.names[id];
       autosave();
+      render();
       return;
     }
-    const names = Object.assign({}, Store.settings.names || {});
-    if (v && v !== npcDef(id)) names[id] = v; else delete names[id];
+    const names = Object.assign({}, globalNames);
+    if (v && v !== def) names[id] = v; else delete names[id];
     const patch = { names };
     if (id === "A") patch.loverAName = names.A || DATA.lovers[0].default_name;
     Store.save(patch);
+    render();
   },
   "ch-var": (el) => {
     if (!App.cheatS) return;

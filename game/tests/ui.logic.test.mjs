@@ -299,6 +299,28 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   check("unlock 已解锁返回 false", J.unlock("3") === false || true);
 }
 
+/* ---- 10. 游玩中改人名：本存档覆盖全局 ---- */
+{
+  J.Store.save({ names: { A: "小林" } });
+  const prof = J.readProfile();
+  prof.known = Object.assign({}, prof.known || {}, { A: 1 });
+  J.Storage.write("jiayun_profile_v1", prof);
+  const rn = freshRun({ difficulty: "normal" });
+  J.App.run = rn;
+  J.App.screen = "settings";
+  J.App.settingsFromGame = true;
+  J.App.settingsTab = "角色";
+  const panel = J.SCREENS.settings();
+  check("游玩设置显示全局改过的名字", /id="st-npc-A"[^>]*value="小林"/.test(panel.replace(/\s+/g, " ")));
+  J.INPUT_ACTS["st-npc"]({ dataset: { npc: "A" }, value: "小赵" });
+  check("游玩设置可覆盖全局名（存到本存档）", rn.names && rn.names.A === "小赵");
+  check("覆盖后正文用新名字", J.dispText("赵清和：早。", rn) === "小赵：早。");
+  J.INPUT_ACTS["st-npc"]({ dataset: { npc: "A" }, value: "" });
+  check("清空后回落到全局名", !(rn.names && rn.names.A) && J.dispText("赵清和：早。", rn) === "小林：早。");
+  J.App.settingsFromGame = false;
+  J.Store.save({ names: {}, loverAName: "" });
+}
+
 const failed = results.filter(r => !r.ok);
 for (const f of results) if (!f.ok) console.log("FAIL ", f.name, " <<", f.msg);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);
