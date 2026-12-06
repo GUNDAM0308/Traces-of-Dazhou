@@ -393,6 +393,23 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   J.App.settingsTab = "角色";
 }
 
+/* 画风：图块与手绘两套 */
+{
+  J.App.settingsTab = "画面";
+  const set = J.SCREENS.settings();
+  check("画面页有画风切换", set.includes('data-act="st-artStyle"') && set.includes("手绘"));
+  J.App.settingsTab = "一般";
+  check("画风枚举与默认值", /artStyle:\s*\["blocks",\s*"ink"\]/.test(html) && /artStyle:\s*"blocks"/.test(html));
+  check("四个重点场景有手绘稿", (html.match(/INK_ART = \{/g) || []).length === 1
+    && ["scene_campus_classroom", "scene_campus_windowsill", "scene_city_station", "scene_special_emirates"].every(k => html.includes('"' + k + '": "data:image/svg+xml;base64,')));
+  J.Store.save({ artStyle: "ink" });
+  const ink = J.SCREENS.menu();
+  check("手绘画风：菜单封面也换成纸感", ink.includes("plate-ink"));
+  J.Store.save({ artStyle: "blocks" });
+  const blk = J.SCREENS.menu();
+  check("图块画风仍然是几何 SVG", blk.includes('class="plate"') && !blk.includes("plate-ink"));
+}
+
 const failed = results.filter(r => !r.ok);
 for (const f of results) if (!f.ok) console.log("FAIL ", f.name, " <<", f.msg);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手绘背景 · 效果演示</title>
+<style>
+  :root{--paper:#efe4d0;--ink:#2b2620;--faint:#8b7f6c}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:"Noto Serif SC","Songti SC",serif;
+       background:radial-gradient(130% 90% at 50% 0%,#f8efdc,#e6dac4);min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:56px 28px 96px}
+  h1{font-size:clamp(26px,3.4vw,42px);letter-spacing:.3em;margin:0 0 8px;font-weight:600}
+  .sub{color:var(--faint);letter-spacing:.2em;font-size:13px;margin-bottom:46px;line-height:2}
+  figure{margin:0 0 56px}
+  .frame{border:1px solid #c9b99c;border-radius:4px;overflow:hidden;background:#e8dcc4;
+         box-shadow:0 26px 46px -34px rgba(56,42,26,.75),0 0 0 1px #fff inset}
+  .frame img{display:block;width:100%;height:auto}
+  .cap{display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin-top:12px;padding:0 4px}
+  .cap b{font-weight:600;letter-spacing:.2em;font-size:15px}
+  .cap span{color:var(--faint);font-size:12px;letter-spacing:.1em}
+  .cap a{color:#8b5e3c;text-decoration:none;border-bottom:1px solid #cbb79a;font-size:12px}
+  footer{margin-top:26px;color:var(--faint);font-size:12px;letter-spacing:.12em;line-height:2.1}
+</style></head>
+<body><div class="wrap">
+  <h1>手绘背景 · 四帧</h1>
+  <div class="sub">SVG 源文件 · 平涂 + 铅笔轮廓 + 纸纹<br>与游戏内由程序图块拼出的背景是两套画法，可对照着看</div>
+  
+  <figure>
+    <div class="frame"><img src="01-教室.svg" alt="教室 · 勤勉楼一楼"></div>
+    <div class="cap"><b>01　教室 · 勤勉楼一楼</b><span>第 1 章 · 座位表·第三排靠窗</span><a href="01-教室.svg" target="_blank">打开 SVG</a></div>
+  </figure>
+  <figure>
+    <div class="frame"><img src="02-楼道窗台.svg" alt="楼道窗台 · 三楼"></div>
+    <div class="cap"><b>02　楼道窗台 · 三楼</b><span>第 3 章 · 排名表·第一百二十七</span><a href="02-楼道窗台.svg" target="_blank">打开 SVG</a></div>
+  </figure>
+  <figure>
+    <div class="frame"><img src="03-达州站台.svg" alt="达州站 · 站台"></div>
+    <div class="cap"><b>03　达州站 · 站台</b><span>第 13 章 · 回程票·六月之后</span><a href="03-达州站台.svg" target="_blank">打开 SVG</a></div>
+  </figure>
+  <figure>
+    <div class="frame"><img src="04-酋长球场.svg" alt="北伦敦 · 酋长球场"></div>
+    <div class="cap"><b>04　北伦敦 · 酋长球场</b><span>第 14 章 · D 线尾声 · 揭幕战</span><a href="04-酋长球场.svg" target="_blank">打开 SVG</a></div>
+  </figure>
+  <footer>
+    源文件：同目录下的 4 个 .svg，纯手写 SVG，无位图、无外部依赖。<br>
+    色块与线条都在文件里，可用浏览器直接打开，也可用 Inkscape / Illustrator / Figma 编辑。
+  </footer>
+</div></body></html>
