@@ -89,7 +89,7 @@ check("何川生日场在 6.20，晚于 c4_05", () => {
 });
 
 check("13 章章名与四档难度表齐全", () => {
-  for (let c = 1; c <= 13; c++) if (!J.CHAPTERS[c]) throw new Error("缺第 " + c + " 章");
+  for (let c = 1; c <= 14; c++) if (!J.CHAPTERS[c]) throw new Error("缺第 " + c + " 章");
   for (const k of ["easy", "normal", "hard", "insane"]) if (!J.DIFF_TABLE[k]) throw new Error("缺 " + k);
   return true;
 });

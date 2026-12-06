@@ -10,10 +10,10 @@
       "二十二级楼梯",
       "翠屏山下的我们"
     ],
-    "version": "rc.1.50",
+    "version": "rc.1.51",
     "version_scheme": "阶段.主版本.构建号；构建号 = changelog 条目数；阶段常量 STAGE",
     "stage": "rc",
-    "changelog_entries": 122,
+    "changelog_entries": 123,
     "spec_version": "5.0",
     "timeline": "2026-2029",
     "main_campus": "翠屏校区",
@@ -27,8 +27,8 @@
         10,
         18
       ],
-      "total_chars": 234716,
-      "total_lines": 17579,
+      "total_chars": 238736,
+      "total_lines": 17854,
       "forbidden": [
         "数值写进台词",
         "旁白替人物总结",
@@ -1820,8 +1820,8 @@
   "routes": {
     "A": {
       "who": "赵清和",
-      "nodes": 75,
-      "chars": 107812,
+      "nodes": 78,
+      "chars": 110014,
       "status": "正文完整",
       "ending_prefix": "_A"
     },
@@ -1849,8 +1849,8 @@
     },
     "D": {
       "who": "陈小满",
-      "nodes": 23,
-      "chars": 24751,
+      "nodes": 26,
+      "chars": 26569,
       "status": "正文完整",
       "ending_prefix": "_D",
       "id_range": [
@@ -2512,6 +2512,55 @@
     }
   ],
   "nodes": {
+    "c14_01": {
+      "chapter": 14,
+      "scene": "scene_city_1",
+      "at": [
+        "A"
+      ],
+      "next": "c14_02",
+      "fx": {}
+    },
+    "c14_02": {
+      "chapter": 14,
+      "scene": "scene_special_beach",
+      "at": [
+        "A"
+      ],
+      "next": "c14_03"
+    },
+    "c14_03": {
+      "chapter": 14,
+      "scene": "scene_special_beach",
+      "at": [
+        "A"
+      ],
+      "next": "__final__"
+    },
+    "c14_D1": {
+      "chapter": 14,
+      "scene": "scene_city_1",
+      "at": [
+        "D"
+      ],
+      "next": "c14_D2"
+    },
+    "c14_D2": {
+      "chapter": 14,
+      "scene": "scene_campus_football_field",
+      "at": [
+        "D"
+      ],
+      "next": "c14_D3"
+    },
+    "c14_D3": {
+      "chapter": 14,
+      "scene": "scene_campus_football_field",
+      "at": [
+        "D"
+      ],
+      "next": "__final__"
+    },
     "c1_01": {
       "chapter": 1,
       "scene": "scene_campus_classroom",

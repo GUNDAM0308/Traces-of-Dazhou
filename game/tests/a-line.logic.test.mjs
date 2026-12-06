@@ -62,9 +62,9 @@ const SE = ids.filter(id => /^se_/.test(id));                 // 场景插曲（
 const REAL = ids.filter(id => !/^c\d+_[BCDE]\d$/.test(id) && !/^se_/.test(id));   // 有正文的 A 线节点
 const STUB = ids.filter(id => /^c\d+_[BCDE]\d$/.test(id));    // B/C/D/E 四线
 check("场景插曲 21 个（不留空场景）", SE.length === 21 && SE.every(id => (J.STORY[id]?.text || []).length >= 6), SE.length);
-check("A 线节点数 75（含 c11_00 三问）含 c10_02b、c5_06、c5_07、bd_01、三个延长节点、两个章节变体、两个兄弟场景、三个政教处节点）", REAL.length === 75, REAL.length);
-check("B/C/D/E 四线共 93 个、都有正文", STUB.length === 93 && STUB.every(id => (J.STORY[id]?.text || []).length >= 4) &&
-  ["B", "C", "D", "E"].every(r => STUB.filter(id => id.includes("_" + r)).length === { B: 24, C: 25, D: 23, E: 21 }[r]),
+check("A 线节点数 78（含 c11_00 三问、c14 尾声三节）含 c10_02b、c5_06、c5_07、bd_01、三个延长节点、两个章节变体、两个兄弟场景、三个政教处节点）", REAL.length === 78, REAL.length);
+check("B/C/D/E 四线共 96 个、都有正文（含 D 线 c14 尾声三节）", STUB.length === 96 && STUB.every(id => (J.STORY[id]?.text || []).length >= 4) &&
+  ["B", "C", "D", "E"].every(r => STUB.filter(id => id.includes("_" + r)).length === { B: 24, C: 25, D: 26, E: 21 }[r]),
   STUB.length + " / " + ["B", "C", "D"].map(r => STUB.filter(id => id.includes("_" + r)).length).join(","));
 const dangling = [];
 for (const [id, n] of Object.entries(J.NODES)) {
@@ -81,7 +81,7 @@ check("所有出口指向存在的节点", dangling.length === 0, dangling.join(
 
 const byCh = {};
 ids.forEach(id => { const ch = J.NODES[id].ch; (byCh[ch] = byCh[ch] || []).push(id); });
-check("13 章齐备（bd_01 的 ch:0 不计）", Object.keys(byCh).filter(k => k !== "0").length === 13, Object.keys(byCh).join(","));
+check("14 章齐备（bd_01 的 ch:0 不计）", Object.keys(byCh).filter(k => k !== "0").length === 14, Object.keys(byCh).join(","));
 check("每章 4–26 节点（第 7–13 章含四条支线）", Object.entries(byCh).every(([c, a]) => c === "0" || (a.length >= 4 && a.length <= 26)),
   Object.entries(byCh).map(([c, a]) => `${c}:${a.length}`).join(" "));
 
@@ -103,6 +103,8 @@ while (queue.length) {
 }
 // 政教处三个节点由 MODEL.enter 在运行时按成绩改道进入，图上没有静态入边
 ["c11_dc1", "c11_dc2", "c11_dc3"].forEach(x => reach.add(x));
+// c14 尾声由 MODEL.enter 在 __final__ 处按结局 key 插入，图上同样没有静态入边
+["c14_01", "c14_02", "c14_03", "c14_D1", "c14_D2", "c14_D3"].forEach(x => reach.add(x));
 check("图结构上无孤立节点", reach.size === ids.length,
   `${reach.size}/${ids.length} 缺 ${ids.filter(i => !reach.has(i)).join(",")}`);
 

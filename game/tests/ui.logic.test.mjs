@@ -274,6 +274,11 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   const dS = J.SCREENS.codex();
   check("场景详情有图块底图与环境描写", dS.includes('class="plate"') && dS.includes("环境") && dS.includes("与剧情的关系"));
   J.App.codexSel = null;
+  J.App.codexTab = "log";
+  const hl = J.SCREENS.codex();
+  check("图鉴有「更新日志」页签", hl.includes('data-value="log"') && hl.includes("更新日志"));
+  check("更新日志分 alpha / beta / rc 三个阶段", hl.includes("内部测试") && hl.includes("公开测试") && hl.includes("候选版"));
+  check("更新日志列出当前版本与全部版本数", hl.includes(J.VERSION) && J.VERSIONS.length === J.CHANGELOG.length);
   J.App.codexTab = "people";
 }
 
