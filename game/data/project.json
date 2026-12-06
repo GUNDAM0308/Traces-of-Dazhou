@@ -10,10 +10,10 @@
       "二十二级楼梯",
       "翠屏山下的我们"
     ],
-    "version": "rc.1.33",
+    "version": "rc.1.34",
     "version_scheme": "阶段.主版本.构建号；构建号 = changelog 条目数；阶段常量 STAGE",
     "stage": "rc",
-    "changelog_entries": 105,
+    "changelog_entries": 106,
     "spec_version": "5.0",
     "timeline": "2026-2029",
     "main_campus": "翠屏校区",
@@ -27,8 +27,8 @@
         10,
         18
       ],
-      "total_chars": 214562,
-      "total_lines": 15695,
+      "total_chars": 217440,
+      "total_lines": 15948,
       "forbidden": [
         "数值写进台词",
         "旁白替人物总结",
@@ -1839,7 +1839,7 @@
     "C": {
       "who": "周雨桐",
       "nodes": 25,
-      "chars": 24635,
+      "chars": 24993,
       "status": "正文完整",
       "ending_prefix": "_C",
       "id_range": [
@@ -1850,7 +1850,7 @@
     "D": {
       "who": "陈小满",
       "nodes": 23,
-      "chars": 22326,
+      "chars": 22663,
       "status": "正文完整",
       "ending_prefix": "_D",
       "id_range": [
@@ -1861,7 +1861,7 @@
     "E": {
       "who": "祁野",
       "nodes": 21,
-      "chars": 18876,
+      "chars": 19491,
       "status": "正文完整",
       "ending_prefix": "_E"
     },
