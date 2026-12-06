@@ -27,8 +27,8 @@
         10,
         18
       ],
-      "total_chars": 81426,
-      "total_lines": 4980,
+      "total_chars": 83183,
+      "total_lines": 5158,
       "forbidden": [
         "数值写进台词",
         "旁白替人物总结",
@@ -1828,7 +1828,7 @@
     "B": {
       "who": "绫见澪",
       "nodes": 24,
-      "chars": 9434,
+      "chars": 9761,
       "status": "正文完整",
       "ending_prefix": "_B",
       "id_range": [
@@ -1839,7 +1839,7 @@
     "C": {
       "who": "周雨桐",
       "nodes": 25,
-      "chars": 7676,
+      "chars": 8058,
       "status": "正文完整",
       "ending_prefix": "_C",
       "id_range": [
@@ -1850,7 +1850,7 @@
     "D": {
       "who": "陈小满",
       "nodes": 23,
-      "chars": 7490,
+      "chars": 7918,
       "status": "正文完整",
       "ending_prefix": "_D",
       "id_range": [
@@ -1861,7 +1861,7 @@
     "E": {
       "who": "祁野",
       "nodes": 21,
-      "chars": 1793,
+      "chars": 2413,
       "status": "正文完整",
       "ending_prefix": "_E"
     },
