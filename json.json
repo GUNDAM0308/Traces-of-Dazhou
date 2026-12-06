@@ -27,8 +27,8 @@
         10,
         18
       ],
-      "total_chars": 92118,
-      "total_lines": 5925,
+      "total_chars": 92160,
+      "total_lines": 5926,
       "forbidden": [
         "数值写进台词",
         "旁白替人物总结",
@@ -1850,7 +1850,7 @@
     "D": {
       "who": "陈小满",
       "nodes": 23,
-      "chars": 8670,
+      "chars": 8712,
       "status": "正文完整",
       "ending_prefix": "_D",
       "id_range": [
