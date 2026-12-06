@@ -98,7 +98,7 @@
   html{font-size:calc(16px * var(--font-scale));-webkit-text-size-adjust:100%}
   html[data-motion="on"] *{transition:none!important;animation:none!important}
   body{
-    margin:0;min-height:100dvh;background:
+    margin:0;min-height:100dvh;overflow-x:hidden;background:
       radial-gradient(1200px 600px at 50% -10%, var(--bg-glow) 0%, transparent 60%),
       var(--bg);
     color:var(--ink);
@@ -412,7 +412,8 @@
     filter:invert(1) sepia(.25) saturate(.5) brightness(.95);opacity:.92}
   /* 校徽三层：深色主题 = 反相盘面 + 补黑鸟；浅色主题 = 低对比灰绿 #A1AE88 */
   .badge-light,.badge-bird{display:none}
-  .seal{position:relative;display:block}
+  /* 三层图都是绝对定位，容器必须自带高度，否则浅色主题下整个徽标高度为 0 */
+  .seal{position:relative;display:block;aspect-ratio:1/1}
   .seal .badge-bird,.seal .badge-light{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
   html[data-theme="dark"] .seal .badge-bird{display:block}
   html[data-theme="light"] .badge,
@@ -1084,6 +1085,17 @@ const CHAPTERS = {
 
 /* 更新日志：版本号 = <阶段>.<期号>.<条目数>，条目数由本表自动得出 */
 const CHANGELOG = [
+  {
+    at: "2026.12.06 15:20",
+    stage: "rc",
+    level: "patch",
+    title: "rc.1.49：修复浅色主题下校徽不显示",
+    items: [
+      "校徽容器 .seal 补 aspect-ratio:1/1——三层图在浅色主题下都是绝对定位，容器没有高度时整块徽标会被压成 0 高",
+      "body 加 overflow-x:hidden，去掉主菜单封面图负边距撑出的横向滚动条",
+      "UI 测试补两条：菜单校徽三层齐备、.seal 自带高度"
+    ]
+  },
   {
     at: "2026.12.06 14:50",
     stage: "rc",

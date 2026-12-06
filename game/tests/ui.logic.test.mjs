@@ -380,6 +380,8 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   const menu = J.SCREENS.menu();
   check("主菜单选项右侧显示校徽与校名", menu.includes('class="menu-seal"') && menu.includes("四川省达州中学") && menu.indexOf('class="menu-seal"') > menu.indexOf('class="menu-list"'));
   check("校徽是内联两色位图", /src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}"/.test(menu));
+  check("主菜单校徽三层齐备", menu.includes('class="badge"') && menu.includes('class="badge-bird"') && menu.includes('class="badge-light"'));
+  check("校徽容器自带高度（浅色主题下三层均为绝对定位也能显示）", /\.seal\{[^}]*aspect-ratio:1\/1/.test(html));
   J.App.settingsTab = "关于";
   const set = J.SCREENS.settings();
   check("关于页显示校徽与英文校名", set.includes('class="about-badge"') && set.includes("DAZHOU HIGH SCHOOL OF SICHUAN PROVINCE"));
