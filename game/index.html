@@ -412,10 +412,16 @@
     filter:invert(1) sepia(.25) saturate(.5) brightness(.95);opacity:.92}
   html[data-theme="light"] .badge,
   html[data-theme="plain"] .badge{filter:none;opacity:1}
-  /* 主菜单：徽标 + 校名一行 */
-  .brand-school{display:flex;align-items:center;gap:12px;margin-bottom:2px}
-  .brand-school .seal{width:38px;height:38px;flex:0 0 auto;opacity:.8}
-  .brand-school .nm{font-size:.72rem;letter-spacing:.26em;color:var(--ink-faint)}
+  /* 主菜单：选项右侧的校徽列 */
+  .menu-body{display:flex;align-items:center;gap:clamp(24px,6vw,72px);width:100%}
+  .menu-body .menu-list{flex:1 1 auto}
+  .menu-seal{flex:0 0 auto;width:clamp(132px,17vw,196px);display:flex;flex-direction:column;align-items:center;gap:10px;
+    pointer-events:none;opacity:.9}
+  .menu-seal .badge{width:100%;height:auto}
+  .menu-seal span{font-size:.72rem;letter-spacing:.3em;color:var(--ink-faint);text-indent:.3em}
+  .menu-seal small{font-size:.56rem;line-height:1.7;letter-spacing:.16em;color:var(--ink-faint);opacity:.7;
+    text-align:center;font-family:ui-serif,Georgia,"Times New Roman",serif}
+  @media (max-width:640px){.menu-seal{display:none}}
   /* 关于页：大一点的徽标 */
   .about-badge{display:flex;align-items:center;gap:16px;margin:2px 0 16px;
     padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2)}
@@ -1070,6 +1076,15 @@ const CHAPTERS = {
 
 /* 更新日志：版本号 = <阶段>.<期号>.<条目数>，条目数由本表自动得出 */
 const CHANGELOG = [
+  {
+    "at": "2026.12.06 13:40", "stage": "rc", "level": "patch",
+    "title": "rc.1.43：主菜单校徽移到选项右侧，填补空位",
+    "items": [
+      "校徽从标题上方移到菜单选项右侧：与第一项对齐，右侧空位由徽标与竖排校名填满",
+      "窄屏（≤640px）自动隐藏右侧校徽列，避免挤压菜单",
+      "关于页与东西校门的校徽保持不变"
+    ]
+  },
   {
     at: "2026.12.06 13:40",
     stage: "rc",
@@ -4404,10 +4419,6 @@ SCREENS.menu = function () {
     <section class="menu">
       <div class="cover-art">${plateSvg("cover")}</div>
       <div class="brand">
-        <div class="brand-school">
-          <img class="seal badge" src="${BADGE}" alt="四川省达州中学校徽">
-          <span class="nm">四川省达州中学</span>
-        </div>
         <div class="mark">
           <span class="zh">${esc(title)}</span><span class="dot">.</span>
           <span class="en">${esc(DATA.meta.subtitle || "")}</span>
@@ -4415,12 +4426,19 @@ SCREENS.menu = function () {
         <div class="sub">${esc(DATA.meta.timeline)} · ${esc(DATA.meta.main_campus)}</div>
         <div class="line"></div>
       </div>
+      <div class="menu-body">
       <nav class="menu-list" aria-label="主菜单">
         ${items.map((label, i) => `
           <button class="menu-item" data-act="${acts[i]}" ${disabled[acts[i]] ? "disabled" : ""}>
             <span class="idx">0${i + 1}</span>${esc(label)}
           </button>`).join("")}
       </nav>
+      <div class="menu-seal" aria-hidden="true">
+        <img class="badge" src="${BADGE}" alt="">
+        <span>四川省达州中学</span>
+        <small>DAZHOU HIGH SCHOOL<br>OF SICHUAN PROVINCE</small>
+      </div>
+      </div>
       <div class="menu-foot">
         <span>v${esc(DATA.meta.version)}</span>
         <span>${Storage.mode === "local" ? "存档：本地" : "存档：内存（关闭后丢失）"}</span>

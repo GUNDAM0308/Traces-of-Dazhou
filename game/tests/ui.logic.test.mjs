@@ -378,7 +378,7 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
 {
   J.App.screen = "menu";
   const menu = J.SCREENS.menu();
-  check("主菜单显示校徽与校名", menu.includes('class="brand-school"') && menu.includes("四川省达州中学"));
+  check("主菜单选项右侧显示校徽与校名", menu.includes('class="menu-seal"') && menu.includes("四川省达州中学") && menu.indexOf('class="menu-seal"') > menu.indexOf('class="menu-list"'));
   check("校徽是内联两色位图", /src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}"/.test(menu));
   J.App.settingsTab = "关于";
   const set = J.SCREENS.settings();
