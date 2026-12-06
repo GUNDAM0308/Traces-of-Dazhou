@@ -27,8 +27,8 @@
         10,
         18
       ],
-      "total_chars": 75589,
-      "total_lines": 4555,
+      "total_chars": 76258,
+      "total_lines": 4566,
       "forbidden": [
         "数值写进台词",
         "旁白替人物总结",
@@ -1821,7 +1821,7 @@
     "A": {
       "who": "赵清和",
       "nodes": 75,
-      "chars": 45235,
+      "chars": 45904,
       "status": "正文完整",
       "ending_prefix": "_A"
     },
