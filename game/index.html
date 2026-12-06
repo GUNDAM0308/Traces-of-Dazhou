@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-motion="auto" data-speed="mid">
+<html lang="zh-CN" data-motion="auto" data-speed="mid" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1084,6 +1084,17 @@ const CHAPTERS = {
 
 /* 更新日志：版本号 = <阶段>.<期号>.<条目数>，条目数由本表自动得出 */
 const CHANGELOG = [
+  {
+    at: "2026.12.06 14:45",
+    stage: "rc",
+    level: "minor",
+    title: "rc.1.47：默认主题改为浅色",
+    items: [
+      "默认主题由 dark 改为 light；<html> 上预置 data-theme=\"light\"，首屏不再先闪一帧深色",
+      "设置页仍可切到 自动 / 浅色 / 深色 / 朴素，选择会照常记进 Store",
+      "校徽在浅色主题下用 #A1AE88 低对比版，与新的默认背景一致"
+    ]
+  },
   {
     at: "2026.12.06 14:35",
     stage: "rc",
@@ -2697,7 +2708,7 @@ const DEFAULT_SETTINGS = {
   sound: false,
   volume: 0.35,
   reducedMotion: "auto",
-  theme: "dark",
+  theme: "light",
   accent: "gold",
   fontScale: 1,
   autosave: true,
