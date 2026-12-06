@@ -424,7 +424,7 @@ for (const g of ["01_A", "02_A", "03_A", "04_1", "04_2"]) {
   // 每节仍要求有台词，避免靠旁白凑字数。
   const dlgLines = Object.values(J.STORY).reduce(
     (n, st) => n + st.text.filter(l => /^[^：，。！？…\s]{1,8}：/.test(l)).length, 0);
-  check("正文总字数在对话体范围内（0.6–16 万字）", total >= 6000 && total <= 160000, String(total));
+  check("正文总字数在扩写后的范围内（0.6–22 万字）", total >= 6000 && total <= 220000, String(total));
   check("台词行数不少于 120 行", dlgLines >= 120, String(dlgLines));
 }
 
