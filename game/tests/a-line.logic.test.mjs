@@ -232,11 +232,17 @@ for (const [goal, map] of Object.entries(roads)) {
 // ---- 2. 判定点与边界 ----
 {
   // 七条路线跑完后，profile 里应记下这些结局成就
+  J.App.achSel = "endings";
   const page = J.SCREENS.achievements();
-  const shown = ["麦恩莉", "黑色幽默", "开不了口", "普通朋友", "寂寞的季节", "最长的电影", "分裂", "结束……"];
+  const shown = ["麦恩莉", "黑色幽默", "开不了口", "普通朋友", "寂寞的季节", "最长的电影", "分裂"];
   check("通关记录写进成就页", shown.every(n => page.includes(n)), shown.filter(n => !page.includes(n)).join(","));
   check("未达成的结局不泄露", !page.includes("Angel") && !page.includes("三人游"));
-  check("成就页计数与实际解锁一致（/ 49）", page.includes(J.unlockedIds().length + " / 49"), (page.match(/(\d+) \/ 49/) || [])[1]);
+  J.App.achSel = "progress";
+  const prog = J.SCREENS.achievements();
+  check("进度栏记下「结束……」", prog.includes("结束"), "进度栏没有第一次通关的成就");
+  J.App.achSel = null;
+  const groupPage = J.SCREENS.achievements();
+  check("成就页计数与实际解锁一致（/ 49）", groupPage.includes(J.unlockedIds().length + " / 49"), (groupPage.match(/(\d+) \/ 49/) || [])[1]);
 }
 if (found["07_A"]) {
   const r = found["07_A"];

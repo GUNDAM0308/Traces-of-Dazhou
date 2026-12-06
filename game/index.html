@@ -1052,6 +1052,12 @@ const CHAPTERS = {
 
 /* 更新日志：版本号 = <阶段>.<期号>.<条目数>，条目数由本表自动得出 */
 const CHANGELOG = [
+  { at: "2026.12.06 19:10", stage: "rc", level: "minor", title: "rc.1.19：成就页改成两级，开发者面板加「一键解锁全部成就」", items: [
+    "成就页第一级只列「结局 / 进度 / 隐秘 / 挑战」四栏，各带已解锁数；点进一栏才是条目列表，筛选（全部 / 已解锁 / 未解锁）放在明细页里",
+    "条目列表沿用原来的 .ach 行与歌词注脚；未解锁的结局只显示编号，隐藏成就只显示问号",
+    "开发者面板「成就」页签新增「一键解锁全部成就」按钮：写入 profile.achievements，只影响显示，正常判定与「清空成就」不受影响",
+    "三套测试 278 / 11 / 85",
+  ] },
   { at: "2026.12.06 16:40", stage: "rc", level: "minor", title: "rc.1.18：17 项新成就、成就页分组（共 49 项）", items: [
     "成就总数 32 → 49：埋点 4（两张同一格的日历 / 隔壁那页 / 隔代 / 另一条路）、行为 4（没人叫过你的名字 / 六点五十八分的每一处 / 三年，两页纸 / 多出来的那一个）、难度 4（睡不着 / 六月的天亮之前 / 手写的 / 一场一场地重来）、彩蛋 5（翻到最后一页 / 白天和晚上 / 带走一份 / 记下来的 / 退回去的那一步）",
     "成就页按「结局 / 进度 / 隐秘 / 挑战」四组显示；隐藏成就在达成前仍只显示问号",
@@ -5182,7 +5188,11 @@ SCREENS.dev = function () {
   } else if (tab === "结局") {
     panel = devTable(["结局 id", "名称", "条件", "已达成"], devEndingRows());
   } else if (tab === "成就") {
-    panel = devTable(["成就 id", "名称", "条件", "状态"], devAchRows());
+    panel = `
+      <div class="actions" style="margin:0 0 12px">
+        <button class="btn ghost" data-act="dev-ach-all">一键解锁全部成就</button>
+        <span class="hint" style="margin:0;flex:1">调试用：写入 profile.achievements，正常判定不受影响，清空后成就页会回到问号。</span>
+      </div>` + devTable(["成就 id", "名称", "条件", "状态"], devAchRows());
   } else if (tab === "场景") {
     panel = devTable(["场景 id", "显示名", "节点数", "状态"], devSceneRows());
   } else if (tab === "变量") {
@@ -5493,11 +5503,29 @@ SCREENS.summary = function () {
   return endSummary(App.run);
 };
 
+const ACH_GROUPS = [
+  { key: "endings", name: "结局", note: "每一条线的收束，26 个" },
+  { key: "progress", name: "进度", note: "一周目、二周目、第一次选择" },
+  { key: "hidden", name: "隐秘", note: "埋下的那些点，达成前不露名字" },
+  { key: "challenge", name: "挑战", note: "难度、存档、界面与收藏" },
+];
+
+function achCounts(A, got) {
+  const out = {};
+  ACH_GROUPS.forEach((g) => {
+    const items = g.key === "endings" ? A.endings : A.other.filter(a => (a.cat || "progress") === g.key);
+    const n = g.key === "endings"
+      ? A.endings.filter(([id]) => got.has(id)).length
+      : A.other.filter(a => (a.cat || "progress") === g.key && got.has(a.id)).length;
+    out[g.key] = { total: items.length, got: n };
+  });
+  return out;
+}
+
 SCREENS.achievements = function () {
   const A = DATA.achievements;
   const got = new Set(unlockedIds());
-  const filter = App.achFilter || "all";
-  const show = (on) => filter === "all" || (filter === "on" ? on : !on);
+  const count = achCounts(A, got);
   const pct = Math.round((got.size / A.total) * 100);
 
   const row = (key, title, note, lyric, on) => `
@@ -5509,51 +5537,54 @@ SCREENS.achievements = function () {
       </span>
     </div>`;
 
-  const endings = A.endings
-    .filter(([id]) => show(got.has(id)))
-    .map(([id, name, lyric]) => {
-      const on = got.has(id);
-      return row(id.replace("_", "-"), on ? name : "？？？", "未解锁", on ? (lyric || "") : "", on);
-    }).join("");
-  const otherRow = (a) => {
-    const on = got.has(a.id);
-    return row(String(a.id).padStart(2, "0"), !on && a.hidden ? "？？？" : a.name, a.cond, "", on);
-  };
-  const byCat = (cat) => A.other.filter(a => (a.cat || "progress") === cat && show(got.has(a.id))).map(otherRow).join("");
-  const secOthers = ["progress", "hidden", "challenge"]
-    .map((cat) => {
-      const rows = byCat(cat);
-      if (!rows) return "";
-      const title = { progress: "进度 · PROGRESS", hidden: "隐秘 · HIDDEN", challenge: "挑战 · CHALLENGE" }[cat];
-      return `<div class="ach-sec">${title}</div>${rows}`;
-    }).join("");
+  const group = ACH_GROUPS.find((g) => g.key === App.achSel);
 
-  const gotEndings = A.endings.filter(([id]) => got.has(id)).length;
-  const gotOthers = A.other.filter(a => got.has(a.id)).length;
-  const listed = A.endings.length + A.other.length;
-  const empty = !endings && !secOthers;
+  /* 一级：分组列表 */
+  if (!group) {
+    const list = ACH_GROUPS.map((g) => `
+      <button class="codex-item" data-act="ach-open" data-k="${g.key}">
+        <div class="label"><b>${esc(g.name)}</b><small>${esc(g.note)}</small></div>
+        <span class="chip">${count[g.key].got} / ${count[g.key].total}</span>
+        <span class="chev">›</span>
+      </button>`).join("");
+    return `
+      ${topbar("成就", "menu")}
+      <div class="card">${codexProgress(got.size, A.total, "解锁的成就")}</div>
+      ${list}
+      <p class="hint">点一栏进去看这一栏的条目。未解锁的结局只显示编号；07_A–07_E 与 08 需要「普通」及以上难度；05、06 两个隐藏结局需要多周目或作弊面板；E 线需要在设置里打开隐藏角色。</p>`;
+  }
+
+  /* 二级：组内明细 */
+  const filter = App.achFilter || "all";
+  const show = (on) => filter === "all" || (filter === "on" ? on : !on);
+  let rows = "";
+  if (group.key === "endings") {
+    rows = A.endings
+      .filter(([id]) => show(got.has(id)))
+      .map(([id, name, lyric]) => {
+        const on = got.has(id);
+        return row(id.replace("_", "-"), on ? name : "？？？", "未解锁", on ? (lyric || "") : "", on);
+      }).join("");
+  } else {
+    rows = A.other
+      .filter(a => (a.cat || "progress") === group.key && show(got.has(a.id)))
+      .map((a) => {
+        const on = got.has(a.id);
+        return row(String(a.id).padStart(2, "0"), !on && a.hidden ? "？？？" : a.name, a.cond, "", on);
+      }).join("");
+  }
 
   return `
-    ${topbar("成就", "menu")}
+    ${codexBar("成就 · " + group.name, "ach-back")}
     <div class="card">
-      <div class="row" style="border-bottom:none;min-height:auto">
-        <div class="label">
-          <b>${got.size} / ${A.total}</b>
-          <small>结局 ${gotEndings} / ${A.endings.length} · 其他 ${gotOthers} / ${A.other.length}</small>
-        </div>
-        <span class="chip">${pct}%</span>
-      </div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
+      ${codexProgress(count[group.key].got, count[group.key].total, group.name + " 的解锁情况")}
       <div class="seg">
         ${[["all", "全部"], ["on", "已解锁"], ["off", "未解锁"]].map(([k, t]) =>
           `<button data-act="ach-filter" data-value="${k}" aria-pressed="${filter === k}">${t}</button>`).join("")}
       </div>
-      ${endings ? `<div class="ach-sec">结局 · ENDINGS</div>${endings}` : ""}
-      ${secOthers}
-      ${empty ? `<p class="hint">这一栏还是空的。</p>` : ""}
-      ${listed !== A.total ? `<p class="hint">成就表已登记 ${listed} 项，JSON 总数为 ${A.total} 项，缺的 1 项待补。</p>` : ""}
+      ${rows || `<p class="hint">这一栏还是空的。</p>`}
     </div>
-    <p class="hint">解锁后写明结局名与它对应的歌词；未解锁的结局只显示编号。07_A–07_E 与 08 需要「普通」及以上难度；05、06 两个隐藏结局需要多周目或作弊面板；E 线需要在设置里打开隐藏角色。</p>`;
+    <p class="hint">解锁后写明结局名与它对应的歌词；未解锁的结局只显示编号。</p>`;
 };
 
 /* =========================================================================
@@ -5727,6 +5758,8 @@ ACTS["codex-open"] = (el) => {
 };
 ACTS["codex-back"] = () => { App.codexSel = null; go("codex"); };
 ACTS["codex-tab"] = (el) => { App.codexTab = el.dataset.value; App.codexSel = null; render(); };
+ACTS["ach-open"] = (el) => { App.achSel = el.dataset.k; App.achFilter = "all"; render(); };
+ACTS["ach-back"] = () => { App.achSel = null; render(); };
 ACTS["ach-filter"] = (el) => { App.achFilter = el.dataset.value; render(); };
 ACTS.saves = (el) => {
   App.saveMode = el.dataset.mode || "read";
@@ -6043,6 +6076,16 @@ ACTS["dev-state"] = () => {
   const dump = App.run ? App.run.s : STATE_INIT;
   if (typeof console !== "undefined") console.log("[戛云旧迹]", dump);
   toast("状态已输出到控制台");
+};
+ACTS["dev-ach-all"] = () => {
+  const p = readProfile();
+  p.achievements = p.achievements || {};
+  const now = Date.now();
+  (DATA.achievements.other || []).forEach((a) => { p.achievements[String(a.id)] = p.achievements[String(a.id)] || now; });
+  (DATA.achievements.endings || []).forEach((e) => { p.achievements[e[0]] = p.achievements[e[0]] || now; });
+  Storage.write(KEYS.profile, p);
+  toast("已解锁全部 " + (DATA.achievements.total) + " 项成就（调试）");
+  render();
 };
 ACTS["dev-ach-reset"] = () => {
   const p = readProfile();

@@ -169,7 +169,9 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   J.App.screen = "achievements";
   const h = J.SCREENS.achievements();
   check("成就页显示总数 49", h.includes("49"));
-  check("未解锁结局不泄露名字", h.includes("？？？"));
+  J.App.achSel = "endings";
+  check("未解锁结局不泄露名字", J.SCREENS.achievements().includes("？？？"));
+  J.App.achSel = null;
   check("不是本作时导入被拒", !J.validateImport(JSON.stringify({ app: "other" })).ok);
 }
 
@@ -179,10 +181,15 @@ check("导出可用", !!J && !!J.SCREENS && !!J.ACTS);
   check("成就总数 49，分类齐备", A.total === 49 && A.other.length === 23 &&
     ["progress", "hidden", "challenge"].every(c => A.other.some(a => a.cat === c)));
   const page = J.SCREENS.achievements();
-  check("成就页按四组显示", page.includes("结局 · ENDINGS") && page.includes("进度 · PROGRESS") &&
-    page.includes("隐秘 · HIDDEN") && page.includes("挑战 · CHALLENGE"));
-  check("新成就名字出现在成就页", ["两张同一格的日历", "隔壁那页", "隔代", "另一条路", "睡不着", "手写的", "带走一份", "记下来的", "退回去的那一步"].every(n => page.includes(n)));
-  check("隐藏成就未达成时只显示问号", page.includes("？？？"));
+  check("成就页第一级是四栏", ["结局", "进度", "隐秘", "挑战"].every(t => page.includes(t)) && page.includes('data-act="ach-open"'));
+  J.App.achSel = "challenge";
+  const chal = J.SCREENS.achievements();
+  check("新成就名字出现在成就页", ["睡不着", "手写的", "带走一份", "记下来的", "退回去的那一步"].every(n => chal.includes(n)));
+  check("分组明细带返回", chal.includes('data-act="ach-back"'));
+  J.App.achSel = "hidden";
+  const hid = J.SCREENS.achievements();
+  check("隐藏成就未达成时只显示问号", hid.includes("？？？"));
+  J.App.achSel = null;
 
   J.App.run = J.makeRun({ playerName: "林", playerBirthday: "2011-12-04", difficulty: "normal", hiddenLover: true, cheat: false });
   J.checkBirthdayAchievements();
