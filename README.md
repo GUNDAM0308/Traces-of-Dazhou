@@ -4,7 +4,7 @@
 
 单文件、可离线运行的视觉小说 / 互动叙事游戏。全部剧情、系统、场景绘制都写在一个 `index.html` 里，双击就能玩，不需要安装、不需要联网。
 
-**当前版本：`rc.2.2`（候选版）** · 13 章 + A/D 两线尾声 · 24 万字 · 5 条人物线 · 26 个结局 · 四档难度
+**当前版本：`rc.2.3`（候选版）** · 13 章 + A/D 两线尾声 · 24 万字 · 5 条人物线 · 26 个结局 · 四档难度
 
 ---
 
@@ -13,7 +13,7 @@
 | 方式 | 做法 |
 |---|---|
 | 直接玩 | 下载本仓库，双击 `game/index.html` |
-| 下载发行版 | 到 [Releases](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases) 取 `v.rc.2.2` 的 `index.html` 或整包 zip |
+| 下载发行版 | 到 [Releases](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases) 取 `v.rc.2.3` 的 `index.html` 或整包 zip |
 | 想改剧情 | 见下方「开发」——`game/index.html` 是唯一真源 |
 | 想看历史版本 | [历史版本归档发布页](https://github.com/GUNDAM0308/Traces-of-Dazhou/releases/tag/archive) 里有 61 个版本的 `index.html` |
 
@@ -25,7 +25,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 篇幅 | 241,218 字 / 17,949 行对白与叙述 |
+| 篇幅 | 241,276 字 / 17,974 行对白与叙述 |
 | 章节 | 13 章，每章一个「凭证」：座位表、报名表、排名表、请假条、分班表、节目单、电影票根、补课名单、租房合同、倒计时、情况说明、准考证、回程票；A 线与 D 线的好结局之后各接一章「尾声·八月之后」 |
 | 人物线 | 五条并列，没有主线之分：A 赵清和、B 绫见澪、C 周雨桐、D 陈小满、E 祁野（隐藏）；A 线正文最厚（14 章 78 节点，7 个结局），D 线也有 14 章 |
 | 支线 | B（绫见澪）/ C（周雨桐）/ D（陈小满）/ E（祁野，隐藏）四条线都有完整正文与 26 个结局里的对应分支，各线 21–26 节、每节约 90 行 |
@@ -102,7 +102,7 @@ node tests/ui.logic.test.mjs        # 101 项：设置、画风、存档、成�
 ### 发布
 
 ```bash
-git tag rc.2.2 && git push origin rc.2.2
+git tag rc.2.3 && git push origin rc.2.3
 ```
 
 推 `rc.*` 或 `v*` 标签会触发 `.github/workflows/release.yml`：打包 `dist/Traces-of-Dazhou-<tag>.zip`（游戏 + README + 玩家版设定 + 数据），发布 Release，并顺手刷新 `archive` 归档页。
